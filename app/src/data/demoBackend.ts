@@ -2,12 +2,30 @@
  * Supabase 없이 화면 흐름을 확인하기 위한 데모 백엔드. 데이터는 앱이 꺼지면 사라진다.
  * 분석 결과는 모델 서버의 MockAnalyzer처럼 사진마다 정해진 가짜 값을 만든다.
  */
-import { conditionMatch, expectedValue, judgeChange } from '@/domain/judge';
+import { Asset } from 'expo-asset';
+
+import { toLocalDateString } from '@/domain/experiment';
 import { ITEM_ORDER, type AnalysisResult, type Change, type ItemKey, type ItemResult } from '@/domain/items';
+import { conditionMatch, expectedValue, judgeChange } from '@/domain/judge';
 import { newId } from './image';
 import type { Backend, Experiment, Observation, Profile, Session } from './types';
 
 const THRESHOLD = 0.3;
+
+// 시연용 두피 사진 (합성 이미지)
+const DEMO_PHOTO_MODULES = [
+  require('../../assets/demo/scalp-3.jpg'),
+  require('../../assets/demo/scalp-2.jpg'),
+  require('../../assets/demo/scalp-1.jpg'),
+];
+/** 필요할 때만 주소로 바꾼다 (테스트 환경에는 에셋 등록부가 없다) */
+function demoPhoto(i: number): string {
+  try {
+    return Asset.fromModule(DEMO_PHOTO_MODULES[Math.min(i, DEMO_PHOTO_MODULES.length - 1)]).uri;
+  } catch {
+    return '';
+  }
+}
 const DEMO_USER = '00000000-0000-4000-8000-000000000001';
 
 function seeded(seed: number) {
@@ -101,9 +119,8 @@ export function createDemoBackend(): Backend {
     obsListeners.get(id)?.forEach((cb) => cb(next));
   };
 
-  function analyze(id: string) {
-    update(id, { status: 'processing', error_code: null });
-    setTimeout(() => {
+  /** 분석 결과와 직전 기록 비교를 계산해 '완료' 상태로 바꾼다 */
+  function finish(id: string) {
       const obs = observations.get(id)!;
       let centers: Partial<Record<ItemKey, number>>;
       if (obs.experiment_id) {
@@ -135,7 +152,60 @@ export function createDemoBackend(): Backend {
         changes,
         condition_match: prev ? conditionMatch(prev.washed_hours_ago, obs.washed_hours_ago) : null,
       });
-    }, 2500);
+  }
+
+  function analyze(id: string) {
+    update(id, { status: 'processing', error_code: null });
+    setTimeout(() => finish(id), 2500);
+  }
+
+  /** 시연용: 4주 샴푸 실험이 막 끝난 상태 + 평소 기록을 채운다 */
+  function seedSample() {
+    observations.clear();
+    images.clear();
+    experiments.clear();
+    baselines.clear();
+    const today = new Date();
+    const day = (offset: number, hour = 21) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, hour, 0);
+    const exp: Experiment = {
+      id: newId(), user_id: DEMO_USER, title: '약산성 샴푸로 바꾸기', change_type: 'shampoo', product_name: '약산성 샴푸',
+      start_at: toLocalDateString(day(-27)), end_at: toLocalDateString(day(0)), schedule_days: [1, 4], status: 'running',
+      created_at: day(-27, 20).toISOString(),
+    };
+    experiments.set(exp.id, exp);
+    baselines.set(exp.id, new Set());
+
+    let seq = 0;
+    const add = (at: Date, washed: number, tags: string[], experimentId: string | null, baseline = false) => {
+      const id = newId();
+      const path = `${DEMO_USER}/${id}/original.jpg`;
+      seq += 1;
+      images.set(path, demoPhoto(Math.floor(seq / 5)));
+      observations.set(id, {
+        id, user_id: DEMO_USER, created_at: at.toISOString(), image_path: path, status: 'processing', error_code: null,
+        washed_hours_ago: washed, tags, experiment_id: experimentId, result: null, model_version: null,
+        prev_observation_id: null, changes: {}, condition_match: null,
+      });
+      if (baseline && experimentId) baselines.get(experimentId)!.add(id);
+      finish(id);
+    };
+
+    // 실험 전 평소 기록 3번
+    add(day(-40), 9, ['음주'], null);
+    add(day(-36), 9, [], null);
+    add(day(-32), 24, ['수면 부족'], null);
+    // 기준 사진 2장 (같은 날)
+    add(day(-27, 21), 9, [], exp.id, true);
+    add(day(-27, 22), 9, [], exp.id, true);
+    // 실험 중: 월·목마다 (한 번은 감은 지 이틀 → 비교에서 빠짐)
+    const tagPlan: string[][] = [['음주'], [], [], ['수면 부족'], [], ['음주'], [], []];
+    let k = 0;
+    for (let off = -26; off <= 0; off++) {
+      const d = day(off);
+      if (![1, 4].includes(d.getDay())) continue;
+      add(d, k === 3 ? 48 : 9, tagPlan[k % tagPlan.length], exp.id);
+      k++;
+    }
   }
 
   return {
@@ -223,6 +293,9 @@ export function createDemoBackend(): Backend {
     },
     track(name, props = {}) {
       events.push({ name, props, at: new Date().toISOString() });
+    },
+    async seedSample() {
+      seedSample();
     },
     async listExperiments() {
       return [...experiments.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));

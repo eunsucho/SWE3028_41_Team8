@@ -1,3 +1,4 @@
+import { summarizeExperiment } from '@/domain/experiment';
 import { createDemoBackend, experimentCenters, fakeResult } from '../demoBackend';
 
 describe('fakeResult (데모 결과)', () => {
@@ -56,5 +57,20 @@ describe('데모 실험 이야기', () => {
     const b = experimentCenters('exp-1', 4);
     expect(b.excess_sebum!).toBeLessThan(a.excess_sebum!);
     expect(b.inter_follicular_erythema).toBe(a.inter_follicular_erythema);
+  });
+});
+
+describe('시연용 예시 기록', () => {
+  it('4주 실험이 끝난 상태: 기준 2장, 같은 조건 기록 충분, 좋아진 항목이 있다', async () => {
+    const be = createDemoBackend();
+    await be.seedSample!();
+    const [exp] = await be.listExperiments();
+    const d = (await be.getExperimentDetail(exp.id))!;
+    const s = summarizeExperiment(d.observations, d.baselineIds);
+    expect(s.baselineDone).toBe(2);
+    expect(s.status).toBe('ok');
+    expect(s.excluded.length).toBe(1); // 감은 지 이틀 기록
+    expect(Object.values(s.changes)).toContain('improved');
+    expect((await be.listObservations()).length).toBeGreaterThan(10);
   });
 });

@@ -58,6 +58,8 @@ export default function ExperimentScreen() {
   const { experiment: exp, observations, baselineIds } = detail;
   const running = exp.status === 'running';
   const progress = experimentProgress(exp);
+  // 기간이 끝났거나, 남은 촬영 요일이 없으면 결과를 확정할 때
+  const wrapUp = progress.finished || (!progress.isShootDay && !progress.nextShootDate);
   const summary = summarizeExperiment(observations, baselineIds);
   const isBaseline = new Set(baselineIds);
   const records = observations.filter((o) => !isBaseline.has(o.id));
@@ -82,8 +84,8 @@ export default function ExperimentScreen() {
 
   const statusLine = !running
     ? '끝난 실험이에요'
-    : progress.finished
-      ? '기간이 끝났어요. 결과를 확정해 주세요'
+    : wrapUp
+      ? '촬영이 모두 끝났어요. 결과를 확정해 주세요'
       : shotToday
         ? '오늘 기록 완료'
         : progress.isShootDay
@@ -97,11 +99,11 @@ export default function ExperimentScreen() {
       header={<NavBar title="실험" leading="back" onLeading={() => (router.canGoBack() ? router.back() : router.replace('/experiment'))} />}
       footer={running ? (
         <>
-          {!progress.finished && (
+          {!wrapUp && (
             <Button label={needMoreBaseline ? '기준 사진 찍기' : '오늘 기록하기'} icon="camera" onPress={() => capture(needMoreBaseline)} />
           )}
-          <Button variant={progress.finished ? 'primary' : 'ghost'} onPress={end}
-            label={confirmEnd ? '한 번 더 누르면 실험이 끝나요' : progress.finished ? '결과 확정하기' : '실험 끝내기'} />
+          <Button variant={wrapUp ? 'primary' : 'ghost'} onPress={end}
+            label={confirmEnd ? '한 번 더 누르면 실험이 끝나요' : wrapUp ? '결과 확정하기' : '실험 끝내기'} />
         </>
       ) : (
         <Button variant="secondary" label="새 실험 시작" onPress={() => router.replace('/experiments/new')} />
@@ -151,6 +153,7 @@ export default function ExperimentScreen() {
       )}
       {showResult && (
         <>
+          {!running && <Text variant="caption" color={color.text.accent}>{`${progress.totalDays}일 실험 결과`}</Text>}
           <Text variant="title2">{experimentHeadline(summary.changes)}</Text>
           {summary.status === 'too_few' && (
             <Notice>

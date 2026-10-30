@@ -24,6 +24,11 @@ export default function My() {
     await syncReminders().catch(() => {});
   }
 
+  async function seed() {
+    await backend.seedSample?.();
+    setDone('4주 샴푸 실험이 끝난 예시 기록을 채웠어요. 홈·기록·실험 탭을 확인해 보세요.');
+  }
+
   async function wipe() {
     if (!confirm) return setConfirm(true);
     setBusy(true);
@@ -67,6 +72,9 @@ export default function My() {
           두피로그는 의료기기가 아니에요. 결과는 참고용 관찰 기록이며, 가려움·통증·급격한 탈모가 있다면 피부과 진료를 받아 주세요.
         </Text>
       </Card>
+      {backend.seedSample && (
+        <Button variant="secondary" label="시연용 예시 기록 채우기" onPress={seed} />
+      )}
       <Button variant="secondary" label="로그아웃" onPress={() => backend.signOut()} />
 
       <View style={{ height: space.lg }} />
