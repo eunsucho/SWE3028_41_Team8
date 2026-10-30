@@ -1,17 +1,28 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 
 import { Button, Card, Divider, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
+import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
 import { useSession } from '@/state/session';
 import { color, space } from '@/theme/tokens';
 
 export default function My() {
-  const { session, profile } = useSession();
+  const { session, profile, refreshProfile } = useSession();
   const consent = profile?.consent;
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+
+  async function setPush(on: boolean) {
+    if (on && !(await requestReminderPermission())) {
+      setDone('휴대폰 설정에서 두피로그 알림을 허용해 주세요.');
+      return;
+    }
+    await backend.updateProfile({ consent: { ...profile?.consent, push: on } });
+    await refreshProfile();
+    await syncReminders().catch(() => {});
+  }
 
   async function wipe() {
     if (!confirm) return setConfirm(true);
@@ -36,8 +47,20 @@ export default function My() {
         <Text variant="headline">{session?.email ?? '이메일 없음'}</Text>
         <Divider />
         <Text variant="caption" color={color.text.secondary}>
-          {`재촬영 알림 ${consent?.push ? '받는 중' : '꺼짐'} · ${backend.kind === 'demo' ? '데모 모드 (기록이 저장되지 않아요)' : '클라우드에 저장 중'}`}
+          {backend.kind === 'demo' ? '데모 모드 (기록이 저장되지 않아요)' : '클라우드에 저장 중'}
         </Text>
+        {Platform.OS !== 'web' && (
+          <>
+            <Divider />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <View style={{ flex: 1 }}>
+                <Text variant="label">실험 촬영일 알림</Text>
+                <Text variant="caption" color={color.text.secondary}>촬영하는 요일 저녁 8시</Text>
+              </View>
+              <Switch value={Boolean(consent?.push)} onValueChange={setPush} trackColor={{ true: color.bg.accent, false: color.bg.muted }} />
+            </View>
+          </>
+        )}
       </Card>
       <Card tone="subtle">
         <Text variant="caption" color={color.text.secondary}>

@@ -7,6 +7,7 @@ import {
   levelOf,
   noiseThreshold,
   parseLocalDate,
+  reminderPlan,
   scoresOf,
   summarizeExperiment,
   toLocalDateString,
@@ -184,5 +185,20 @@ describe('formatSchedule', () => {
   it('월요일부터 순서대로, 일요일은 맨 뒤', () => {
     expect(formatSchedule([4, 1])).toBe('월·목');
     expect(formatSchedule([0, 6])).toBe('토·일');
+  });
+});
+
+describe('reminderPlan (촬영일 알림)', () => {
+  it('촬영 요일마다 매주, 요일은 1=일 규칙으로', () => {
+    const plan = reminderPlan({ title: '새 샴푸', schedule_days: [4, 1], status: 'running' });
+    expect(plan.map((p) => p.weekday)).toEqual([2, 5]); // 월, 목
+    expect(plan[0]).toMatchObject({ hour: 20, minute: 0 });
+    expect(plan[0].body).toContain('새 샴푸');
+  });
+  it('시각을 바꿀 수 있다', () => {
+    expect(reminderPlan({ title: 'a', schedule_days: [0], status: 'running' }, '07:30')[0]).toMatchObject({ weekday: 1, hour: 7, minute: 30 });
+  });
+  it('끝난 실험은 알림 없음', () => {
+    expect(reminderPlan({ title: 'a', schedule_days: [1], status: 'finished' })).toEqual([]);
   });
 });

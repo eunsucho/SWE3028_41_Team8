@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
 import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
 import { backend, type ChangeType, type Experiment } from '@/data';
 import {
@@ -14,6 +15,8 @@ import {
   toLocalDateString,
   WEEKDAY_LABEL,
 } from '@/domain/experiment';
+import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
+import { useSession } from '@/state/session';
 import { color, radius, space, type } from '@/theme/tokens';
 
 const TYPES: ChangeType[] = ['shampoo', 'add_product', 'habit', 'custom'];
@@ -28,6 +31,9 @@ export default function NewExperiment() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState<Experiment | null>(null);
+  const { profile, refreshProfile } = useSession();
+  const canNotify = Platform.OS !== 'web';
+  const [remind, setRemind] = useState(canNotify);
 
   useEffect(() => {
     backend.listExperiments().then((list) => setRunning(list.find((e) => e.status === 'running') ?? null)).catch(() => {});
@@ -56,6 +62,13 @@ export default function NewExperiment() {
         end_at: toLocalDateString(end),
         schedule_days: days,
       });
+      if (remind && (await requestReminderPermission())) {
+        if (!profile?.consent?.push) {
+          await backend.updateProfile({ consent: { ...profile?.consent, push: true } });
+          await refreshProfile();
+        }
+      }
+      await syncReminders().catch(() => {});
       router.replace({ pathname: '/capture/guide', params: { experimentId: exp.id, baseline: '1' } });
     } catch {
       setError('실험을 만들지 못했어요. 다시 시도해 주세요.');
@@ -101,6 +114,19 @@ export default function NewExperiment() {
         {WEEK_ORDER.map((d) => <Chip key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggleDay(d)} />)}
       </View>
 
+      {canNotify && (
+        <Pressable onPress={() => setRemind(!remind)} accessibilityRole="checkbox" accessibilityState={{ checked: remind }}
+          style={s.toggle}>
+          <View style={[s.box, remind && { backgroundColor: color.bg.inverse, borderColor: color.bg.inverse }]}>
+            {remind && <Icon name="check" size={14} color={color.text.inverse} />}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="label">촬영하는 날 저녁 8시에 알려 주세요</Text>
+            <Text variant="caption" color={color.text.secondary}>실험이 끝나면 알림도 멈춰요</Text>
+          </View>
+        </Pressable>
+      )}
+
       {days.length > 0 && (
         <Notice>
           <Text variant="caption" color={color.text.secondary}>
@@ -114,5 +140,7 @@ export default function NewExperiment() {
 
 const s = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: color.bg.subtle },
+  box: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: color.border.default },
   input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
 });

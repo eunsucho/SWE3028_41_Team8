@@ -1,6 +1,6 @@
 // 실험 모드 규칙: "바꾼 뒤 4주, 시작할 때와 비교해 무엇이 달라졌나"
 // 화면과 무관하게 테스트한다 (domain/__tests__/experiment.test.ts).
-import type { Observation } from '@/data/types';
+import type { Experiment, Observation } from '@/data/types';
 import { ITEM_ORDER, type AnalysisResult, type Change, type ItemKey } from './items';
 import { conditionMatch, judgeChange } from './judge';
 import { buildHeadline } from './report';
@@ -214,4 +214,24 @@ export function formatSchedule(days: number[]): string {
 /** "11월 2일" */
 export function formatShortDate(d: Date): string {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+// ───────────── 촬영일 알림 ─────────────
+
+export type ReminderPlan = { weekday: number; hour: number; minute: number; title: string; body: string };
+
+/**
+ * 진행 중 실험의 촬영 요일마다 매주 알림. weekday는 알림 라이브러리 규칙(1=일 … 7=토).
+ * 시각은 'HH:MM' (기본 20:00).
+ */
+export function reminderPlan(exp: Pick<Experiment, 'title' | 'schedule_days' | 'status'>, time = '20:00'): ReminderPlan[] {
+  if (exp.status !== 'running') return [];
+  const [hour, minute] = time.split(':').map(Number);
+  return [...exp.schedule_days].sort((a, b) => a - b).map((d) => ({
+    weekday: d + 1,
+    hour,
+    minute,
+    title: '오늘은 두피 기록하는 날이에요',
+    body: `'${exp.title}' 실험 · 머리 감은 지 비슷한 시간에 찍어 주세요`,
+  }));
 }

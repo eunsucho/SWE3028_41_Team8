@@ -22,6 +22,7 @@ import {
 } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { CHANGE_LABEL, ITEM_LABEL, ITEM_ORDER, LEVEL_LABEL, type Change } from '@/domain/items';
+import { syncReminders } from '@/notifications/reminders';
 import { color, radius, space } from '@/theme/tokens';
 
 const CHANGE_COLOR: Record<Change, string> = {
@@ -72,6 +73,7 @@ export default function ExperimentScreen() {
   async function end() {
     if (!confirmEnd) return setConfirmEnd(true);
     await backend.setExperimentStatus(exp.id, 'finished');
+    await syncReminders().catch(() => {}); // 끝난 실험 알림 멈춤
     setConfirmEnd(false);
     load();
   }
