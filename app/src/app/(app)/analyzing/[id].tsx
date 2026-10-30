@@ -49,6 +49,15 @@ export default function Analyzing() {
   const failed = obs?.status === 'error' || timedOut;
   const copy = obs?.status === 'error' ? ERROR_COPY[obs.error_code ?? 'server_error'] : timedOut ? ERROR_COPY.server_error : null;
 
+  // 다시 찍을 때 실험·기준 사진 정보를 잃지 않도록
+  async function reshoot() {
+    const experimentId = obs?.experiment_id;
+    if (!experimentId) return router.replace('/capture/camera');
+    const detail = await backend.getExperimentDetail(experimentId).catch(() => null);
+    const baseline = detail?.baselineIds.includes(obs!.id) ? '1' : undefined;
+    router.replace({ pathname: '/capture/camera', params: baseline ? { experimentId, baseline } : { experimentId } });
+  }
+
   async function retry() {
     if (!id) return;
     setTimedOut(false);
@@ -62,7 +71,7 @@ export default function Analyzing() {
       header={<NavBar leading="close" onLeading={() => router.replace('/')} />}
       footer={failed && copy ? (
         copy.action === 'reshoot'
-          ? <Button label="다시 찍기" icon="camera" onPress={() => router.replace('/capture/camera')} />
+          ? <Button label="다시 찍기" icon="camera" onPress={reshoot} />
           : <Button label="다시 시도" onPress={retry} />
       ) : undefined}>
       <View style={{ flex: 1, justifyContent: 'center', gap: space.md }}>
