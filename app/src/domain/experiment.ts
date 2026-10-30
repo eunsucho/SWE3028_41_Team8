@@ -1,7 +1,7 @@
 // 실험 모드 규칙: "바꾼 뒤 4주, 시작할 때와 비교해 무엇이 달라졌나"
 // 화면과 무관하게 테스트한다 (domain/__tests__/experiment.test.ts).
 import type { Experiment, Observation } from '@/data/types';
-import { ITEM_ORDER, type AnalysisResult, type Change, type ItemKey } from './items';
+import { ITEM_LABEL, ITEM_ORDER, LEVEL_LABEL, type AnalysisResult, type Change, type ItemKey } from './items';
 import { conditionMatch, judgeChange } from './judge';
 import { buildHeadline } from './report';
 
@@ -234,4 +234,16 @@ export function reminderPlan(exp: Pick<Experiment, 'title' | 'schedule_days' | '
     title: '오늘은 두피 기록하는 날이에요',
     body: `'${exp.title}' 실험 · 머리 감은 지 비슷한 시간에 찍어 주세요`,
   }));
+}
+
+/** 실험 결과를 메신저로 보낼 글 */
+export function experimentShareText(title: string, totalDays: number, s: ExperimentSummary): string {
+  const lines = [`두피로그 · '${title}' ${totalDays}일 실험`, experimentHeadline(s.changes)];
+  for (const key of ITEM_ORDER) {
+    const ch = s.changes[key];
+    if (!ch || ch === 'same') continue;
+    lines.push(`- ${ITEM_LABEL[key]}: ${LEVEL_LABEL[levelOf(s.baseline[key]!)]} → ${LEVEL_LABEL[levelOf(s.current[key]!)]}`);
+  }
+  lines.push(`같은 조건 기록 ${s.comparable.length}번으로 비교 · 의료 진단이 아니에요`);
+  return lines.join('\n');
 }

@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ScalpImage } from '@/components/ScalpImage';
@@ -12,6 +12,7 @@ import {
   countShootDays,
   experimentHeadline,
   experimentProgress,
+  experimentShareText,
   formatSchedule,
   formatShortDate,
   levelOf,
@@ -194,6 +195,11 @@ export default function ExperimentScreen() {
           <Text variant="caption" color={color.text.tertiary}>
             {`시작 기준 사진 평균과 최근 같은 조건 기록 2번의 평균을 비교했어요. 흔들림 기준 ±${summary.threshold.toFixed(1)}단계보다 큰 변화만 표시해요.`}
           </Text>
+          <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
+            onPress={() => {
+              backend.track('experiment_share');
+              Share.share({ message: experimentShareText(exp.title, progress.totalDays, summary) }).catch(() => {});
+            }} />
         </>
       )}
 

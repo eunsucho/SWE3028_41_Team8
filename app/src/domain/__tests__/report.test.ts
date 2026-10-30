@@ -1,4 +1,4 @@
-import { buildHeadline, countChanges, subjectParticle, topicParticle } from '../report';
+import { buildHeadline, countChanges, describeTrust, subjectParticle, topicParticle } from '../report';
 
 describe('topicParticle (은/는)', () => {
   it('받침이 있으면 은', () => {
@@ -65,5 +65,20 @@ describe('subjectParticle (이/가)', () => {
   it('받침에 따라 이/가', () => {
     expect(subjectParticle('비듬')).toBe('이');
     expect(subjectParticle('피지과다')).toBe('가');
+  });
+});
+
+describe('describeTrust (사진 상태·확신)', () => {
+  it('선명하고 밝기 적당, 확신 높으면 good', () => {
+    expect(describeTrust({ focus: 0.7, brightness: 0.5 }, 0.7)).toEqual({ photo: '선명 · 밝기 적당', confidence: '높음', level: 'good' });
+  });
+  it('조금 흐리고 확신 보통이면 fair', () => {
+    expect(describeTrust({ focus: 0.35, brightness: 0.5 }, 0.45)).toMatchObject({ photo: '조금 흐림 · 밝기 적당', confidence: '보통', level: 'fair' });
+  });
+  it('흐리고 어둡고 확신 낮으면 low', () => {
+    expect(describeTrust({ focus: 0.1, brightness: 0.2 }, 0.2)).toMatchObject({ photo: '흐림 · 어두움', confidence: '낮음', level: 'low' });
+  });
+  it('값이 없어도 깨지지 않는다', () => {
+    expect(describeTrust(null, null).level).toBe('low');
   });
 });

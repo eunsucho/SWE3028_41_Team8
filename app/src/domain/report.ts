@@ -38,3 +38,21 @@ export function countChanges(changes: Record<string, Change>): Record<Change, nu
   for (const c of Object.values(changes)) counts[c] += 1;
   return counts;
 }
+
+// ───────────── 사진 상태·판단 확신 (결과를 얼마나 믿을지 판단 근거) ─────────────
+
+export type Trust = { photo: string; confidence: string; level: 'good' | 'fair' | 'low' };
+
+/**
+ * 서버 품질 값(0~1)과 확신도를 말로. 기준: 초점 0.5↑ 선명, 0.3↑ 보통 / 밝기 0.3~0.8 적당 / 확신 0.6↑ 높음, 0.4↑ 보통.
+ */
+export function describeTrust(quality: { focus: number; brightness: number } | null | undefined, confidence: number | null | undefined): Trust {
+  const focus = quality?.focus ?? 0;
+  const bright = quality?.brightness ?? 0.5;
+  const sharp = focus >= 0.5 ? '선명' : focus >= 0.3 ? '조금 흐림' : '흐림';
+  const light = bright < 0.3 ? '어두움' : bright > 0.8 ? '밝음' : '밝기 적당';
+  const conf = confidence ?? 0;
+  const confidenceText = conf >= 0.6 ? '높음' : conf >= 0.4 ? '보통' : '낮음';
+  const score = (focus >= 0.5 ? 1 : focus >= 0.3 ? 0.5 : 0) + (light === '밝기 적당' ? 1 : 0) + (conf >= 0.6 ? 1 : conf >= 0.4 ? 0.5 : 0);
+  return { photo: `${sharp} · ${light}`, confidence: confidenceText, level: score >= 2.5 ? 'good' : score >= 1.5 ? 'fair' : 'low' };
+}

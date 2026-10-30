@@ -3,6 +3,7 @@ import {
   DEFAULT_THRESHOLD,
   experimentHeadline,
   experimentProgress,
+  experimentShareText,
   formatSchedule,
   levelOf,
   noiseThreshold,
@@ -200,5 +201,17 @@ describe('reminderPlan (촬영일 알림)', () => {
   });
   it('끝난 실험은 알림 없음', () => {
     expect(reminderPlan({ title: 'a', schedule_days: [1], status: 'finished' })).toEqual([]);
+  });
+});
+
+describe('experimentShareText', () => {
+  it('제목·한 줄 결과·바뀐 항목·근거 수·비의료 고지', () => {
+    const b1 = obs({ excess_sebum: 2, dandruff: 1 });
+    const b2 = obs({ excess_sebum: 2, dandruff: 1 });
+    const recs = [obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 0.8, dandruff: 1 })];
+    const s = summarizeExperiment([b1, b2, ...recs], [b1.id, b2.id]);
+    expect(experimentShareText('새 샴푸', 28, s)).toBe(
+      "두피로그 · '새 샴푸' 28일 실험\n시작할 때보다 피지과다는 좋아졌어요\n- 피지과다: 중등도 → 경미\n같은 조건 기록 3번으로 비교 · 의료 진단이 아니에요",
+    );
   });
 });

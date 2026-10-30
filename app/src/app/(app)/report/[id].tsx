@@ -8,11 +8,9 @@ import { backend, type ExperimentDetail, type Observation } from '@/data';
 import { BASELINE_TARGET } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { CHANGE_LABEL, ITEM_DESCRIPTION, ITEM_LABEL, ITEM_ORDER, SCALP_TYPE_LABEL, type Change, type ItemKey } from '@/domain/items';
-import { buildHeadline, countChanges, subjectParticle } from '@/domain/report';
+import { buildHeadline, countChanges, describeTrust, subjectParticle } from '@/domain/report';
 import { color, space } from '@/theme/tokens';
 
-// 이 값보다 낮으면 결과를 조심해서 보라고 알려준다 (모델 팀과 W12에 다시 맞춤)
-const LOW_CONFIDENCE = 0.4;
 
 const CHANGE_COLOR: Record<Change, string> = {
   improved: color.status.improved,
@@ -55,6 +53,7 @@ export default function Report() {
   const counts = countChanges(changes);
   const items = ITEM_ORDER.filter((k) => r.items?.[k]);
   const heatKey = Object.keys(r.heatmaps ?? {})[0] as ItemKey | undefined;
+  const trust = describeTrust(r.quality, r.confidence);
   const isBaseline = Boolean(exp?.baselineIds.includes(obs.id));
   const needAnotherBaseline = isBaseline && exp!.experiment.status === 'running' && exp!.baselineIds.length < BASELINE_TARGET;
 
@@ -94,7 +93,7 @@ export default function Report() {
           </Text>
         </Notice>
       )}
-      {r.confidence != null && r.confidence < LOW_CONFIDENCE && (
+      {trust.level === 'low' && (
         <Notice>
           <Text variant="caption" color={color.text.secondary}>이번 사진은 판단이 애매한 부분이 있어요. 다음에 같은 자리를 한 번 더 찍어 보세요.</Text>
         </Notice>
@@ -119,6 +118,17 @@ export default function Report() {
             style={{ height: 36, paddingHorizontal: space.xs }} />
         </View>
       )}
+
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <Card tone="subtle" style={{ flex: 1, padding: space.md, gap: 2 }}>
+          <Text variant="caption" color={color.text.secondary}>사진 상태</Text>
+          <Text variant="label">{trust.photo}</Text>
+        </Card>
+        <Card tone="subtle" style={{ flex: 1, padding: space.md, gap: 2 }}>
+          <Text variant="caption" color={color.text.secondary}>판단 확신</Text>
+          <Text variant="label">{trust.confidence}</Text>
+        </Card>
+      </View>
 
       {r.scalp_type && (
         <Card tone="accent">
