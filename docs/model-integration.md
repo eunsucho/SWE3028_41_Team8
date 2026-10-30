@@ -82,7 +82,17 @@ ANALYZER=vision.scalpnet:ScalpNet
 
 ## 6. 반복성 측정 (기준값 0.3 정하기)
 
-같은 사람·같은 자리를 연속 5번 찍은 사진 세트를 폴더별로 두고 `try_analyzer.py`를 돌리면, 항목별 기대값의 흔들림(최대−최소)을 볼 수 있다. 이 값이 앱의 "좋아짐/나빠짐" 기준이 된다. 정해지면 `shared/test-cases/judge.json`과 서버 `CHANGE_THRESHOLD`를 같이 바꾼다.
+실험 결과가 믿을 만한지는 **같은 자리를 다시 찍었을 때 결과가 얼마나 흔들리는지**에 달려 있다. 지금 0.3단계는 임시값이다.
+
+1. 같은 사람·같은 자리를 연달아 5번 찍는다(렌즈를 뗐다 다시 대며). 이런 세트를 3~5명분 만든다.
+2. 세트별 폴더에 넣고 실행:
+
+```bash
+.venv/Scripts/python scripts/repeatability.py 반복촬영폴더 --analyzer vision.scalpnet:ScalpNet
+```
+
+3. 출력된 **추천 기준값**(모든 세트·항목 흔들림의 95번째 백분위)을 세 곳에 같이 반영한다:
+   `shared/test-cases/judge.json`의 threshold → 서버 `CHANGE_THRESHOLD` → 앱 `DEFAULT_THRESHOLD`(`app/src/domain/experiment.ts`). 양쪽 테스트를 돌려 확인.
 
 ## 7. 배포
 
