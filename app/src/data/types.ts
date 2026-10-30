@@ -85,6 +85,8 @@ export interface Backend {
   /** 'confirm_email'이면 메일함의 인증 링크를 눌러야 로그인된다 */
   signUp(email: string, password: string): Promise<'signed_in' | 'confirm_email'>;
   signOut(): Promise<void>;
+  /** 카카오 로그인 (Supabase에 카카오 키를 설정한 경우만). 취소하면 false */
+  signInWithKakao?(): Promise<boolean>;
   getProfile(): Promise<Profile | null>;
   updateProfile(patch: Partial<Omit<Profile, 'id'>>): Promise<void>;
   /** 사진 업로드 → 관측 행 생성 → 분석 요청까지 한 번에 */

@@ -78,3 +78,22 @@ eas.cmd deploy --export-dir dist-demo --alias demo
 ```
 
 브라우저가 옛 화면을 보여주면 주소 뒤에 `?v=2`처럼 아무 값을 붙여 새로고침한다.
+
+## 7. 카카오 로그인 켜기 (사람이 직접, 15분)
+
+앱 코드는 준비돼 있고 `EXPO_PUBLIC_KAKAO=1`일 때만 버튼이 보인다.
+
+1. developers.kakao.com → 내 애플리케이션 → 애플리케이션 추가 (이름: 두피로그)
+2. 앱 키의 **REST API 키**를 복사 (Supabase의 Client ID)
+3. 제품 설정 → 카카오 로그인 → 활성화, **Redirect URI**에 추가:
+   `https://uadosongjehhkfpjcawj.supabase.co/auth/v1/callback`
+4. 카카오 로그인 → 보안 → **Client Secret** 생성, 활성화 상태 "사용함"
+5. 동의항목: 닉네임(필수). 이메일은 비즈 앱 전환이 필요하니 테스트 단계에선 건너뛴다.
+6. Supabase 대시보드 → Authentication → Sign In / Providers → **Kakao** 켜고 REST API 키·Client Secret 붙여 넣기. 이메일 없이 가입 허용 옵션이 있으면 켠다.
+7. Supabase → Authentication → URL Configuration → **Redirect URLs**에 추가:
+   - `dupilog://**` (설치형 앱)
+   - `exp://**` (Expo Go 테스트)
+   - 웹으로 실제판을 올리면 그 주소도
+8. `app/.env`에 `EXPO_PUBLIC_KAKAO=1` 넣고 개발 서버 다시 시작
+
+확인: 로그인 화면 노란 "카카오로 시작하기" → 카카오 동의 → 앱으로 돌아와 동의 화면.

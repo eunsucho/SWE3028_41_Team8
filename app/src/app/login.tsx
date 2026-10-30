@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import { TextInput, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Notice, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
@@ -18,6 +18,9 @@ function authErrorMessage(e: unknown): string {
   return '로그인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 }
 
+// 카카오 로그인은 Supabase에 카카오 키를 넣은 뒤 EXPO_PUBLIC_KAKAO=1로 켠다 (docs/setup.md)
+const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO === '1';
+
 export default function Login() {
   const { session } = useSession();
   const [email, setEmail] = useState('');
@@ -26,11 +29,24 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [kakaoBusy, setKakaoBusy] = useState(false);
 
   if (session) return <Redirect href="/" />;
 
   const demo = backend.kind === 'demo';
   const valid = demo || (email.includes('@') && password.length >= 6);
+
+  async function kakao() {
+    setKakaoBusy(true);
+    setError(null);
+    try {
+      if (await backend.signInWithKakao?.()) backend.track('login', { via: 'kakao' });
+    } catch (e) {
+      setError(authErrorMessage(e));
+    } finally {
+      setKakaoBusy(false);
+    }
+  }
 
   async function submit() {
     setBusy(true);
@@ -78,11 +94,17 @@ export default function Login() {
         onChangeText={setPassword} accessibilityLabel="비밀번호" />
       {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
       {info && <Text variant="caption" color={color.text.accent}>{info}</Text>}
-      <Text variant="caption" color={color.text.tertiary}>카카오 로그인은 곧 추가돼요.</Text>
+      {KAKAO_ENABLED && backend.signInWithKakao && (
+        <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
+          {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
+        </Pressable>
+      )}
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
+  // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
+  kakao: { height: 52, borderRadius: radius.md, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },
   input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
 });

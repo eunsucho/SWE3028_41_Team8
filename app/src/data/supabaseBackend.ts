@@ -1,9 +1,12 @@
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { AppState } from 'react-native';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { AppState, Platform } from 'react-native';
 
 import { requestAnalysis } from '@/api/modelServer';
+import { parseAuthUrl } from '@/domain/authUrl';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
 import type { Backend, Experiment, NewObservation, Observation, Profile, Session } from './types';
 
@@ -11,7 +14,8 @@ const BUCKET = 'scalp';
 
 export function createSupabaseBackend(url: string, anonKey: string): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
-    auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+    // 웹은 OAuth로 돌아온 주소의 토큰을 라이브러리가 직접 읽는다
+    auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: Platform.OS === 'web' },
   });
 
   // 앱이 앞에 있을 때만 토큰 자동 갱신 (Supabase 권장 설정)
@@ -69,6 +73,26 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const { data, error } = await sb.auth.signUp({ email, password });
       if (error) throw error;
       return data.session ? 'signed_in' : 'confirm_email';
+    },
+
+    async signInWithKakao() {
+      if (Platform.OS === 'web') {
+        const { error } = await sb.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo: window.location.origin } });
+        if (error) throw error;
+        return true; // 페이지가 카카오로 넘어간다
+      }
+      // 앱: 브라우저로 카카오 로그인 → dupilog://auth/callback(Expo Go는 exp://…/--/auth/callback)으로 돌아와 토큰 저장
+      const redirectTo = Linking.createURL('auth/callback');
+      const { data, error } = await sb.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo, skipBrowserRedirect: true } });
+      if (error) throw error;
+      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      if (result.type !== 'success') return false;
+      const parsed = parseAuthUrl(result.url);
+      if (parsed.kind === 'error') throw new Error(parsed.message);
+      if (parsed.kind === 'none') return false;
+      const set = await sb.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+      if (set.error) throw set.error;
+      return true;
     },
 
     async signOut() {
