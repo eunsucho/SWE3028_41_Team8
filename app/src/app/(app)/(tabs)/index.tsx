@@ -27,7 +27,9 @@ export default function Home() {
   );
 
   const days = latest ? daysSince(latest.created_at) : null;
-  const shootDay = running ? experimentProgress(running).isShootDay : false;
+  // 촬영일이어도 오늘 이미 찍었으면 "기록하는 날" 대신 "오늘 기록을 남겼어요"
+  const shotToday = latest ? daysSince(latest.created_at) === 0 : false;
+  const shootDay = running && !shotToday ? experimentProgress(running).isShootDay : false;
 
   const title = running && shootDay
     ? `오늘은\n'${running.title}'\n기록하는 날이에요`
