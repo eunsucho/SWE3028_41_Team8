@@ -121,3 +121,10 @@ def test_supabase_인증은_토큰으로_사용자_확인():
     assert seen[0].url.path == "/auth/v1/user"
     with pytest.raises(AuthError):
         user_id_from_header("Bearer bad", settings, http)
+
+
+def test_Supabase식_없는_파일_응답도_FileNotFound():
+    body = {"statusCode": "404", "error": "not_found", "message": "Object not found"}
+    repo, _ = make(lambda r: httpx.Response(400, json=body))
+    with pytest.raises(FileNotFoundError):
+        repo.download("user-1/obs-1/original.jpg")

@@ -2,12 +2,13 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
+import { pickLargestPictureSize } from '@/domain/camera';
 import { color, space } from '@/theme/tokens';
 
 // 지금은 Expo Go에서 돌아가는 expo-camera. 수동 초점·노출 고정이 필요해지면 dev build + VisionCamera로 바꾼다 (docs/adr/0004).
@@ -18,6 +19,16 @@ export default function Camera() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [torch, setTorch] = useState(false);
+  const [pictureSize, setPictureSize] = useState<string | undefined>();
+  const web = Platform.OS === 'web';
+
+  // 가장 선명한 사진 크기로 찍는다 (기본값은 기기에 따라 낮을 수 있음)
+  async function onReady() {
+    setReady(true);
+    if (web || !ref.current) return;
+    const sizes = await ref.current.getAvailablePictureSizesAsync().catch(() => [] as string[]);
+    setPictureSize(pickLargestPictureSize(sizes));
+  }
 
   if (!permission) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
 
@@ -40,7 +51,7 @@ export default function Camera() {
     if (!ref.current || !ready || busy) return;
     setBusy(true);
     try {
-      const photo = await ref.current.takePictureAsync({ quality: 0.9 });
+      const photo = await ref.current.takePictureAsync({ quality: 1 });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       backend.track('photo_taken');
       router.replace({ pathname: '/capture/tags', params: { ...params, uri: photo.uri } });
@@ -51,7 +62,7 @@ export default function Camera() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} onCameraReady={() => setReady(true)} />
+      <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} pictureSize={pictureSize} onCameraReady={onReady} />
       <SafeAreaView style={s.overlay} edges={['top', 'bottom']}>
         <View style={s.top}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기">
@@ -63,7 +74,14 @@ export default function Camera() {
         </View>
         <View style={s.frame} pointerEvents="none" />
         <View style={s.bottom}>
-          <Text variant="caption" color="#fff" style={{ textAlign: 'center' }}>렌즈를 두피에 대고 초점이 맞으면 눌러요</Text>
+          <Text variant="caption" color="#fff" style={{ textAlign: 'center' }}>
+            {'렌즈를 두피에 꼭 붙이고, 털이 또렷해지면 눌러요\n떨어지면 흐려져요'}
+          </Text>
+          {web && (
+            <Text variant="micro" color="rgba(255,255,255,0.7)" style={{ textAlign: 'center' }}>
+              웹에서는 화질이 낮아요. 앱(Expo Go)에서 찍으면 더 선명해요
+            </Text>
+          )}
           <Pressable onPress={shoot} disabled={!ready || busy} accessibilityRole="button" accessibilityLabel="촬영"
             style={[s.shutter, (!ready || busy) && { opacity: 0.5 }]}>
             <View style={s.shutterInner} />

@@ -97,7 +97,8 @@ class SupabaseRepo:
 
     def download(self, path: str) -> bytes:
         r = self.http.get(f"{self.url}/storage/v1/object/{self.bucket}/{path}", headers=self.headers)
-        if r.status_code == 404:
+        # Supabase Storage는 없는 파일을 400 + {"statusCode":"404","error":"not_found"}로 돌려준다
+        if r.status_code == 404 or (r.status_code == 400 and '"not_found"' in r.text):
             raise FileNotFoundError(path)
         r.raise_for_status()
         return r.content
