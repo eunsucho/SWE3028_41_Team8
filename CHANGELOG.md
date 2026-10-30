@@ -2,6 +2,15 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-10-30 — 0.1.2 웹 데모 주소
+
+### 추가
+- 시연용 웹 데모 공개 주소: https://dupilog--demo.expo.app (EAS Hosting, 가짜 결과, 저장 안 됨)
+- `EXPO_PUBLIC_DEMO=1`이면 Supabase 설정과 상관없이 데모로 동작. `app/start-demo.cmd`(포트 8082), `app/eas.cmd`(EAS CLI 실행)
+
+### 변경
+- 웹 출력을 단일 페이지(single)로. Supabase 클라이언트의 지원 종료 예정 옵션(lock) 제거
+
 ## 2026-10-30 — 0.1.1 Supabase 연결
 
 ### 추가

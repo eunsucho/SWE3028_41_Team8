@@ -41,3 +41,10 @@ yarn-error.*
 /android
 
 .env
+
+# 웹 시연용 샘플 사진
+public/dev/
+
+# 웹 배포용 빌드 결과
+dist-demo/
+dist-real/

@@ -65,7 +65,7 @@ export default function Login() {
       {demo && (
         <Notice>
           <Text variant="caption" color={color.text.secondary}>
-            데모 모드예요. Supabase 연결 전이라 아무 이메일로 들어갈 수 있고, 앱을 끄면 기록이 사라져요.
+            시연용 데모예요. 아무 이메일로 들어갈 수 있고, 결과는 가짜 값이에요. 새로고침하거나 앱을 끄면 기록이 사라져요.
           </Text>
         </Notice>
       )}

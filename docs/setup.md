@@ -66,3 +66,15 @@ cd app && npm run gen:api                                     # 앱 타입 갱�
 ## 5. 웹에서 화면만 확인하기
 
 `npx expo start --web`으로 브라우저에서도 열린다. 카메라는 웹에서 테스트하기 어렵기 때문에, 촬영 후 화면은 `/capture/tags?uri=<이미지 주소>`로 바로 들어가 확인한다(데모 모드는 새로고침하면 기록이 사라지므로 앱 안에서 이동해야 함).
+
+## 6. 웹 데모 주소 다시 올리기
+
+시연용 데모: https://dupilog--demo.expo.app (Expo 계정 eunsucho, 프로젝트 @eunsucho/dupilog)
+
+```bash
+cd app
+set EXPO_PUBLIC_DEMO=1 && npx expo export --platform web --output-dir dist-demo
+eas.cmd deploy --export-dir dist-demo --alias demo
+```
+
+브라우저가 옛 화면을 보여주면 주소 뒤에 `?v=2`처럼 아무 값을 붙여 새로고침한다.
