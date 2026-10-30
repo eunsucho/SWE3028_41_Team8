@@ -62,6 +62,7 @@ export default function NewExperiment() {
         end_at: toLocalDateString(end),
         schedule_days: days,
       });
+      backend.track('experiment_start', { weeks, days: days.length, type: changeType, remind });
       if (remind && (await requestReminderPermission())) {
         if (!profile?.consent?.push) {
           await backend.updateProfile({ consent: { ...profile?.consent, push: true } });

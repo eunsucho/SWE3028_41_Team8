@@ -11,7 +11,7 @@ import { color, space } from '@/theme/tokens';
 type Key = Exclude<keyof Consent, 'agreed_at'>;
 const ITEMS: { key: Key; label: string; required: boolean }[] = [
   { key: 'terms', label: '서비스 이용약관', required: true },
-  { key: 'privacy', label: '개인정보 수집·이용', required: true },
+  { key: 'privacy', label: '개인정보 수집·이용 (앱 사용 기록 포함)', required: true },
   { key: 'sensitive_image', label: '두피 이미지(민감정보) 처리', required: true },
   { key: 'non_medical', label: '비의료 서비스 고지 확인', required: true },
   { key: 'push', label: '재촬영 알림 수신', required: false },

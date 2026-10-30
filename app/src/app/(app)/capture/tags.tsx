@@ -51,6 +51,7 @@ export default function Tags() {
       const obs = await backend.createObservation({
         imageUri: uri, washedHoursAgo: washed, tags: tags.filter((t) => t !== NONE), experimentId, baseline,
       });
+      backend.track('analysis_requested', { washed, tags: tags.length, experiment: Boolean(experimentId), baseline });
       router.replace(`/analyzing/${obs.id}`);
     } catch {
       setError('사진을 올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');

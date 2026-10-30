@@ -31,6 +31,7 @@ export default function Report() {
     if (!id) return;
     backend.getObservation(id).then((o) => {
       setObs(o);
+      if (o) backend.track('report_view', { experiment: Boolean(o.experiment_id) });
       if (o?.experiment_id) backend.getExperimentDetail(o.experiment_id).then(setExp).catch(() => {});
     });
   }, [id]);
@@ -40,6 +41,7 @@ export default function Report() {
   async function remove() {
     if (!confirmDelete) return setConfirmDelete(true);
     await backend.deleteObservation(id!);
+    backend.track('record_delete');
     close();
   }
 

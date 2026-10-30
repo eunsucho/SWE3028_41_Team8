@@ -163,6 +163,11 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       if (del.error) throw del.error;
       const delExp = await sb.from('experiments').delete().eq('user_id', uid);
       if (delExp.error) throw delExp.error;
+      await sb.from('events').delete().eq('user_id', uid);
+    },
+
+    track(name, props = {}) {
+      sb.from('events').insert({ name, props }).then(() => {}, () => {});
     },
 
     async listExperiments() {

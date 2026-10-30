@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Button, Screen, Text } from '@/components/ui';
+import { backend } from '@/data';
 import { color, space } from '@/theme/tokens';
 
 // 지금은 Expo Go에서 돌아가는 expo-camera. 수동 초점·노출 고정이 필요해지면 dev build + VisionCamera로 바꾼다 (docs/adr/0004).
@@ -41,6 +42,7 @@ export default function Camera() {
     try {
       const photo = await ref.current.takePictureAsync({ quality: 0.9 });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      backend.track('photo_taken');
       router.replace({ pathname: '/capture/tags', params: { ...params, uri: photo.uri } });
     } finally {
       setBusy(false);

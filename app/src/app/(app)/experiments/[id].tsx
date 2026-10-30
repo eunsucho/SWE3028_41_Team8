@@ -41,6 +41,7 @@ export default function ExperimentScreen() {
     if (!id) return;
     backend.getExperimentDetail(id).then((d) => {
       setDetail(d);
+      if (d) backend.track('experiment_view', { status: d.experiment.status, records: d.observations.length });
       setLoaded(true);
     });
   }, [id]);
@@ -73,6 +74,7 @@ export default function ExperimentScreen() {
   async function end() {
     if (!confirmEnd) return setConfirmEnd(true);
     await backend.setExperimentStatus(exp.id, 'finished');
+    backend.track('experiment_end', { day: progress.day });
     await syncReminders().catch(() => {}); // 끝난 실험 알림 멈춤
     setConfirmEnd(false);
     load();

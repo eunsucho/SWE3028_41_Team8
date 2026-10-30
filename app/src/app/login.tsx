@@ -37,7 +37,10 @@ export default function Login() {
     setError(null);
     setInfo(null);
     try {
-      if (mode === 'signIn') await backend.signIn(email || 'demo@dupilog.app', password);
+      if (mode === 'signIn') {
+        await backend.signIn(email || 'demo@dupilog.app', password);
+        backend.track('login');
+      }
       else if ((await backend.signUp(email, password)) === 'confirm_email') {
         setInfo(`${email}로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.`);
         setMode('signIn');

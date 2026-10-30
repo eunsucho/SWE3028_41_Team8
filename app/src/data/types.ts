@@ -106,4 +106,7 @@ export interface Backend {
   createExperiment(input: NewExperiment): Promise<Experiment>;
   setExperimentStatus(id: string, status: ExperimentState): Promise<void>;
   getExperimentDetail(id: string): Promise<ExperimentDetail | null>;
+
+  /** 사용성 테스트용 행동 기록. 실패해도 앱 흐름은 막지 않는다 */
+  track(name: string, props?: Record<string, string | number | boolean | null>): void;
 }

@@ -88,6 +88,7 @@ export function createDemoBackend(): Backend {
   const observations = new Map<string, Observation>();
   const images = new Map<string, string>(); // path -> 로컬 uri
   const experiments = new Map<string, Experiment>();
+  const events: { name: string; props: object; at: string }[] = [];
   const baselines = new Map<string, Set<string>>(); // experiment id -> observation ids
 
   const setSession = (s: Session | null) => {
@@ -217,7 +218,11 @@ export function createDemoBackend(): Backend {
       observations.clear();
       images.clear();
       experiments.clear();
+      events.length = 0;
       baselines.clear();
+    },
+    track(name, props = {}) {
+      events.push({ name, props, at: new Date().toISOString() });
     },
     async listExperiments() {
       return [...experiments.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));

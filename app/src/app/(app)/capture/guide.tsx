@@ -1,7 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { Button, NavBar, Notice, Screen, Text } from '@/components/ui';
+import { backend } from '@/data';
 import { color, radius, space } from '@/theme/tokens';
 
 const TIPS = [
@@ -13,6 +15,9 @@ const TIPS = [
 export default function Guide() {
   const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
   const baseline = params.baseline === '1';
+  useEffect(() => {
+    backend.track('capture_guide', { experiment: Boolean(params.experimentId), baseline });
+  }, [params.experimentId, baseline]);
   return (
     <Screen
       header={<NavBar leading="close" onLeading={() => router.back()} />}

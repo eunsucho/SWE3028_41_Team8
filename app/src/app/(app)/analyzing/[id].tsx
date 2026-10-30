@@ -21,6 +21,7 @@ export default function Analyzing() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [obs, setObs] = useState<Observation | null>(null);
   const [timedOut, setTimedOut] = useState(false);
+  const [startedAt] = useState(() => Date.now());
 
   useEffect(() => {
     if (!id) return;
@@ -35,11 +36,15 @@ export default function Analyzing() {
   }, [id]);
 
   useEffect(() => {
-    if (obs?.status === 'done') router.replace(`/report/${obs.id}`);
+    if (obs?.status === 'done') {
+      backend.track('analysis_done', { ms: Date.now() - startedAt });
+      router.replace(`/report/${obs.id}`);
+    }
+    if (obs?.status === 'error') backend.track('analysis_error', { code: obs.error_code });
     if (obs?.status !== 'uploaded') return;
     const t = setTimeout(() => setTimedOut(true), NOT_STARTED_MS);
     return () => clearTimeout(t);
-  }, [obs?.status, obs?.id]);
+  }, [obs?.status, obs?.id, obs?.error_code, startedAt]);
 
   const failed = obs?.status === 'error' || timedOut;
   const copy = obs?.status === 'error' ? ERROR_COPY[obs.error_code ?? 'server_error'] : timedOut ? ERROR_COPY.server_error : null;
