@@ -18,6 +18,8 @@ class Settings:
     change_threshold: float = 0.3
     # 분석기 '모듈:클래스'. 비전 팀 모델로 바꿀 때 이 값만 바꾼다 (docs/model-integration.md)
     analyzer: str = "app.inference:MockAnalyzer"
+    # 브라우저에서 부를 수 있는 출처. 쉼표로 구분, 기본은 모두
+    cors_origins: tuple[str, ...] = ("*",)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -29,4 +31,5 @@ class Settings:
             storage_bucket=os.environ.get("STORAGE_BUCKET", "scalp"),
             change_threshold=float(os.environ.get("CHANGE_THRESHOLD", "0.3")),
             analyzer=os.environ.get("ANALYZER", "app.inference:MockAnalyzer"),
+            cors_origins=tuple(o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip()),
         )

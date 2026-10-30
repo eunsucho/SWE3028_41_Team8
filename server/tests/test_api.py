@@ -114,3 +114,10 @@ def test_openapi_lists_analyze_endpoint(client):
     spec = client.get("/openapi.json").json()
     assert "/v1/analyze" in spec["paths"]
     assert "AnalysisResult" in spec["components"]["schemas"]
+
+
+def test_브라우저_사전요청_CORS_허용(client):
+    r = client.options("/v1/analyze", headers={"Origin": "https://dupilog.expo.app", "Access-Control-Request-Method": "POST",
+                                               "Access-Control-Request-Headers": "authorization,content-type"})
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] in ("*", "https://dupilog.expo.app")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 
 from .auth import AuthError, user_id_from_header
 from .inference import Analyzer
@@ -25,6 +26,9 @@ def create_app(repo: Repo | None = None, analyzer: Analyzer | None = None, setti
 
     app = FastAPI(title="Dupilog model server", version="0.1.0",
                   description="촬영 사진을 분석해 결과를 DB에 기록한다. 결과는 observations 표에서 받는다.")
+    # 웹 버전(브라우저)에서 부를 수 있게. 쿠키가 아니라 Bearer 토큰이라 출처를 넓게 열어도 된다
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET", "POST"],
+                       allow_headers=["Authorization", "Content-Type"])
 
     @app.get("/healthz")
     def healthz() -> dict:

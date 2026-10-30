@@ -10,3 +10,4 @@
 | [0004](0004-camera-expo-camera-first.md) | 카메라는 expo-camera로 시작, 필요하면 VisionCamera | 채택 |
 | [0005](0005-demo-backend-mock-analyzer.md) | 데모 백엔드 + 가짜 분석기로 먼저 만든다 | 채택 |
 | [0006](0006-shared-judge-cases.md) | 판정 규칙은 공유 테스트 케이스로 고정 | 채택 |
+| [0007](0007-experiment-comparison.md) | 실험 결과 = 기준 2장 평균 vs 최근 같은 조건 2번 평균 | 채택 |
