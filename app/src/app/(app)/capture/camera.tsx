@@ -1,0 +1,81 @@
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Icon } from '@/components/Icon';
+import { Button, Screen, Text } from '@/components/ui';
+import { color, space } from '@/theme/tokens';
+
+// 지금은 Expo Go에서 돌아가는 expo-camera. 수동 초점·노출 고정이 필요해지면 dev build + VisionCamera로 바꾼다 (docs/adr/0004).
+export default function Camera() {
+  const [permission, requestPermission] = useCameraPermissions();
+  const ref = useRef<CameraView>(null);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [torch, setTorch] = useState(false);
+
+  if (!permission) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
+
+  if (!permission.granted) {
+    return (
+      <Screen footer={
+        permission.canAskAgain
+          ? <Button label="카메라 허용하기" onPress={requestPermission} />
+          : <Button label="설정에서 허용하기" onPress={() => Linking.openSettings()} />
+      }>
+        <View style={{ height: space.xxxl }} />
+        <Text variant="title1">{'두피를 찍으려면\n카메라가 필요해요'}</Text>
+        <Text color={color.text.secondary}>사진은 분석과 내 기록에만 쓰여요.</Text>
+        <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+
+  async function shoot() {
+    if (!ref.current || !ready || busy) return;
+    setBusy(true);
+    try {
+      const photo = await ref.current.takePictureAsync({ quality: 0.9 });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      router.replace({ pathname: '/capture/tags', params: { uri: photo.uri } });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} onCameraReady={() => setReady(true)} />
+      <SafeAreaView style={s.overlay} edges={['top', 'bottom']}>
+        <View style={s.top}>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기">
+            <Icon name="close" color="#fff" />
+          </Pressable>
+          <Pressable onPress={() => setTorch(!torch)} hitSlop={12} accessibilityRole="button">
+            <Text variant="label" color="#fff">{torch ? '조명 끄기' : '조명 켜기'}</Text>
+          </Pressable>
+        </View>
+        <View style={s.frame} pointerEvents="none" />
+        <View style={s.bottom}>
+          <Text variant="caption" color="#fff" style={{ textAlign: 'center' }}>렌즈를 두피에 대고 초점이 맞으면 눌러요</Text>
+          <Pressable onPress={shoot} disabled={!ready || busy} accessibilityRole="button" accessibilityLabel="촬영"
+            style={[s.shutter, (!ready || busy) && { opacity: 0.5 }]}>
+            <View style={s.shutterInner} />
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'space-between' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
+  frame: { alignSelf: 'center', width: '72%', aspectRatio: 1, borderRadius: 999, borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
+  bottom: { alignItems: 'center', gap: space.md, paddingBottom: space.lg },
+  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff' },
+});

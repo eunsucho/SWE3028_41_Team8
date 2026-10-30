@@ -1,0 +1,63 @@
+import type { AnalysisResult, Change } from '@/domain/items';
+
+export type ObservationStatus = 'uploaded' | 'processing' | 'done' | 'error';
+export type ErrorCode = 'quality_low' | 'not_scalp' | 'server_error';
+
+/** observations 표 한 행 (supabase/migrations/0001_init.sql) */
+export type Observation = {
+  id: string;
+  user_id: string;
+  created_at: string;
+  image_path: string;
+  status: ObservationStatus;
+  error_code: ErrorCode | null;
+  washed_hours_ago: number | null;
+  tags: string[];
+  experiment_id: string | null;
+  result: AnalysisResult | null;
+  model_version: string | null;
+  prev_observation_id: string | null;
+  changes: Partial<Record<string, Change>>;
+  condition_match: boolean | null;
+};
+
+export type Session = { userId: string; email: string | null; accessToken: string };
+
+export type Consent = {
+  terms: boolean;
+  privacy: boolean;
+  sensitive_image: boolean;
+  non_medical: boolean;
+  push: boolean;
+  agreed_at: string;
+};
+
+export type Profile = { id: string; nickname: string | null; concerns: string[]; consent: Partial<Consent> };
+
+export type NewObservation = {
+  imageUri: string;
+  washedHoursAgo: number;
+  tags: string[];
+  experimentId?: string | null;
+};
+
+/** 화면은 이 인터페이스만 쓴다. Supabase가 설정되지 않으면 데모 백엔드가 같은 인터페이스로 동작한다. */
+export interface Backend {
+  readonly kind: 'supabase' | 'demo';
+  getSession(): Promise<Session | null>;
+  onAuthChange(cb: (s: Session | null) => void): () => void;
+  signIn(email: string, password: string): Promise<void>;
+  signUp(email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  getProfile(): Promise<Profile | null>;
+  updateProfile(patch: Partial<Omit<Profile, 'id'>>): Promise<void>;
+  /** 사진 업로드 → 관측 행 생성 → 분석 요청까지 한 번에 */
+  createObservation(input: NewObservation): Promise<Observation>;
+  /** 분석 실패 후 다시 시도 */
+  retryAnalysis(id: string): Promise<void>;
+  getObservation(id: string): Promise<Observation | null>;
+  listObservations(limit?: number): Promise<Observation[]>;
+  subscribeObservation(id: string, cb: (o: Observation) => void): () => void;
+  /** 화면에 띄울 수 있는 이미지 주소 (비공개 버킷은 서명된 URL) */
+  imageUrl(path: string): Promise<string | null>;
+}

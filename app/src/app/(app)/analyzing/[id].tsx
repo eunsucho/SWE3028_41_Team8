@@ -1,0 +1,74 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+
+import { Button, NavBar, Screen, Text } from '@/components/ui';
+import { backend, type Observation } from '@/data';
+import { color, space } from '@/theme/tokens';
+
+// 서버가 오래 답이 없으면 무한 대기 대신 다시 시도를 보여준다
+const TIMEOUT_MS = 60_000;
+
+const ERROR_COPY = {
+  quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착하고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
+  not_scalp: { title: '두피 사진이 아닌 것 같아요', body: '현미경 렌즈를 정수리 두피에 대고 다시 찍어 주세요.', action: 'reshoot' },
+  server_error: { title: '분석하지 못했어요', body: '잠시 문제가 생겼어요. 사진은 저장돼 있으니 다시 시도해 주세요.', action: 'retry' },
+} as const;
+
+export default function Analyzing() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [obs, setObs] = useState<Observation | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    const off = backend.subscribeObservation(id, setObs);
+    // 구독을 건 뒤에 현재 상태를 읽어야 그 사이 끝난 분석을 놓치지 않는다
+    backend.getObservation(id).then((o) => o && setObs(o));
+    const t = setTimeout(() => setTimedOut(true), TIMEOUT_MS);
+    return () => {
+      off();
+      clearTimeout(t);
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (obs?.status === 'done') router.replace(`/report/${obs.id}`);
+  }, [obs?.status, obs?.id]);
+
+  const failed = obs?.status === 'error' || timedOut;
+  const copy = obs?.status === 'error' ? ERROR_COPY[obs.error_code ?? 'server_error'] : timedOut ? ERROR_COPY.server_error : null;
+
+  async function retry() {
+    if (!id) return;
+    setTimedOut(false);
+    setObs((o) => (o ? { ...o, status: 'processing' } : o));
+    await backend.retryAnalysis(id).catch(() => setTimedOut(true));
+  }
+
+  return (
+    <Screen
+      scroll={false}
+      header={<NavBar leading="close" onLeading={() => router.replace('/')} />}
+      footer={failed && copy ? (
+        copy.action === 'reshoot'
+          ? <Button label="다시 찍기" icon="camera" onPress={() => router.replace('/capture/camera')} />
+          : <Button label="다시 시도" onPress={retry} />
+      ) : undefined}>
+      <View style={{ flex: 1, justifyContent: 'center', gap: space.md }}>
+        {failed && copy ? (
+          <>
+            <Text variant="title1">{copy.title}</Text>
+            <Text color={color.text.secondary}>{copy.body}</Text>
+          </>
+        ) : (
+          <>
+            <ActivityIndicator size="large" color={color.text.accent} style={{ alignSelf: 'flex-start' }} />
+            <Text variant="title1">{'두피를 살펴보고\n있어요'}</Text>
+            <Text color={color.text.secondary}>여섯 가지 항목을 보고, 지난 기록과 비교하고 있어요. 보통 10초 안에 끝나요.</Text>
+          </>
+        )}
+      </View>
+    </Screen>
+  );
+}

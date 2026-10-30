@@ -1,0 +1,12 @@
+# 결정 기록 (ADR)
+
+"왜 이렇게 만들었지?"에 답하는 기록. 결정을 바꾸면 기존 파일을 지우지 말고 상태를 `대체됨`으로 바꾸고 새 번호를 쓴다.
+
+| 번호 | 결정 | 상태 |
+| --- | --- | --- |
+| [0001](0001-react-native-expo.md) | 앱은 React Native + Expo | 채택 |
+| [0002](0002-supabase-backend.md) | 백엔드는 Supabase (Firebase 대신) | 채택 |
+| [0003](0003-async-analysis-server-writes.md) | 분석은 비동기, 결과는 서버만 쓴다 | 채택 |
+| [0004](0004-camera-expo-camera-first.md) | 카메라는 expo-camera로 시작, 필요하면 VisionCamera | 채택 |
+| [0005](0005-demo-backend-mock-analyzer.md) | 데모 백엔드 + 가짜 분석기로 먼저 만든다 | 채택 |
+| [0006](0006-shared-judge-cases.md) | 판정 규칙은 공유 테스트 케이스로 고정 | 채택 |

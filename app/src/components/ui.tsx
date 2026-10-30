@@ -1,0 +1,115 @@
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps, type ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { LEVEL_LABEL } from '@/domain/items';
+import { color, radius, space, type, type TypeVariant } from '@/theme/tokens';
+import { Icon, type IconName } from './Icon';
+
+export function Text({ variant = 'body', color: c = color.text.primary, style, ...rest }:
+  TextProps & { variant?: TypeVariant; color?: string }) {
+  return <RNText {...rest} style={[type[variant], { color: c }, style]} />;
+}
+
+export function Screen({ children, scroll = true, footer, header }:
+  { children: ReactNode; scroll?: boolean; footer?: ReactNode; header?: ReactNode }) {
+  return (
+    <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
+      {header}
+      {scroll ? (
+        <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      ) : (
+        <View style={[s.body, { flex: 1 }]}>{children}</View>
+      )}
+      {footer ? <View style={s.footer}>{footer}</View> : null}
+    </SafeAreaView>
+  );
+}
+
+export function NavBar({ title, leading = 'back', onLeading, trailing }:
+  { title?: string; leading?: 'back' | 'close' | 'none'; onLeading?: () => void; trailing?: ReactNode }) {
+  return (
+    <View style={s.nav}>
+      <View style={s.navSide}>
+        {leading !== 'none' && (
+          <Pressable onPress={onLeading} hitSlop={12} accessibilityRole="button" accessibilityLabel={leading === 'back' ? '뒤로' : '닫기'}>
+            <Icon name={leading === 'back' ? 'chevron-left' : 'close'} />
+          </Pressable>
+        )}
+      </View>
+      <Text variant="headline" style={{ flex: 1, textAlign: 'center' }} numberOfLines={1}>{title ?? ''}</Text>
+      <View style={[s.navSide, { alignItems: 'flex-end' }]}>{trailing}</View>
+    </View>
+  );
+}
+
+export function Button({ label, onPress, variant = 'primary', disabled, loading, icon, style }: {
+  label: string; onPress?: () => void; variant?: 'primary' | 'secondary' | 'ghost';
+  disabled?: boolean; loading?: boolean; icon?: IconName; style?: ViewStyle;
+}) {
+  const bg = variant === 'primary' ? (disabled ? color.bg.muted : color.bg.accent) : variant === 'secondary' ? color.bg.canvas : 'transparent';
+  const fg = variant === 'primary' ? (disabled ? color.text.tertiary : color.text.inverse) : variant === 'secondary' ? color.text.primary : color.text.secondary;
+  return (
+    <Pressable onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
+      style={({ pressed }) => [s.button, { backgroundColor: bg, opacity: pressed ? 0.85 : 1 },
+        variant === 'secondary' && { borderWidth: 1, borderColor: color.border.default }, style]}>
+      {loading ? <ActivityIndicator color={fg} /> : (
+        <View style={s.row}>
+          {icon ? <Icon name={icon} size={20} color={fg} /> : null}
+          <Text variant="bodyStrong" color={fg} style={{ fontWeight: '700' }}>{label}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }}
+      style={[s.chip, selected ? { backgroundColor: color.bg.accent, borderColor: color.bg.accent } : null]}>
+      <Text variant="label" color={selected ? color.text.inverse : color.text.primary}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Card({ children, tone = 'outline', style }: { children: ReactNode; tone?: 'outline' | 'subtle' | 'accent'; style?: ViewStyle }) {
+  const bg = tone === 'subtle' ? color.bg.subtle : tone === 'accent' ? color.bg.accentSubtle : color.bg.canvas;
+  return <View style={[s.card, { backgroundColor: bg }, tone === 'outline' && { borderWidth: 1, borderColor: color.border.default }, style]}>{children}</View>;
+}
+
+export function SeverityBadge({ grade, muted }: { grade: number; muted?: boolean }) {
+  return (
+    <View style={[s.badge, muted && { opacity: 0.5 }]}>
+      <View style={[s.dot, { backgroundColor: color.severity[grade] }]} />
+      <Text variant="micro">{LEVEL_LABEL[grade]}</Text>
+    </View>
+  );
+}
+
+export function Divider() {
+  return <View style={{ height: 1, backgroundColor: color.border.default }} />;
+}
+
+export function Notice({ children, icon = 'info', tone = 'subtle' }: { children: ReactNode; icon?: IconName; tone?: 'subtle' | 'warn' }) {
+  return (
+    <View style={[s.notice, { backgroundColor: tone === 'warn' ? color.status.worsenedSubtle : color.bg.subtle }]}>
+      <Icon name={icon} size={18} color={color.text.secondary} />
+      <View style={{ flex: 1 }}>{children}</View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.bg.canvas },
+  body: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
+  footer: { paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.xs, gap: space.xs },
+  nav: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md },
+  navSide: { width: 44 },
+  button: { height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full, borderWidth: 1, borderColor: color.border.default, backgroundColor: color.bg.canvas },
+  card: { borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: color.bg.subtle },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  notice: { flexDirection: 'row', gap: space.xs, padding: space.sm, borderRadius: radius.md, alignItems: 'flex-start' },
+});

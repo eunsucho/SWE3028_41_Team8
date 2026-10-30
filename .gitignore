@@ -1,0 +1,14 @@
+# Python
+server/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 비밀 값 — 절대 커밋하지 않음 (service role key 포함)
+.env
+*.env.local
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/

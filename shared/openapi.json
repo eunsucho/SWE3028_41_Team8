@@ -1,0 +1,393 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dupilog model server",
+    "description": "촬영 사진을 분석해 결과를 DB에 기록한다. 결과는 observations 표에서 받는다.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analyze": {
+      "post": {
+        "summary": "Analyze",
+        "operationId": "analyze_v1_analyze_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeAccepted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "로그인 필요"
+          },
+          "403": {
+            "description": "본인 기록이 아님"
+          },
+          "404": {
+            "description": "관측 기록 없음"
+          },
+          "422": {
+            "description": "사진 경로 불일치"
+          }
+        }
+      }
+    },
+    "/v1/schema/analysis-result": {
+      "get": {
+        "summary": "(문서용) observations.result 열의 형식",
+        "operationId": "result_schema_v1_schema_analysis_result_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalysisResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "quality_low",
+              "not_scalp"
+            ],
+            "title": "Status"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ItemResult"
+            },
+            "propertyNames": {
+              "enum": [
+                "micro_keratin",
+                "excess_sebum",
+                "inter_follicular_erythema",
+                "follicular_pustule",
+                "dandruff",
+                "hair_loss"
+              ]
+            },
+            "type": "object",
+            "title": "Items"
+          },
+          "scalp_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "dry",
+                  "oily",
+                  "sensitive",
+                  "seborrheic",
+                  "inflammatory",
+                  "dandruff",
+                  "hair_loss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scalp Type"
+          },
+          "heatmaps": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "micro_keratin",
+                "excess_sebum",
+                "inter_follicular_erythema",
+                "follicular_pustule",
+                "dandruff",
+                "hair_loss"
+              ]
+            },
+            "type": "object",
+            "title": "Heatmaps",
+            "description": "Storage 경로"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "1에 가까울수록 확신"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "title": "Latency Ms",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model_version",
+          "rule_version",
+          "quality"
+        ],
+        "title": "AnalysisResult"
+      },
+      "AnalyzeAccepted": {
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "title": "Observation Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploaded",
+              "processing",
+              "done",
+              "error"
+            ],
+            "title": "Status",
+            "description": "processing이면 결과를 DB에서 기다린다. done/error면 이미 처리된 요청"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observation_id",
+          "status"
+        ],
+        "title": "AnalyzeAccepted"
+      },
+      "AnalyzeRequest": {
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "title": "Observation Id",
+            "description": "observations 표의 행 ID"
+          },
+          "image_path": {
+            "type": "string",
+            "title": "Image Path",
+            "description": "Storage 버킷 안의 경로. 형식: {user_id}/{observation_id}/original.jpg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observation_id",
+          "image_path"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "CropBox": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "title": "CropBox",
+        "description": "원본 사진 기준 픽셀 좌표. 히트맵은 이 영역 기준이다 (T5)."
+      },
+      "ItemResult": {
+        "properties": {
+          "probs": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Probs",
+            "description": "정상·경미·중등도·중증 확률"
+          },
+          "expected": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "description": "확률의 가중 평균 (0~3)"
+          },
+          "grade": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Grade"
+          },
+          "reference_only": {
+            "type": "boolean",
+            "title": "Reference Only",
+            "description": "true면 참고 지표. 변화 판정에서 제외",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "probs",
+          "expected",
+          "grade"
+        ],
+        "title": "ItemResult"
+      },
+      "Quality": {
+        "properties": {
+          "focus": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Focus",
+            "description": "선명도. 낮을수록 흐림"
+          },
+          "brightness": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Brightness"
+          },
+          "vignette": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Vignette",
+            "description": "렌즈 그림자(시야 밖 검은 영역) 비율"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "focus",
+                  "brightness",
+                  "vignette"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "focus",
+          "brightness",
+          "vignette",
+          "passed"
+        ],
+        "title": "Quality"
+      }
+    }
+  }
+}
