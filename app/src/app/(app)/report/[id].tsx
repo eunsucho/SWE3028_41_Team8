@@ -4,7 +4,8 @@ import { View } from 'react-native';
 
 import { ScalpImage } from '@/components/ScalpImage';
 import { Button, Card, Divider, NavBar, Notice, Screen, SeverityBadge, Text } from '@/components/ui';
-import { backend, type Observation } from '@/data';
+import { backend, type ExperimentDetail, type Observation } from '@/data';
+import { BASELINE_TARGET } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { CHANGE_LABEL, ITEM_DESCRIPTION, ITEM_LABEL, ITEM_ORDER, SCALP_TYPE_LABEL, type Change, type ItemKey } from '@/domain/items';
 import { buildHeadline, countChanges, subjectParticle } from '@/domain/report';
@@ -23,14 +24,28 @@ export default function Report() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [obs, setObs] = useState<Observation | null>(null);
   const [showHeat, setShowHeat] = useState(true);
+  const [exp, setExp] = useState<ExperimentDetail | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    if (id) backend.getObservation(id).then(setObs);
+    if (!id) return;
+    backend.getObservation(id).then((o) => {
+      setObs(o);
+      if (o?.experiment_id) backend.getExperimentDetail(o.experiment_id).then(setExp).catch(() => {});
+    });
   }, [id]);
+
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  async function remove() {
+    if (!confirmDelete) return setConfirmDelete(true);
+    await backend.deleteObservation(id!);
+    close();
+  }
 
   const r = obs?.result;
   if (!obs || !r) {
-    return <Screen header={<NavBar leading="close" onLeading={() => router.replace('/')} />}><Text color={color.text.secondary}>불러오는 중…</Text></Screen>;
+    return <Screen header={<NavBar leading="close" onLeading={close} />}><Text color={color.text.secondary}>불러오는 중…</Text></Screen>;
   }
 
   const hasPrev = Boolean(obs.prev_observation_id);
@@ -38,11 +53,33 @@ export default function Report() {
   const counts = countChanges(changes);
   const items = ITEM_ORDER.filter((k) => r.items?.[k]);
   const heatKey = Object.keys(r.heatmaps ?? {})[0] as ItemKey | undefined;
+  const isBaseline = Boolean(exp?.baselineIds.includes(obs.id));
+  const needAnotherBaseline = isBaseline && exp!.experiment.status === 'running' && exp!.baselineIds.length < BASELINE_TARGET;
 
   return (
     <Screen
-      header={<NavBar title={formatDate(obs.created_at)} leading="close" onLeading={() => router.replace('/')} />}
-      footer={<Button variant="secondary" label="홈으로" onPress={() => router.replace('/')} />}>
+      header={<NavBar title={formatDate(obs.created_at)} leading="close" onLeading={close} />}
+      footer={
+        <>
+          {needAnotherBaseline && (
+            <Button label="기준 사진 한 장 더 찍기" icon="camera"
+              onPress={() => router.replace({ pathname: '/capture/camera', params: { experimentId: exp!.experiment.id, baseline: '1' } })} />
+          )}
+          {exp && !needAnotherBaseline && (
+            <Button label="실험 진행 보기" onPress={() => router.replace(`/experiments/${exp.experiment.id}`)} />
+          )}
+          <Button variant="secondary" label="홈으로" onPress={() => router.replace('/')} />
+        </>
+      }>
+      {exp && (
+        <Notice>
+          <Text variant="caption" color={color.text.secondary}>
+            {isBaseline
+              ? `'${exp.experiment.title}' 실험의 기준 사진 (${exp.baselineIds.length}/${BASELINE_TARGET})`
+              : `'${exp.experiment.title}' 실험 기록이에요`}
+          </Text>
+        </Notice>
+      )}
       <Text variant="caption" color={color.text.secondary}>
         {`${washedLabel(obs.washed_hours_ago)}${obs.tags.length ? ` · ${obs.tags.join(', ')}` : ''}`}
       </Text>
@@ -111,6 +148,8 @@ export default function Report() {
         })}
       </View>
 
+      <Button variant="ghost" label={confirmDelete ? '한 번 더 누르면 사진과 결과가 지워져요' : '이 기록 삭제'} onPress={remove}
+        style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }} />
       <Text variant="caption" color={color.text.tertiary}>
         {`두피로그는 의료 진단이 아니에요. 증상이 계속되면 피부과 진료를 받아 주세요. · ${r.model_version} / ${r.rule_version}`}
       </Text>

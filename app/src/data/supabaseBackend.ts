@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 
 import { requestAnalysis } from '@/api/modelServer';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
-import type { Backend, NewObservation, Observation, Profile, Session } from './types';
+import type { Backend, Experiment, NewObservation, Observation, Profile, Session } from './types';
 
 const BUCKET = 'scalp';
 
@@ -27,6 +27,18 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     const { data } = await sb.auth.getSession();
     if (!data.session) throw new Error('로그인이 필요해요');
     return data.session.access_token;
+  }
+
+  async function userId(): Promise<string> {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) throw new Error('로그인이 필요해요');
+    return data.session.user.id;
+  }
+
+  /** {user}/{obs}/ 폴더의 사진·히트맵을 모두 지운다 */
+  async function removeFolder(folder: string) {
+    const { data: files } = await sb.storage.from(BUCKET).list(folder);
+    if (files?.length) await sb.storage.from(BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
   }
 
   async function getObservation(id: string): Promise<Observation | null> {
@@ -95,6 +107,11 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         .single();
       if (error) throw error;
 
+      if (input.baseline && input.experimentId) {
+        const link = await sb.from('experiment_baselines').insert({ experiment_id: input.experimentId, observation_id: id });
+        if (link.error) throw link.error;
+      }
+
       // 분석 요청이 실패해도 사진과 기록은 이미 저장됐다 → 분석 중 화면에서 다시 시도하게 한다
       await requestAnalysis({ observation_id: id, image_path: path }, data.session.access_token).catch(() => {});
       return row as Observation;
@@ -128,6 +145,65 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     async imageUrl(path) {
       const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 60 * 60);
       return error ? null : data.signedUrl;
+    },
+
+    async deleteObservation(id) {
+      const uid = await userId();
+      await removeFolder(`${uid}/${id}`);
+      const { error } = await sb.from('observations').delete().eq('id', id);
+      if (error) throw error;
+    },
+
+    async deleteAllMyData() {
+      const uid = await userId();
+      const { data: rows, error } = await sb.from('observations').select('id');
+      if (error) throw error;
+      for (const r of rows ?? []) await removeFolder(`${uid}/${r.id}`);
+      const del = await sb.from('observations').delete().eq('user_id', uid);
+      if (del.error) throw del.error;
+      const delExp = await sb.from('experiments').delete().eq('user_id', uid);
+      if (delExp.error) throw delExp.error;
+    },
+
+    async listExperiments() {
+      const { data, error } = await sb.from('experiments')
+        .select('id, user_id, title, change_type, product_name, start_at, end_at, schedule_days, status, created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Experiment[];
+    },
+
+    async createExperiment(input) {
+      const { data, error } = await sb.from('experiments')
+        .insert({ ...input, product_name: input.product_name ?? null })
+        .select('id, user_id, title, change_type, product_name, start_at, end_at, schedule_days, status, created_at')
+        .single();
+      if (error) throw error;
+      return data as Experiment;
+    },
+
+    async setExperimentStatus(id, status) {
+      const { error } = await sb.from('experiments').update({ status }).eq('id', id);
+      if (error) throw error;
+    },
+
+    async getExperimentDetail(id) {
+      const exp = await sb.from('experiments')
+        .select('id, user_id, title, change_type, product_name, start_at, end_at, schedule_days, status, created_at')
+        .eq('id', id).maybeSingle();
+      if (exp.error) throw exp.error;
+      if (!exp.data) return null;
+      const [obs, base] = await Promise.all([
+        sb.from('observations').select('*').eq('experiment_id', id).order('created_at', { ascending: true }),
+        sb.from('experiment_baselines').select('observation_id').eq('experiment_id', id),
+      ]);
+      if (obs.error) throw obs.error;
+      if (base.error) throw base.error;
+      return {
+        experiment: exp.data as Experiment,
+        observations: (obs.data ?? []) as Observation[],
+        baselineIds: (base.data ?? []).map((b) => b.observation_id as string),
+      };
     },
   };
 }

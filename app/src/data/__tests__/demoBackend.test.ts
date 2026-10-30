@@ -1,4 +1,4 @@
-import { fakeResult } from '../demoBackend';
+import { createDemoBackend, experimentCenters, fakeResult } from '../demoBackend';
 
 describe('fakeResult (데모 결과)', () => {
   it('항목마다 확률 합이 1이고 음수가 없다', () => {
@@ -13,5 +13,48 @@ describe('fakeResult (데모 결과)', () => {
     expect(fakeResult('x')).toEqual(fakeResult('x'));
     const grades = new Set(Array.from({ length: 20 }, (_, i) => fakeResult(`id-${i}`).items!.excess_sebum.grade));
     expect(grades.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('데모 백엔드: 실험 흐름', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('실험 만들기 → 기준 사진 → 기록 → 상세에 모인다 → 삭제', async () => {
+    const be = createDemoBackend();
+    const exp = await be.createExperiment({
+      title: '새 샴푸', change_type: 'shampoo', start_at: '2026-11-02', end_at: '2026-11-29', schedule_days: [1, 4],
+    });
+    expect(exp.status).toBe('running');
+
+    const base = await be.createObservation({ imageUri: 'file://a.jpg', washedHoursAgo: 9, tags: [], experimentId: exp.id, baseline: true });
+    jest.advanceTimersByTime(1000); // 원래 시각 차이를 만들기 위해
+    const rec = await be.createObservation({ imageUri: 'file://b.jpg', washedHoursAgo: 9, tags: [], experimentId: exp.id });
+    await be.createObservation({ imageUri: 'file://c.jpg', washedHoursAgo: 9, tags: [] }); // 실험 밖 기록
+    jest.advanceTimersByTime(5000);
+
+    const detail = await be.getExperimentDetail(exp.id);
+    expect(detail!.observations.map((o) => o.id).sort()).toEqual([base.id, rec.id].sort());
+    expect(detail!.baselineIds).toEqual([base.id]);
+    expect(detail!.observations.every((o) => o.status === 'done')).toBe(true);
+
+    await be.deleteObservation(base.id);
+    expect((await be.getExperimentDetail(exp.id))!.baselineIds).toEqual([]);
+
+    await be.setExperimentStatus(exp.id, 'finished');
+    expect((await be.listExperiments())[0].status).toBe('finished');
+
+    await be.deleteAllMyData();
+    expect(await be.listObservations()).toEqual([]);
+    expect(await be.listExperiments()).toEqual([]);
+  });
+});
+
+describe('데모 실험 이야기', () => {
+  it('실험 기록이 쌓일수록 피지·각질·비듬 점수가 내려가고, 나머지는 그대로', () => {
+    const a = experimentCenters('exp-1', 0);
+    const b = experimentCenters('exp-1', 4);
+    expect(b.excess_sebum!).toBeLessThan(a.excess_sebum!);
+    expect(b.inter_follicular_erythema).toBe(a.inter_follicular_erythema);
   });
 });

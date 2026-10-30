@@ -1,0 +1,118 @@
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+
+import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
+import { backend, type ChangeType, type Experiment } from '@/data';
+import {
+  addDays,
+  CHANGE_TYPE_LABEL,
+  CHANGE_TYPE_PLACEHOLDER,
+  experimentProgress,
+  formatSchedule,
+  formatShortDate,
+  toLocalDateString,
+  WEEKDAY_LABEL,
+} from '@/domain/experiment';
+import { color, radius, space, type } from '@/theme/tokens';
+
+const TYPES: ChangeType[] = ['shampoo', 'add_product', 'habit', 'custom'];
+const WEEKS = [2, 4, 6] as const;
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+export default function NewExperiment() {
+  const [changeType, setChangeType] = useState<ChangeType>('shampoo');
+  const [title, setTitle] = useState('');
+  const [weeks, setWeeks] = useState<number>(4);
+  const [days, setDays] = useState<number[]>([1, 4]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [running, setRunning] = useState<Experiment | null>(null);
+
+  useEffect(() => {
+    backend.listExperiments().then((list) => setRunning(list.find((e) => e.status === 'running') ?? null)).catch(() => {});
+  }, []);
+
+  const start = new Date();
+  const end = addDays(start, weeks * 7 - 1);
+  const sessions = experimentProgress(
+    { start_at: toLocalDateString(start), end_at: toLocalDateString(end), schedule_days: days }, end,
+  ).plannedSessions;
+  const valid = title.trim().length > 0 && days.length > 0 && !running;
+
+  function toggleDay(d: number) {
+    setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d]);
+  }
+
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    try {
+      const exp = await backend.createExperiment({
+        title: title.trim(),
+        change_type: changeType,
+        product_name: changeType === 'shampoo' || changeType === 'add_product' ? title.trim() : null,
+        start_at: toLocalDateString(start),
+        end_at: toLocalDateString(end),
+        schedule_days: days,
+      });
+      router.replace({ pathname: '/capture/guide', params: { experimentId: exp.id, baseline: '1' } });
+    } catch {
+      setError('실험을 만들지 못했어요. 다시 시도해 주세요.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen
+      header={<NavBar title="실험 시작" leading="close" onLeading={() => router.back()} />}
+      footer={
+        <>
+          {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
+          <Button label="시작하고 기준 사진 찍기" icon="camera" onPress={submit} disabled={!valid} loading={busy} />
+        </>
+      }>
+      {running && (
+        <Notice tone="warn">
+          <Text variant="caption" color={color.text.secondary}>
+            {`'${running.title}' 실험이 진행 중이에요. 한 번에 하나만 할 수 있어요. 끝내고 새로 시작해 주세요.`}
+          </Text>
+        </Notice>
+      )}
+
+      <Text variant="headline">무엇을 바꿨나요?</Text>
+      <View style={s.wrap}>
+        {TYPES.map((t) => <Chip key={t} label={CHANGE_TYPE_LABEL[t]} selected={changeType === t} onPress={() => setChangeType(t)} />)}
+      </View>
+      <TextInput style={s.input} value={title} onChangeText={setTitle} maxLength={40}
+        placeholder={CHANGE_TYPE_PLACEHOLDER[changeType]} placeholderTextColor={color.text.tertiary} accessibilityLabel="바꾼 것 이름" />
+
+      <View style={{ height: space.xs }} />
+      <Text variant="headline">얼마 동안 볼까요?</Text>
+      <Text variant="caption" color={color.text.secondary}>두피 각질이 바뀌는 주기를 생각하면 4주를 권해요.</Text>
+      <View style={s.wrap}>
+        {WEEKS.map((w) => <Chip key={w} label={`${w}주`} selected={weeks === w} onPress={() => setWeeks(w)} />)}
+      </View>
+
+      <View style={{ height: space.xs }} />
+      <Text variant="headline">무슨 요일에 찍을까요?</Text>
+      <Text variant="caption" color={color.text.secondary}>주 2번이면 충분해요. 머리 감는 리듬이 비슷한 요일이 좋아요.</Text>
+      <View style={s.wrap}>
+        {WEEK_ORDER.map((d) => <Chip key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggleDay(d)} />)}
+      </View>
+
+      {days.length > 0 && (
+        <Notice>
+          <Text variant="caption" color={color.text.secondary}>
+            {`${formatShortDate(start)}부터 ${formatShortDate(end)}까지, 매주 ${formatSchedule(days)}에 찍어요 (총 ${sessions}번). 시작하면 기준 사진을 먼저 찍어요.`}
+          </Text>
+        </Notice>
+      )}
+    </Screen>
+  );
+}
+
+const s = StyleSheet.create({
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
+});

@@ -39,6 +39,41 @@ export type NewObservation = {
   washedHoursAgo: number;
   tags: string[];
   experimentId?: string | null;
+  /** 실험 시작 때 찍는 기준 사진이면 true */
+  baseline?: boolean;
+};
+
+export type ChangeType = 'shampoo' | 'habit' | 'add_product' | 'custom';
+export type ExperimentState = 'running' | 'finished' | 'stopped';
+
+/** experiments 표 한 행 */
+export type Experiment = {
+  id: string;
+  user_id: string;
+  title: string;
+  change_type: ChangeType;
+  product_name: string | null;
+  start_at: string; // YYYY-MM-DD
+  end_at: string; // YYYY-MM-DD
+  schedule_days: number[]; // 0=일 ... 6=토
+  status: ExperimentState;
+  created_at: string;
+};
+
+export type NewExperiment = {
+  title: string;
+  change_type: ChangeType;
+  product_name?: string | null;
+  start_at: string;
+  end_at: string;
+  schedule_days: number[];
+};
+
+export type ExperimentDetail = {
+  experiment: Experiment;
+  /** 이 실험에 연결된 촬영 기록 (기준 사진 포함, 오래된 순) */
+  observations: Observation[];
+  baselineIds: string[];
 };
 
 /** 화면은 이 인터페이스만 쓴다. Supabase가 설정되지 않으면 데모 백엔드가 같은 인터페이스로 동작한다. */
@@ -61,4 +96,14 @@ export interface Backend {
   subscribeObservation(id: string, cb: (o: Observation) => void): () => void;
   /** 화면에 띄울 수 있는 이미지 주소 (비공개 버킷은 서명된 URL) */
   imageUrl(path: string): Promise<string | null>;
+
+  /** 기록 하나와 그 사진·히트맵 삭제 */
+  deleteObservation(id: string): Promise<void>;
+  /** 내 기록·사진·실험 전부 삭제 (계정은 남는다) */
+  deleteAllMyData(): Promise<void>;
+
+  listExperiments(): Promise<Experiment[]>;
+  createExperiment(input: NewExperiment): Promise<Experiment>;
+  setExperimentStatus(id: string, status: ExperimentState): Promise<void>;
+  getExperimentDetail(id: string): Promise<ExperimentDetail | null>;
 }

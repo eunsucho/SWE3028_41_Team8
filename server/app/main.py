@@ -4,7 +4,8 @@ from __future__ import annotations
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, status
 
 from .auth import AuthError, user_id_from_header
-from .inference import Analyzer, MockAnalyzer
+from .inference import Analyzer
+from .model_base import load_analyzer
 from .pipeline import process_observation
 from .repo import InMemoryRepo, Repo, SupabaseRepo
 from .schemas import AnalysisResult, AnalyzeAccepted, AnalyzeRequest
@@ -20,7 +21,7 @@ def build_repo(settings: Settings) -> Repo:
 def create_app(repo: Repo | None = None, analyzer: Analyzer | None = None, settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     repo = repo or build_repo(settings)
-    analyzer = analyzer or MockAnalyzer()
+    analyzer = analyzer or load_analyzer(settings.analyzer)
 
     app = FastAPI(title="Dupilog model server", version="0.1.0",
                   description="촬영 사진을 분석해 결과를 DB에 기록한다. 결과는 observations 표에서 받는다.")

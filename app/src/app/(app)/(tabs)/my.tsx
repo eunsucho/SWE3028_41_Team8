@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, Divider, Screen, Text } from '@/components/ui';
@@ -8,6 +9,23 @@ import { color, space } from '@/theme/tokens';
 export default function My() {
   const { session, profile } = useSession();
   const consent = profile?.consent;
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function wipe() {
+    if (!confirm) return setConfirm(true);
+    setBusy(true);
+    try {
+      await backend.deleteAllMyData();
+      setDone('기록·사진·실험을 모두 지웠어요.');
+    } catch {
+      setDone('지우지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+    } finally {
+      setBusy(false);
+      setConfirm(false);
+    }
+  }
 
   return (
     <Screen>
@@ -27,6 +45,15 @@ export default function My() {
         </Text>
       </Card>
       <Button variant="secondary" label="로그아웃" onPress={() => backend.signOut()} />
+
+      <View style={{ height: space.lg }} />
+      <Text variant="headline">내 데이터</Text>
+      <Text variant="caption" color={color.text.secondary}>
+        두피 사진은 민감한 정보예요. 언제든 전부 지울 수 있어요. 지운 기록은 되돌릴 수 없어요.
+      </Text>
+      <Button variant="ghost" loading={busy} onPress={wipe}
+        label={confirm ? '한 번 더 누르면 모든 기록이 지워져요' : '내 기록·사진 모두 삭제'} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      {done && <Text variant="caption" color={color.text.secondary}>{done}</Text>}
     </Screen>
   );
 }

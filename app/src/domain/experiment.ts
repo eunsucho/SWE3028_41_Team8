@@ -1,0 +1,217 @@
+// 실험 모드 규칙: "바꾼 뒤 4주, 시작할 때와 비교해 무엇이 달라졌나"
+// 화면과 무관하게 테스트한다 (domain/__tests__/experiment.test.ts).
+import type { Observation } from '@/data/types';
+import { ITEM_ORDER, type AnalysisResult, type Change, type ItemKey } from './items';
+import { conditionMatch, judgeChange } from './judge';
+import { buildHeadline } from './report';
+
+/** 서버와 같은 기본 흔들림 기준 */
+export const DEFAULT_THRESHOLD = 0.3;
+/** 같은 날 두 장의 차이가 이보다 크면 흔들림이 아니라 사진 문제로 본다 */
+export const MAX_THRESHOLD = 1;
+/** 결과를 "믿을 만하다"고 말하려면 필요한 같은 조건 기록 수 */
+export const MIN_COMPARABLE = 3;
+/** 현재 상태 = 최근 같은 조건 기록 몇 번의 평균인지 */
+export const RECENT_WINDOW = 2;
+/** 기준 사진 권장 장수 (같은 날 두 번 → 흔들림 측정) */
+export const BASELINE_TARGET = 2;
+
+export type ItemScores = Partial<Record<ItemKey, number>>;
+
+/** 분석 결과에서 비교에 쓰는 항목 점수(기대값)만. 참고 항목(탈모)은 뺀다. */
+export function scoresOf(result: AnalysisResult | null | undefined): ItemScores {
+  const out: ItemScores = {};
+  if (!result?.items) return out;
+  for (const key of ITEM_ORDER) {
+    const it = result.items[key];
+    if (it && !it.reference_only) out[key] = it.expected;
+  }
+  return out;
+}
+
+export function averageScores(list: ItemScores[]): ItemScores {
+  const out: ItemScores = {};
+  for (const key of ITEM_ORDER) {
+    const vals = list.map((s) => s[key]).filter((v): v is number => v != null);
+    if (vals.length) out[key] = round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  }
+  return out;
+}
+
+/** 기준 사진끼리의 가장 큰 항목 차이를 흔들림으로 본다. 기본값보다 작으면 기본값. */
+export function noiseThreshold(baselines: ItemScores[], base = DEFAULT_THRESHOLD): number {
+  let spread = 0;
+  for (const key of ITEM_ORDER) {
+    const vals = baselines.map((s) => s[key]).filter((v): v is number => v != null);
+    if (vals.length >= 2) spread = Math.max(spread, Math.max(...vals) - Math.min(...vals));
+  }
+  return Math.min(MAX_THRESHOLD, Math.max(base, round(spread)));
+}
+
+/** 점수(0~3)를 가장 가까운 단계로 */
+export function levelOf(score: number): number {
+  return Math.max(0, Math.min(3, Math.round(score)));
+}
+
+export type ExperimentStatus = 'need_baseline' | 'no_records' | 'too_few' | 'ok';
+
+export type ExperimentSummary = {
+  status: ExperimentStatus;
+  baselineDone: number;
+  threshold: number;
+  baselineWashed: number | null;
+  baseline: ItemScores;
+  current: ItemScores;
+  changes: Partial<Record<ItemKey, Change>>;
+  /** 기준과 감은 시간이 비슷해서 비교에 쓴 기록 (오래된 순) */
+  comparable: Observation[];
+  /** 분석은 됐지만 감은 시간이 달라 뺀 기록 */
+  excluded: Observation[];
+};
+
+export function summarizeExperiment(observations: Observation[], baselineIds: string[]): ExperimentSummary {
+  const sorted = [...observations].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const isBaseline = new Set(baselineIds);
+  const baselines = sorted.filter((o) => isBaseline.has(o.id) && o.status === 'done' && o.result);
+  const records = sorted.filter((o) => !isBaseline.has(o.id) && o.status === 'done' && o.result);
+
+  const baselineScores = baselines.map((o) => scoresOf(o.result));
+  const baseline = averageScores(baselineScores);
+  const threshold = noiseThreshold(baselineScores);
+  const baselineWashed = baselines[0]?.washed_hours_ago ?? null;
+
+  const comparable = records.filter((o) => conditionMatch(baselineWashed, o.washed_hours_ago));
+  const excluded = records.filter((o) => !conditionMatch(baselineWashed, o.washed_hours_ago));
+  const current = averageScores(comparable.slice(-RECENT_WINDOW).map((o) => scoresOf(o.result)));
+
+  const changes: Partial<Record<ItemKey, Change>> = {};
+  for (const key of ITEM_ORDER) {
+    const b = baseline[key];
+    const c = current[key];
+    if (b != null && c != null) changes[key] = judgeChange(b, c, threshold);
+  }
+
+  const status: ExperimentStatus = !baselines.length
+    ? 'need_baseline'
+    : !comparable.length
+      ? 'no_records'
+      : comparable.length < MIN_COMPARABLE
+        ? 'too_few'
+        : 'ok';
+
+  return { status, baselineDone: baselines.length, threshold, baselineWashed, baseline, current, changes, comparable, excluded };
+}
+
+/** 실험 결과 한 줄 */
+export function experimentHeadline(changes: Partial<Record<string, Change>>): string {
+  const anyChange = Object.values(changes).some((c) => c && c !== 'same');
+  if (!anyChange) return '시작할 때와 비교해 큰 변화가 없어요';
+  return `시작할 때보다 ${buildHeadline(changes, true)}`;
+}
+
+// ───────────── 날짜 (DB의 date 칸은 'YYYY-MM-DD', 사용자 기기 지역 날짜로 다룬다) ─────────────
+
+export function parseLocalDate(ymd: string): Date {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function toLocalDateString(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function addDays(d: Date, n: number): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+
+function dayIndex(from: Date, to: Date): number {
+  const a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+  const b = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+  return Math.round((b - a) / 86_400_000);
+}
+
+export type ExperimentProgress = {
+  /** 1부터. 종료 뒤에는 마지막 날에 멈춘다 */
+  day: number;
+  totalDays: number;
+  finished: boolean;
+  isShootDay: boolean;
+  /** 오늘까지(오늘 포함) 지나간 촬영 요일 수 */
+  plannedSessions: number;
+  nextShootDate: Date | null;
+};
+
+export function experimentProgress(
+  exp: { start_at: string; end_at: string; schedule_days: number[] },
+  now: Date = new Date(),
+): ExperimentProgress {
+  const start = parseLocalDate(exp.start_at);
+  const end = parseLocalDate(exp.end_at);
+  const totalDays = dayIndex(start, end) + 1;
+  const today = dayIndex(start, now); // 0 = 시작일
+  const finished = today > totalDays - 1;
+  const lastCounted = Math.min(today, totalDays - 1);
+  const days = new Set(exp.schedule_days);
+
+  let planned = 0;
+  for (let i = 0; i <= lastCounted; i++) if (days.has(addDays(start, i).getDay())) planned++;
+
+  let next: Date | null = null;
+  if (!finished) {
+    for (let i = Math.max(today + 1, 0); i < totalDays; i++) {
+      const d = addDays(start, i);
+      if (days.has(d.getDay())) {
+        next = d;
+        break;
+      }
+    }
+  }
+  const inRange = today >= 0 && !finished;
+  return {
+    day: Math.max(1, lastCounted + 1),
+    totalDays,
+    finished,
+    isShootDay: inRange && days.has(now.getDay()),
+    plannedSessions: planned,
+    nextShootDate: next,
+  };
+}
+
+/** 같은 날 여러 번 찍어도 하루로 센다 */
+export function countShootDays(observations: Observation[]): number {
+  return new Set(observations.map((o) => toLocalDateString(new Date(o.created_at)))).size;
+}
+
+function round(v: number): number {
+  return Math.round(v * 1e6) / 1e6;
+}
+
+// ───────────── 화면 문구 ─────────────
+
+export const CHANGE_TYPE_LABEL = {
+  shampoo: '샴푸를 바꿨어요',
+  add_product: '제품을 추가했어요',
+  habit: '생활 습관을 바꿨어요',
+  custom: '기타',
+} as const;
+
+export const CHANGE_TYPE_PLACEHOLDER = {
+  shampoo: '예: 닥터OO 약산성 샴푸',
+  add_product: '예: 두피 토닉, 스케일러',
+  habit: '예: 저녁에 감기, 미온수로 헹구기',
+  custom: '무엇을 바꿨는지 적어 주세요',
+} as const;
+
+export const WEEKDAY_LABEL = ['일', '월', '화', '수', '목', '금', '토'] as const;
+
+/** [1, 4] → "월·목". 월요일부터 순서대로 */
+export function formatSchedule(days: number[]): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  return order.filter((d) => days.includes(d)).map((d) => WEEKDAY_LABEL[d]).join('·');
+}
+
+/** "11월 2일" */
+export function formatShortDate(d: Date): string {
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}

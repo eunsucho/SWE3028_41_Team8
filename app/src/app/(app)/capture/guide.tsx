@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button, NavBar, Notice, Screen, Text } from '@/components/ui';
@@ -11,11 +11,18 @@ const TIPS = [
 ] as const;
 
 export default function Guide() {
+  const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
+  const baseline = params.baseline === '1';
   return (
     <Screen
       header={<NavBar leading="close" onLeading={() => router.back()} />}
-      footer={<Button label="촬영 시작" icon="camera" onPress={() => router.replace('/capture/camera')} />}>
-      <Text variant="title1">{'찍기 전에\n세 가지만 확인해요'}</Text>
+      footer={<Button label="촬영 시작" icon="camera" onPress={() => router.replace({ pathname: '/capture/camera', params })} />}>
+      <Text variant="title1">{baseline ? '실험 시작 전\n기준 사진을 찍어요' : '찍기 전에\n세 가지만 확인해요'}</Text>
+      {baseline && (
+        <Text color={color.text.secondary}>
+          오늘 같은 자리를 두 번 찍어 주세요. 두 장의 차이만큼은 촬영 흔들림으로 보고, 그보다 큰 변화만 변화로 알려드려요.
+        </Text>
+      )}
       {TIPS.map(([title, body], i) => (
         <View key={title} style={{ flexDirection: 'row', gap: space.sm }}>
           <View style={{ width: 28, height: 28, borderRadius: radius.full, backgroundColor: color.bg.accentSubtle, alignItems: 'center', justifyContent: 'center' }}>

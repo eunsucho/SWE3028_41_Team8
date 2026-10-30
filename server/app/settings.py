@@ -16,6 +16,8 @@ class Settings:
     storage_bucket: str = "scalp"
     # 같은 부위를 다시 찍을 때의 흔들림. 반복성 실험(R4) 결과로 교체 예정
     change_threshold: float = 0.3
+    # 분석기 '모듈:클래스'. 비전 팀 모델로 바꿀 때 이 값만 바꾼다 (docs/model-integration.md)
+    analyzer: str = "app.inference:MockAnalyzer"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -26,4 +28,5 @@ class Settings:
             supabase_service_role_key=os.environ.get("SUPABASE_SERVICE_ROLE_KEY", ""),
             storage_bucket=os.environ.get("STORAGE_BUCKET", "scalp"),
             change_threshold=float(os.environ.get("CHANGE_THRESHOLD", "0.3")),
+            analyzer=os.environ.get("ANALYZER", "app.inference:MockAnalyzer"),
         )
