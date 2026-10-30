@@ -8,6 +8,8 @@ import { color, space } from '@/theme/tokens';
 
 // 서버가 오래 답이 없으면 무한 대기 대신 다시 시도를 보여준다
 const TIMEOUT_MS = 60_000;
+// 서버가 요청을 아예 못 받았으면(상태가 계속 uploaded) 더 빨리 알려준다
+const NOT_STARTED_MS = 15_000;
 
 const ERROR_COPY = {
   quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착하고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
@@ -34,6 +36,9 @@ export default function Analyzing() {
 
   useEffect(() => {
     if (obs?.status === 'done') router.replace(`/report/${obs.id}`);
+    if (obs?.status !== 'uploaded') return;
+    const t = setTimeout(() => setTimedOut(true), NOT_STARTED_MS);
+    return () => clearTimeout(t);
   }, [obs?.status, obs?.id]);
 
   const failed = obs?.status === 'error' || timedOut;

@@ -47,7 +47,8 @@ export interface Backend {
   getSession(): Promise<Session | null>;
   onAuthChange(cb: (s: Session | null) => void): () => void;
   signIn(email: string, password: string): Promise<void>;
-  signUp(email: string, password: string): Promise<void>;
+  /** 'confirm_email'이면 메일함의 인증 링크를 눌러야 로그인된다 */
+  signUp(email: string, password: string): Promise<'signed_in' | 'confirm_email'>;
   signOut(): Promise<void>;
   getProfile(): Promise<Profile | null>;
   updateProfile(patch: Partial<Omit<Profile, 'id'>>): Promise<void>;

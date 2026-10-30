@@ -7,6 +7,17 @@ import { backend } from '@/data';
 import { useSession } from '@/state/session';
 import { color, radius, space, type } from '@/theme/tokens';
 
+// Supabase 인증 오류는 영어로 온다 → 자주 나오는 것만 한국어로
+function authErrorMessage(e: unknown): string {
+  const m = e instanceof Error ? e.message.toLowerCase() : '';
+  if (m.includes('invalid login credentials')) return '이메일이나 비밀번호가 맞지 않아요.';
+  if (m.includes('email not confirmed')) return '메일함의 인증 링크를 먼저 눌러 주세요.';
+  if (m.includes('already registered')) return '이미 가입된 이메일이에요. 로그인해 주세요.';
+  if (m.includes('rate limit') || m.includes('too many')) return '요청이 많아요. 잠시 후 다시 시도해 주세요.';
+  if (m.includes('password')) return '비밀번호는 6자 이상이어야 해요.';
+  return '로그인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+}
+
 export default function Login() {
   const { session } = useSession();
   const [email, setEmail] = useState('');
@@ -14,6 +25,7 @@ export default function Login() {
   const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   if (session) return <Redirect href="/" />;
 
@@ -23,11 +35,15 @@ export default function Login() {
   async function submit() {
     setBusy(true);
     setError(null);
+    setInfo(null);
     try {
       if (mode === 'signIn') await backend.signIn(email || 'demo@dupilog.app', password);
-      else await backend.signUp(email, password);
+      else if ((await backend.signUp(email, password)) === 'confirm_email') {
+        setInfo(`${email}로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.`);
+        setMode('signIn');
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : '로그인하지 못했어요. 다시 시도해 주세요.');
+      setError(authErrorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -58,7 +74,8 @@ export default function Login() {
       <TextInput style={s.input} placeholderTextColor={color.text.tertiary} placeholder="비밀번호 6자 이상" secureTextEntry value={password}
         onChangeText={setPassword} accessibilityLabel="비밀번호" />
       {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
-      <Text variant="caption" color={color.text.tertiary}>카카오 로그인은 Supabase 설정 후 추가돼요.</Text>
+      {info && <Text variant="caption" color={color.text.accent}>{info}</Text>}
+      <Text variant="caption" color={color.text.tertiary}>카카오 로그인은 곧 추가돼요.</Text>
     </Screen>
   );
 }

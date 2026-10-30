@@ -67,7 +67,10 @@ class SupabaseRepo:
         self.url = url
         self.bucket = bucket
         self.http = client or httpx.Client(timeout=20)
-        self.headers = {"apikey": service_key, "Authorization": f"Bearer {service_key}"}
+        # 옛 service_role 키(JWT)는 Authorization에도 넣고, 새 비밀 키(sb_secret_...)는 apikey 헤더만 쓴다
+        self.headers = {"apikey": service_key}
+        if service_key.startswith("eyJ"):
+            self.headers["Authorization"] = f"Bearer {service_key}"
 
     def _rest(self, table: str) -> str:
         return f"{self.url}/rest/v1/{table}"

@@ -114,6 +114,7 @@ export function createDemoBackend(): Backend {
     },
     async signUp(email) {
       setSession({ userId: DEMO_USER, email, accessToken: 'demo' });
+      return 'signed_in';
     },
     async signOut() {
       setSession(null);

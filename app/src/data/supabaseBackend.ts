@@ -54,8 +54,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
 
     async signUp(email, password) {
-      const { error } = await sb.auth.signUp({ email, password });
+      const { data, error } = await sb.auth.signUp({ email, password });
       if (error) throw error;
+      return data.session ? 'signed_in' : 'confirm_email';
     },
 
     async signOut() {
@@ -94,7 +95,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         .single();
       if (error) throw error;
 
-      await requestAnalysis({ observation_id: id, image_path: path }, data.session.access_token);
+      // 분석 요청이 실패해도 사진과 기록은 이미 저장됐다 → 분석 중 화면에서 다시 시도하게 한다
+      await requestAnalysis({ observation_id: id, image_path: path }, data.session.access_token).catch(() => {});
       return row as Observation;
     },
 

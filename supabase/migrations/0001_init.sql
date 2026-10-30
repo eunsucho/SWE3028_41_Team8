@@ -92,15 +92,25 @@ create policy "own baselines" on public.experiment_baselines for all to authenti
   with check (exists (select 1 from public.experiments e where e.id = experiment_id and e.user_id = auth.uid()));
 
 -- ───────────────────────── 권한: 결과 열은 서버만 (열 단위) ─────────────────────────
-revoke all on public.profiles, public.experiments, public.observations, public.experiment_baselines from anon;
+-- 기본 권한에 기대지 않고 명시한다 (프로젝트 설정에 따라 public 표가 자동 노출되지 않을 수 있음)
+revoke all on public.profiles, public.experiments, public.observations, public.experiment_baselines from anon, authenticated;
+grant all on public.profiles, public.experiments, public.observations, public.experiment_baselines to service_role;
 
-revoke insert, update on public.observations from authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, delete on public.experiment_baselines to authenticated;
+
+grant select, delete on public.observations to authenticated;
 grant insert (id, site, image_path, washed_hours_ago, tags, usage_check, device_model, lens_model, experiment_id)
   on public.observations to authenticated;
 grant update (washed_hours_ago, tags, usage_check, experiment_id) on public.observations to authenticated;
 
-revoke update on public.experiments from authenticated;
+-- experiments.result·threshold는 서버만 쓴다
+grant select, delete on public.experiments to authenticated;
+grant insert (id, title, change_type, product_name, start_at, end_at, schedule_days) on public.experiments to authenticated;
 grant update (title, product_name, end_at, schedule_days, status) on public.experiments to authenticated;
+
+-- 가입 트리거 함수는 트리거로만 실행
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 -- ───────────────────────── 실시간: 분석 완료를 앱이 바로 받도록 ─────────────────────────
 alter publication supabase_realtime add table public.observations;
