@@ -84,7 +84,7 @@ export default function Analyzing() {
           <>
             <ActivityIndicator size="large" color={color.text.accent} style={{ alignSelf: 'flex-start' }} />
             <Text variant="title1">{'두피를 살펴보고\n있어요'}</Text>
-            <Text color={color.text.secondary}>여섯 가지 항목을 보고, 지난 기록과 비교하고 있어요. 보통 10초 안에 끝나요.</Text>
+            <Text color={color.text.secondary}>8가지 두피 타입을 살피고, 지난 기록과 비교하고 있어요. 보통 10초 안에 끝나요.</Text>
           </>
         )}
       </View>

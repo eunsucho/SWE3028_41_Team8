@@ -17,37 +17,37 @@ describe('buildHeadline', () => {
   });
 
   it('모두 그대로면 변화 없음', () => {
-    expect(buildHeadline({ excess_sebum: 'same', dandruff: 'same' }, true)).toBe('지난 기록과 비교해 큰 변화가 없어요');
+    expect(buildHeadline({ oily: 'same', dandruff: 'same' }, true)).toBe('지난 기록과 비교해 큰 변화가 없어요');
   });
 
   it('좋아진 것과 나빠진 것이 함께 있을 때', () => {
     expect(
-      buildHeadline({ excess_sebum: 'improved', inter_follicular_erythema: 'worsened', dandruff: 'same' }, true),
-    ).toBe('피지과다는 좋아지고, 모낭사이홍반은 나빠졌어요');
+      buildHeadline({ oily: 'improved', sensitive: 'worsened', dandruff: 'same' }, true),
+    ).toBe('지성은 좋아지고, 민감성은 나빠졌어요');
   });
 
   it('좋아진 것이 여러 개면 쉼표로 묶고 마지막 이름에 조사', () => {
-    expect(buildHeadline({ excess_sebum: 'improved', dandruff: 'improved' }, true)).toBe('피지과다, 비듬은 좋아졌어요');
+    expect(buildHeadline({ oily: 'improved', dandruff: 'improved' }, true)).toBe('지성, 비듬성은 좋아졌어요');
   });
 
   it('나빠진 것만 있을 때', () => {
-    expect(buildHeadline({ micro_keratin: 'worsened' }, true)).toBe('미세각질은 나빠졌어요');
+    expect(buildHeadline({ dry: 'worsened' }, true)).toBe('건성은 나빠졌어요');
   });
 
   it('한쪽만 있을 때 3개 이상이면 앞의 하나와 나머지 개수로 줄인다', () => {
-    expect(buildHeadline({ excess_sebum: 'worsened', micro_keratin: 'worsened', dandruff: 'worsened' }, true)).toBe(
-      '피지과다 외 2개는 나빠졌어요',
+    expect(buildHeadline({ oily: 'worsened', dry: 'worsened', dandruff: 'worsened' }, true)).toBe(
+      '지성 외 2개는 나빠졌어요',
     );
   });
 
   it('양쪽이 함께 있으면 각각 2개부터 줄인다 (한 줄 안에 읽히게)', () => {
     expect(
-      buildHeadline({ excess_sebum: 'improved', micro_keratin: 'improved', dandruff: 'worsened', follicular_pustule: 'worsened' }, true),
-    ).toBe('피지과다 외 1개는 좋아지고, 비듬 외 1개는 나빠졌어요');
+      buildHeadline({ oily: 'improved', dry: 'improved', dandruff: 'worsened', inflammatory: 'worsened' }, true),
+    ).toBe('지성 외 1개는 좋아지고, 비듬성 외 1개는 나빠졌어요');
   });
 
-  it('항목 순서는 화면 순서를 따른다', () => {
-    expect(buildHeadline({ dandruff: 'improved', micro_keratin: 'improved' }, true)).toBe('미세각질, 비듬은 좋아졌어요');
+  it('이름 순서는 타입 표시 순서를 따른다', () => {
+    expect(buildHeadline({ dry: 'improved', oily: 'improved' }, true)).toBe('지성, 건성은 좋아졌어요');
   });
 });
 

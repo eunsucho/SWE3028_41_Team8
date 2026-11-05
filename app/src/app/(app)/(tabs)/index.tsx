@@ -8,11 +8,12 @@ import { Button, Card, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { experimentProgress } from '@/domain/experiment';
 import { daysSince, formatDate } from '@/domain/format';
-import { buildHeadline } from '@/domain/report';
+import { recordHeadline } from '@/domain/report';
 import { color, space } from '@/theme/tokens';
 
 export default function Home() {
   const [latest, setLatest] = useState<Observation | null>(null);
+  const [latestPrev, setLatestPrev] = useState<Observation | null>(null);
   const [count, setCount] = useState(0);
   const [running, setRunning] = useState<Experiment | null>(null);
 
@@ -20,7 +21,9 @@ export default function Home() {
     useCallback(() => {
       backend.listObservations(50).then((list) => {
         setCount(list.length);
-        setLatest(list.find((o) => o.status === 'done') ?? null);
+        const done = list.find((o) => o.status === 'done') ?? null;
+        setLatest(done);
+        setLatestPrev(done ? list.find((o) => o.id === done.prev_observation_id) ?? null : null);
       });
       backend.listExperiments().then((list) => setRunning(list.find((e) => e.status === 'running') ?? null)).catch(() => {});
     }, []),
@@ -59,7 +62,7 @@ export default function Home() {
               <Text variant="caption" color={color.text.secondary}>{`최근 결과 · ${formatDate(latest.created_at)}`}</Text>
               <Icon name="chevron-right" size={18} color={color.text.tertiary} />
             </View>
-            <Text variant="headline">{buildHeadline(latest.changes ?? {}, Boolean(latest.prev_observation_id))}</Text>
+            <Text variant="headline">{recordHeadline(latest, latestPrev?.result)}</Text>
           </Card>
         </Pressable>
       )}

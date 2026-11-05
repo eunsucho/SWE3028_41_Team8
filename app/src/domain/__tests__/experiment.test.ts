@@ -45,8 +45,8 @@ function obs(scores: Partial<Record<string, number>> | null, opts: Partial<Obser
 }
 
 describe('scoresOf', () => {
-  it('참고 항목(탈모)은 빼고 기대값만 모은다', () => {
-    expect(scoresOf(result({ excess_sebum: 2, hair_loss: 1 }))).toEqual({ excess_sebum: 2 });
+  it('두피 타입별 정도로 바꾸고, 탈모성(참고)·양호는 뺀다', () => {
+    expect(scoresOf(result({ excess_sebum: 2, hair_loss: 1 }))).toEqual({ oily: 2 });
   });
   it('결과가 없으면 빈 값', () => {
     expect(scoresOf(null)).toEqual({});
@@ -55,16 +55,16 @@ describe('scoresOf', () => {
 
 describe('noiseThreshold (같은 날 두 번 찍은 차이 = 흔들림)', () => {
   it('기준 사진이 1장이면 기본값', () => {
-    expect(noiseThreshold([{ excess_sebum: 1 }])).toBe(DEFAULT_THRESHOLD);
+    expect(noiseThreshold([{ oily: 1 }])).toBe(DEFAULT_THRESHOLD);
   });
   it('두 장의 차이가 기본값보다 작으면 기본값', () => {
-    expect(noiseThreshold([{ excess_sebum: 1 }, { excess_sebum: 1.1 }])).toBe(DEFAULT_THRESHOLD);
+    expect(noiseThreshold([{ oily: 1 }, { oily: 1.1 }])).toBe(DEFAULT_THRESHOLD);
   });
   it('두 장의 차이가 크면 가장 큰 항목 차이를 쓴다', () => {
-    expect(noiseThreshold([{ excess_sebum: 1, dandruff: 0.5 }, { excess_sebum: 1.2, dandruff: 1.0 }])).toBeCloseTo(0.5, 6);
+    expect(noiseThreshold([{ oily: 1, dandruff: 0.5 }, { oily: 1.2, dandruff: 1.0 }])).toBeCloseTo(0.5, 6);
   });
   it('흔들림이 너무 크면 1단계에서 멈춘다 (그 이상은 사진 문제)', () => {
-    expect(noiseThreshold([{ excess_sebum: 0 }, { excess_sebum: 3 }])).toBe(1);
+    expect(noiseThreshold([{ oily: 0 }, { oily: 3 }])).toBe(1);
   });
 });
 
@@ -108,8 +108,8 @@ describe('summarizeExperiment', () => {
     const s = summarizeExperiment([r3, b1, r1, b2, r2], [b1.id, b2.id]);
     expect(s.baselineDone).toBe(2);
     expect(s.comparable.map((o) => o.id)).toEqual([r1.id, r2.id, r3.id]);
-    expect(s.current.excess_sebum).toBeCloseTo(1.1, 6); // r2, r3 평균
-    expect(s.changes).toEqual({ excess_sebum: 'improved', dandruff: 'same' }); // dandruff 1 → 1.3 은 0.3 이하
+    expect(s.current.oily).toBeCloseTo(1.1, 6); // r2, r3 평균
+    expect(s.changes).toEqual({ oily: 'improved', dandruff: 'same' }); // dandruff 1 → 1.3 은 0.3 이하
     expect(s.status).toBe('ok');
   });
 
@@ -118,7 +118,7 @@ describe('summarizeExperiment', () => {
     const r = obs({ excess_sebum: 0.5 });
     const s = summarizeExperiment([b, r], [b.id]);
     expect(s.status).toBe('too_few');
-    expect(s.changes.excess_sebum).toBe('improved');
+    expect(s.changes.oily).toBe('improved');
   });
 
   it('실패하거나 분석 중인 기록은 세지 않는다', () => {
@@ -132,10 +132,10 @@ describe('summarizeExperiment', () => {
 
 describe('experimentHeadline', () => {
   it('변화가 있으면 시작할 때와 비교한 문장', () => {
-    expect(experimentHeadline({ excess_sebum: 'improved' })).toBe('시작할 때보다 피지과다는 좋아졌어요');
+    expect(experimentHeadline({ oily: 'improved' })).toBe('시작할 때보다 지성은 좋아졌어요');
   });
   it('변화가 없으면', () => {
-    expect(experimentHeadline({ excess_sebum: 'same' })).toBe('시작할 때와 비교해 큰 변화가 없어요');
+    expect(experimentHeadline({ oily: 'same' })).toBe('시작할 때와 비교해 큰 변화가 없어요');
   });
 });
 
@@ -211,7 +211,7 @@ describe('experimentShareText', () => {
     const recs = [obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 0.8, dandruff: 1 })];
     const s = summarizeExperiment([b1, b2, ...recs], [b1.id, b2.id]);
     expect(experimentShareText('새 샴푸', 28, s)).toBe(
-      "두피로그 · '새 샴푸' 28일 실험\n시작할 때보다 피지과다는 좋아졌어요\n- 피지과다: 중등도 → 경미\n같은 조건 기록 3번으로 비교 · 의료 진단이 아니에요",
+      "두피로그 · '새 샴푸' 28일 실험\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n같은 조건 기록 3번으로 비교 · 의료 진단이 아니에요",
     );
   });
 });

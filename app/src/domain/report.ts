@@ -1,4 +1,5 @@
-import { ITEM_LABEL, ITEM_ORDER, type Change, type ItemKey } from './items';
+import type { AnalysisResult, Change } from './items';
+import { COMPARE_TYPES, TYPE_NAME, typeChanges } from './scalpDegree';
 
 /** 마지막 글자에 받침이 있으면 '은', 없으면 '는'. 한글이 아니면 '는'. */
 export function topicParticle(word: string): '은' | '는' {
@@ -13,7 +14,7 @@ export function subjectParticle(word: string): '이' | '가' {
 }
 
 function names(changes: Partial<Record<string, Change>>, kind: Change): string[] {
-  return ITEM_ORDER.filter((k) => changes[k] === kind).map((k: ItemKey) => ITEM_LABEL[k]);
+  return COMPARE_TYPES.filter((k) => changes[k] === kind).map((k) => TYPE_NAME[k]);
 }
 
 /** 이름 목록 + 은/는. maxNames를 넘으면 '첫 이름 외 N개'로 줄인다. */
@@ -22,7 +23,7 @@ function subject(list: string[], maxNames: number): string {
   return list.join(', ') + topicParticle(list[list.length - 1]);
 }
 
-/** 리포트 맨 위 한 줄 문장. 이전 기록과의 비교 결과로 만든다. */
+/** 리포트 맨 위 한 줄 문장. 두피 타입별 비교 결과(typeChanges)로 만든다. */
 export function buildHeadline(changes: Partial<Record<string, Change>>, hasPrevious: boolean): string {
   if (!hasPrevious) return '첫 기록이에요. 다음 촬영부터 변화를 비교해요';
   const better = names(changes, 'improved');
@@ -31,6 +32,11 @@ export function buildHeadline(changes: Partial<Record<string, Change>>, hasPrevi
   if (better.length) return `${subject(better, 2)} 좋아졌어요`;
   if (worse.length) return `${subject(worse, 2)} 나빠졌어요`;
   return '지난 기록과 비교해 큰 변화가 없어요';
+}
+
+/** 기록 목록·홈에 쓰는 한 줄. prev는 직전 기록의 결과 (목록에 없으면 비교 없이) */
+export function recordHeadline(o: { result: AnalysisResult | null; prev_observation_id: string | null }, prev: AnalysisResult | null | undefined): string {
+  return buildHeadline(typeChanges(o.result, prev), Boolean(o.prev_observation_id));
 }
 
 export function countChanges(changes: Record<string, Change>): Record<Change, number> {

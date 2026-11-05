@@ -1,9 +1,9 @@
-// 태그 인사이트: "음주 표시한 날은 피지가 평소보다 심했어요"
+// 태그 인사이트: "음주 표시한 날은 지성 정도가 평소보다 높았어요" (두피 타입별 정도 기준)
 // 인과가 아니라 같이 나타난 경향이다. 화면에서도 그렇게 말한다.
 import type { Observation } from '@/data/types';
 import { scoresOf } from './experiment';
-import { ITEM_LABEL, ITEM_ORDER, type ItemKey } from './items';
-import { subjectParticle } from './report';
+import { COMPARE_TYPES, TYPE_NAME } from './scalpDegree';
+import type { ScalpType } from './scalpType';
 
 /** 양쪽 모두 최소 이만큼 기록이 있어야 말한다 */
 export const MIN_EACH = 2;
@@ -12,7 +12,7 @@ export const MIN_DIFF = 0.5;
 
 export type TagInsight = {
   tag: string;
-  item: ItemKey;
+  item: ScalpType;
   /** 태그 있는 날 평균 - 없는 날 평균 (양수 = 심했음) */
   diff: number;
   withMean: number;
@@ -32,7 +32,7 @@ export function tagInsights(observations: Observation[], minEach = MIN_EACH, min
     if (withTag.length < minEach || without.length < minEach) continue;
 
     let best: TagInsight | null = null;
-    for (const item of ITEM_ORDER) {
+    for (const item of COMPARE_TYPES) {
       const a = mean(withTag.map((s) => s[item]));
       const b = mean(without.map((s) => s[item]));
       if (a == null || b == null) continue;
@@ -48,8 +48,7 @@ export function tagInsights(observations: Observation[], minEach = MIN_EACH, min
 }
 
 export function insightSentence(i: TagInsight): string {
-  const label = ITEM_LABEL[i.item];
-  return `'${i.tag}' 표시한 날은 ${label}${subjectParticle(label)} 평소보다 ${i.diff > 0 ? '심했어요' : '덜했어요'}`;
+  return `'${i.tag}' 표시한 날은 ${TYPE_NAME[i.item]} 정도가 평소보다 ${i.diff > 0 ? '높았어요' : '낮았어요'}`;
 }
 
 function mean(values: (number | undefined)[]): number | null {

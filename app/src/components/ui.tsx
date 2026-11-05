@@ -77,11 +77,12 @@ export function Card({ children, tone = 'outline', style }: { children: ReactNod
   return <View style={[s.card, { backgroundColor: bg }, tone === 'outline' && { borderWidth: 1, borderColor: color.border.default }, style]}>{children}</View>;
 }
 
-export function SeverityBadge({ grade, muted }: { grade: number; muted?: boolean }) {
+/** grade 0~3. label을 주면 그 글자로(두피 타입 정도: 없음·약간·보통·뚜렷), dotGrade로 점 색만 따로 정할 수 있다 */
+export function SeverityBadge({ grade, muted, label, dotGrade }: { grade: number; muted?: boolean; label?: string; dotGrade?: number }) {
   return (
     <View style={[s.badge, muted && { opacity: 0.5 }]}>
-      <View style={[s.dot, { backgroundColor: color.severity[grade] }]} />
-      <Text variant="micro">{LEVEL_LABEL[grade]}</Text>
+      <View style={[s.dot, { backgroundColor: color.severity[dotGrade ?? grade] }]} />
+      <Text variant="micro">{label ?? LEVEL_LABEL[grade]}</Text>
     </View>
   );
 }

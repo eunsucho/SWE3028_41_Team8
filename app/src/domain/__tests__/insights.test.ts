@@ -33,7 +33,7 @@ describe('tagInsights', () => {
     ];
     const [top] = tagInsights(list);
     expect(top.tag).toBe('음주');
-    expect(top.item).toBe('excess_sebum');
+    expect(top.item).toBe('oily'); // 피지 → 지성
     expect(top.diff).toBeCloseTo(1.2, 6);
     expect(top.withCount).toBe(2);
     expect(top.withoutCount).toBe(2);
@@ -69,11 +69,11 @@ describe('tagInsights', () => {
 
 describe('insightSentence', () => {
   it('심해진 경우', () => {
-    expect(insightSentence({ tag: '음주', item: 'excess_sebum', diff: 1.2, withMean: 2.3, withoutMean: 1.1, withCount: 2, withoutCount: 3 }))
-      .toBe("'음주' 표시한 날은 피지과다가 평소보다 심했어요");
+    expect(insightSentence({ tag: '음주', item: 'oily', diff: 1.2, withMean: 2.3, withoutMean: 1.1, withCount: 2, withoutCount: 3 }))
+      .toBe("'음주' 표시한 날은 지성 정도가 평소보다 높았어요");
   });
   it('덜한 경우', () => {
     expect(insightSentence({ tag: '운동', item: 'dandruff', diff: -0.8, withMean: 0.2, withoutMean: 1, withCount: 2, withoutCount: 2 }))
-      .toBe("'운동' 표시한 날은 비듬이 평소보다 덜했어요");
+      .toBe("'운동' 표시한 날은 비듬성 정도가 평소보다 낮았어요");
   });
 });

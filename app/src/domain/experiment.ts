@@ -1,9 +1,11 @@
 // 실험 모드 규칙: "바꾼 뒤 4주, 시작할 때와 비교해 무엇이 달라졌나"
 // 화면과 무관하게 테스트한다 (domain/__tests__/experiment.test.ts).
 import type { Experiment, Observation } from '@/data/types';
-import { ITEM_LABEL, ITEM_ORDER, LEVEL_LABEL, type AnalysisResult, type Change, type ItemKey } from './items';
+import type { AnalysisResult, Change } from './items';
 import { conditionMatch, judgeChange } from './judge';
 import { buildHeadline } from './report';
+import { COMPARE_TYPES, DEGREE_LABEL, TYPE_NAME, typeDegrees, type TypeScores } from './scalpDegree';
+import type { ScalpType } from './scalpType';
 
 /** 서버와 같은 기본 흔들림 기준 */
 export const DEFAULT_THRESHOLD = 0.3;
@@ -16,22 +18,20 @@ export const RECENT_WINDOW = 2;
 /** 기준 사진 권장 장수 (같은 날 두 번 → 흔들림 측정) */
 export const BASELINE_TARGET = 2;
 
-export type ItemScores = Partial<Record<ItemKey, number>>;
+/** 비교 점수: 두피 타입별 정도(0~3). 양호·탈모성(참고)은 비교하지 않는다 */
+export type ItemScores = TypeScores;
 
-/** 분석 결과에서 비교에 쓰는 항목 점수(기대값)만. 참고 항목(탈모)은 뺀다. */
+/** 분석 결과에서 비교에 쓰는 타입별 정도만 */
 export function scoresOf(result: AnalysisResult | null | undefined): ItemScores {
+  const all = typeDegrees(result?.items);
   const out: ItemScores = {};
-  if (!result?.items) return out;
-  for (const key of ITEM_ORDER) {
-    const it = result.items[key];
-    if (it && !it.reference_only) out[key] = it.expected;
-  }
+  for (const t of COMPARE_TYPES) if (all[t] != null) out[t] = all[t];
   return out;
 }
 
 export function averageScores(list: ItemScores[]): ItemScores {
   const out: ItemScores = {};
-  for (const key of ITEM_ORDER) {
+  for (const key of COMPARE_TYPES) {
     const vals = list.map((s) => s[key]).filter((v): v is number => v != null);
     if (vals.length) out[key] = round(vals.reduce((a, b) => a + b, 0) / vals.length);
   }
@@ -41,7 +41,7 @@ export function averageScores(list: ItemScores[]): ItemScores {
 /** 기준 사진끼리의 가장 큰 항목 차이를 흔들림으로 본다. 기본값보다 작으면 기본값. */
 export function noiseThreshold(baselines: ItemScores[], base = DEFAULT_THRESHOLD): number {
   let spread = 0;
-  for (const key of ITEM_ORDER) {
+  for (const key of COMPARE_TYPES) {
     const vals = baselines.map((s) => s[key]).filter((v): v is number => v != null);
     if (vals.length >= 2) spread = Math.max(spread, Math.max(...vals) - Math.min(...vals));
   }
@@ -62,7 +62,7 @@ export type ExperimentSummary = {
   baselineWashed: number | null;
   baseline: ItemScores;
   current: ItemScores;
-  changes: Partial<Record<ItemKey, Change>>;
+  changes: Partial<Record<ScalpType, Change>>;
   /** 기준과 감은 시간이 비슷해서 비교에 쓴 기록 (오래된 순) */
   comparable: Observation[];
   /** 분석은 됐지만 감은 시간이 달라 뺀 기록 */
@@ -84,8 +84,8 @@ export function summarizeExperiment(observations: Observation[], baselineIds: st
   const excluded = records.filter((o) => !conditionMatch(baselineWashed, o.washed_hours_ago));
   const current = averageScores(comparable.slice(-RECENT_WINDOW).map((o) => scoresOf(o.result)));
 
-  const changes: Partial<Record<ItemKey, Change>> = {};
-  for (const key of ITEM_ORDER) {
+  const changes: Partial<Record<ScalpType, Change>> = {};
+  for (const key of COMPARE_TYPES) {
     const b = baseline[key];
     const c = current[key];
     if (b != null && c != null) changes[key] = judgeChange(b, c, threshold);
@@ -239,10 +239,10 @@ export function reminderPlan(exp: Pick<Experiment, 'title' | 'schedule_days' | '
 /** 실험 결과를 메신저로 보낼 글 */
 export function experimentShareText(title: string, totalDays: number, s: ExperimentSummary): string {
   const lines = [`두피로그 · '${title}' ${totalDays}일 실험`, experimentHeadline(s.changes)];
-  for (const key of ITEM_ORDER) {
+  for (const key of COMPARE_TYPES) {
     const ch = s.changes[key];
     if (!ch || ch === 'same') continue;
-    lines.push(`- ${ITEM_LABEL[key]}: ${LEVEL_LABEL[levelOf(s.baseline[key]!)]} → ${LEVEL_LABEL[levelOf(s.current[key]!)]}`);
+    lines.push(`- ${TYPE_NAME[key]}: ${DEGREE_LABEL[levelOf(s.baseline[key]!)]} → ${DEGREE_LABEL[levelOf(s.current[key]!)]}`);
   }
   lines.push(`같은 조건 기록 ${s.comparable.length}번으로 비교 · 의료 진단이 아니에요`);
   return lines.join('\n');

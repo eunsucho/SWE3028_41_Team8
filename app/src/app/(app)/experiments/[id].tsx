@@ -22,7 +22,8 @@ import {
   toLocalDateString,
 } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
-import { CHANGE_LABEL, ITEM_LABEL, ITEM_ORDER, LEVEL_LABEL, type Change } from '@/domain/items';
+import { CHANGE_LABEL, type Change } from '@/domain/items';
+import { COMPARE_TYPES, DEGREE_LABEL, TYPE_NAME } from '@/domain/scalpDegree';
 import { syncReminders } from '@/notifications/reminders';
 import { color, radius, space } from '@/theme/tokens';
 
@@ -176,15 +177,15 @@ export default function ExperimentScreen() {
             </View>
           )}
           <View>
-            {ITEM_ORDER.filter((k) => summary.changes[k]).map((k, i) => {
+            {COMPARE_TYPES.filter((k) => summary.changes[k]).map((k, i) => {
               const ch = summary.changes[k]!;
               return (
                 <View key={k}>
                   {i > 0 && <Divider />}
                   <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, gap: space.sm }}>
-                    <Text variant="bodyStrong" style={{ flex: 1 }}>{ITEM_LABEL[k]}</Text>
+                    <Text variant="bodyStrong" style={{ flex: 1 }}>{TYPE_NAME[k]}</Text>
                     <Text variant="caption" color={color.text.secondary}>
-                      {`${LEVEL_LABEL[levelOf(summary.baseline[k]!)]} → ${LEVEL_LABEL[levelOf(summary.current[k]!)]}`}
+                      {`${DEGREE_LABEL[levelOf(summary.baseline[k]!)]} → ${DEGREE_LABEL[levelOf(summary.current[k]!)]}`}
                     </Text>
                     <Text variant="label" color={CHANGE_COLOR[ch]} style={{ width: 44, textAlign: 'right' }}>{CHANGE_LABEL[ch]}</Text>
                   </View>
@@ -193,7 +194,7 @@ export default function ExperimentScreen() {
             })}
           </View>
           <Text variant="caption" color={color.text.tertiary}>
-            {`시작 기준 사진 평균과 최근 같은 조건 기록 2번의 평균을 비교했어요. 흔들림 기준 ±${summary.threshold.toFixed(1)}단계보다 큰 변화만 표시해요.`}
+            {`시작 기준 사진 평균과 최근 같은 조건 기록 2번의 평균을 비교했어요. 두피 타입별 정도가 흔들림 기준 ±${summary.threshold.toFixed(1)}단계보다 크게 바뀐 것만 표시해요.`}
           </Text>
           <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
             onPress={() => {

@@ -7,11 +7,11 @@ import { Button, Card, Divider, Screen, Text } from '@/components/ui';
 import { insightSentence, tagInsights } from '@/domain/insights';
 import { backend, type Observation } from '@/data';
 import { formatDate, washedLabel } from '@/domain/format';
-import { buildHeadline } from '@/domain/report';
+import { recordHeadline } from '@/domain/report';
 import { color, space } from '@/theme/tokens';
 
-function statusLine(o: Observation): string {
-  if (o.status === 'done') return buildHeadline(o.changes ?? {}, Boolean(o.prev_observation_id));
+function statusLine(o: Observation, list: Observation[]): string {
+  if (o.status === 'done') return recordHeadline(o, list.find((p) => p.id === o.prev_observation_id)?.result);
   if (o.status === 'error') return o.error_code === 'server_error' ? '분석하지 못했어요' : '사진을 다시 찍어야 해요';
   return '분석 중이에요';
 }
@@ -75,7 +75,7 @@ export default function History() {
               <Text variant="caption" color={color.text.secondary}>
                 {`${formatDate(o.created_at)} · ${washedLabel(o.washed_hours_ago)}${o.tags.length ? ` · ${o.tags.join(', ')}` : ''}`}
               </Text>
-              <Text variant="bodyStrong" color={o.status === 'error' ? color.text.danger : color.text.primary}>{statusLine(o)}</Text>
+              <Text variant="bodyStrong" color={o.status === 'error' ? color.text.danger : color.text.primary}>{statusLine(o, list)}</Text>
             </View>
             <Icon name="chevron-right" size={18} color={color.text.tertiary} />
           </Pressable>

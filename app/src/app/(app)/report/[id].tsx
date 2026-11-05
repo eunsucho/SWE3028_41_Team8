@@ -7,8 +7,9 @@ import { Button, Card, Divider, NavBar, Notice, Screen, SeverityBadge, Text } fr
 import { backend, type ExperimentDetail, type Observation } from '@/data';
 import { BASELINE_TARGET } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
-import { CHANGE_LABEL, ITEM_DESCRIPTION, ITEM_LABEL, ITEM_ORDER, SCALP_TYPE_LABEL, type Change, type ItemKey } from '@/domain/items';
+import { CHANGE_LABEL, ITEM_LABEL, SCALP_TYPE_LABEL, type AnalysisResult, type Change, type ItemKey } from '@/domain/items';
 import { buildHeadline, countChanges, describeTrust, subjectParticle } from '@/domain/report';
+import { DEGREE_LABEL, TYPE_DESCRIPTION, TYPE_NAME, typeChanges, typeRows } from '@/domain/scalpDegree';
 import { scalpTypeBasis } from '@/domain/scalpType';
 import { color, space } from '@/theme/tokens';
 
@@ -25,6 +26,8 @@ export default function Report() {
   const [showHeat, setShowHeat] = useState(true);
   const [exp, setExp] = useState<ExperimentDetail | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // 직전 기록 결과 (타입별 비교용). undefined = 아직 불러오는 중
+  const [prevResult, setPrevResult] = useState<AnalysisResult | null | undefined>(undefined);
 
   useEffect(() => {
     if (!id) return;
@@ -32,6 +35,9 @@ export default function Report() {
       setObs(o);
       if (o) backend.track('report_view', { experiment: Boolean(o.experiment_id) });
       if (o?.experiment_id) backend.getExperimentDetail(o.experiment_id).then(setExp).catch(() => {});
+      if (o?.prev_observation_id) {
+        backend.getObservation(o.prev_observation_id).then((p) => setPrevResult(p?.result ?? null)).catch(() => setPrevResult(null));
+      } else setPrevResult(null);
     });
   }, [id]);
 
@@ -50,9 +56,9 @@ export default function Report() {
   }
 
   const hasPrev = Boolean(obs.prev_observation_id);
-  const changes = (obs.changes ?? {}) as Record<string, Change>;
+  const changes = typeChanges(r, prevResult) as Record<string, Change>;
   const counts = countChanges(changes);
-  const items = ITEM_ORDER.filter((k) => r.items?.[k]);
+  const rows = typeRows(r);
   const heatKey = Object.keys(r.heatmaps ?? {})[0] as ItemKey | undefined;
   const trust = describeTrust(r.quality, r.confidence);
   const isBaseline = Boolean(exp?.baselineIds.includes(obs.id));
@@ -85,7 +91,7 @@ export default function Report() {
       <Text variant="caption" color={color.text.secondary}>
         {`${washedLabel(obs.washed_hours_ago)}${obs.tags.length ? ` · ${obs.tags.join(', ')}` : ''}`}
       </Text>
-      <Text variant="title1">{buildHeadline(changes, hasPrev)}</Text>
+      <Text variant="title1">{hasPrev && prevResult === undefined ? ' ' : buildHeadline(changes, hasPrev)}</Text>
 
       {hasPrev && obs.condition_match === false && (
         <Notice tone="warn">
@@ -145,28 +151,30 @@ export default function Report() {
         </Card>
       )}
 
-      <Text variant="headline">항목별 결과</Text>
+      <Text variant="headline">8가지 두피 타입별 정도</Text>
       <View>
-        {items.map((k, i) => {
-          const it = r.items![k];
-          const ch = changes[k];
+        {rows.map((row, i) => {
+          const ch = changes[row.type] as Change | undefined;
           return (
-            <View key={k}>
+            <View key={row.type}>
               {i > 0 && <Divider />}
               <View style={{ paddingVertical: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text variant="bodyStrong" color={it.reference_only ? color.text.secondary : color.text.primary}>
-                    {it.reference_only ? `${ITEM_LABEL[k]} (참고)` : ITEM_LABEL[k]}
+                  <Text variant="bodyStrong" color={row.reference ? color.text.secondary : color.text.primary}>
+                    {`${TYPE_NAME[row.type]}${row.reference ? ' (참고)' : ''}${row.main ? ' · 대표' : ''}`}
                   </Text>
-                  <Text variant="caption" color={color.text.tertiary}>{ITEM_DESCRIPTION[k]}</Text>
+                  <Text variant="caption" color={color.text.tertiary}>{TYPE_DESCRIPTION[row.type]}</Text>
                 </View>
-                {ch && !it.reference_only && <Text variant="label" color={CHANGE_COLOR[ch]}>{CHANGE_LABEL[ch]}</Text>}
-                <SeverityBadge grade={it.grade} muted={it.reference_only} />
+                {ch && <Text variant="label" color={CHANGE_COLOR[ch]}>{CHANGE_LABEL[ch]}</Text>}
+                {/* 양호는 높을수록 좋으므로 점 색을 반대로 */}
+                <SeverityBadge grade={row.level} label={DEGREE_LABEL[row.level]} muted={row.reference}
+                  dotGrade={row.type === 'normal' ? 0 : row.level} />
               </View>
             </View>
           );
         })}
       </View>
+      <Text variant="micro" color={color.text.tertiary}>AI가 본 6가지 증상(각질·피지·홍반·농포·비듬·탈모)으로 타입마다 얼마나 해당하는지 계산했어요.</Text>
 
       <Button variant="ghost" label={confirmDelete ? '한 번 더 누르면 사진과 결과가 지워져요' : '이 기록 삭제'} onPress={remove}
         style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }} />
