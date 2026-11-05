@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 from .logic import expected_value, grade_from_probs
+from .scalp_type import RULE_VERSION, scalp_type
 from .schemas import ITEM_KEYS, AnalysisResult, CropBox, ItemResult, Quality
 
 ANALYSIS_SIZE = 320  # 품질 계산 전 이 너비로 줄인다 (앱도 같은 크기로 줄여서 계산)
@@ -24,7 +25,6 @@ FOCUS_SCALE = 300.0  # 라플라시안 분산을 0~1로 바꾸는 기준값 (실
 MIN_FOCUS = 0.15
 MIN_BRIGHTNESS, MAX_BRIGHTNESS = 0.15, 0.92
 MAX_VIGNETTE = 0.85
-RULE_VERSION = "type-rules-v0"
 
 
 @dataclass
@@ -75,20 +75,6 @@ def measure_quality(img: Image.Image) -> tuple[Quality, CropBox | None]:
     return q, crop
 
 
-def scalp_type_v0(items: dict[str, ItemResult]) -> str:
-    """임시 규칙. 비전 팀의 8개 유형 규칙표가 오면 교체한다 (rule_version도 올린다)."""
-    g = {k: v.grade for k, v in items.items() if not v.reference_only}
-    if all(v == 0 for v in g.values()):
-        return "normal"
-    if g["follicular_pustule"] >= 2:
-        return "inflammatory"
-    if g["excess_sebum"] >= 2 and g["inter_follicular_erythema"] >= 2:
-        return "seborrheic"
-    dominant = max(g, key=lambda k: (g[k], items[k].expected))
-    return {"excess_sebum": "oily", "micro_keratin": "dry", "inter_follicular_erythema": "sensitive",
-            "dandruff": "dandruff", "follicular_pustule": "inflammatory"}[dominant]
-
-
 def _heatmap_png(width: int, height: int, rng: random.Random) -> bytes:
     """크롭 영역 크기의 반투명 빨간 얼룩. 실제 모델에서는 Grad-CAM 결과로 바뀐다."""
     w, h = max(1, width // 4), max(1, height // 4)
@@ -132,7 +118,7 @@ class MockAnalyzer:
 
         worst = max((k for k in items if not items[k].reference_only), key=lambda k: items[k].expected)
         heatmaps = {worst: _heatmap_png(crop.width, crop.height, random.Random(seed))} if crop else {}
-        result = AnalysisResult(status="ok", items=items, scalp_type=scalp_type_v0(items),
+        result = AnalysisResult(status="ok", items=items, scalp_type=scalp_type(items),
                                 confidence=round(1 - sum(entropies) / len(entropies), 3),
                                 latency_ms=int((time.perf_counter() - started) * 1000), **base)
         return AnalyzerOutput(result, heatmaps)

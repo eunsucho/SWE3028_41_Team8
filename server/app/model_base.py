@@ -28,7 +28,8 @@ from typing import Mapping, Sequence
 import numpy as np
 from PIL import Image
 
-from .inference import RULE_VERSION, Analyzer, AnalyzerOutput, measure_quality, scalp_type_v0
+from .inference import Analyzer, AnalyzerOutput, measure_quality
+from .scalp_type import RULE_VERSION, scalp_type
 from .logic import expected_value, grade_from_probs
 from .schemas import ITEM_KEYS, AnalysisResult, ItemResult
 
@@ -76,7 +77,7 @@ class ProbabilityModel:
         heatmaps = {key: heatmap_png(arr, crop_box.width, crop_box.height)
                     for key, arr in self.predict_heatmaps(crop, probs).items() if key in ITEM_KEYS}
         result = AnalysisResult(
-            status="ok", items=items, scalp_type=scalp_type_v0(items), confidence=confidence(probs.values()),
+            status="ok", items=items, scalp_type=scalp_type(items), confidence=confidence(probs.values()),
             latency_ms=int((time.perf_counter() - started) * 1000), **base,
         )
         return AnalyzerOutput(result, heatmaps)

@@ -45,14 +45,15 @@ export const ITEM_DESCRIPTION: Record<ItemKey, string> = {
 export const LEVEL_LABEL = ['정상', '경미', '중등도', '중증'] as const;
 
 export const SCALP_TYPE_LABEL: Record<NonNullable<AnalysisResult['scalp_type']>, string> = {
-  normal: '정상 두피',
-  dry: '건성 두피',
-  oily: '지성 두피',
-  sensitive: '민감성 두피',
-  seborrheic: '지루성 경향',
-  inflammatory: '염증성 경향',
-  dandruff: '비듬성 두피',
-  hair_loss: '탈모 경향',
+  // AI Hub 가이드라인 표의 8종 이름
+  normal: '양호 (정상)',
+  dry: '건성',
+  oily: '지성',
+  sensitive: '민감성',
+  seborrheic: '지루성',
+  inflammatory: '염증성',
+  dandruff: '비듬성',
+  hair_loss: '탈모성',
 };
 
 export const CHANGE_LABEL: Record<Change, string> = { improved: '좋아짐', worsened: '나빠짐', same: '그대로' };

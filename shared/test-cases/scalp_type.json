@@ -1,0 +1,30 @@
+{
+  "_comment": "두피 타입 8종 판정 (AI Hub 한국인 두피 상태 이미지 가이드라인 표). 앱(Jest)과 서버(pytest)가 함께 쓴다. items 값은 [단계 0~3, 점수(기대값)]. 단계 1 이상이면 '있음'.",
+  "_rule": {
+    "normal":       { "micro_keratin": "-",  "excess_sebum": "-",  "inter_follicular_erythema": "-", "follicular_pustule": "-", "dandruff": "-",  "hair_loss": "-" },
+    "dry":          { "micro_keratin": "+",  "excess_sebum": "-",  "inter_follicular_erythema": "-", "follicular_pustule": "-", "dandruff": "-",  "hair_loss": "-" },
+    "oily":         { "micro_keratin": "-",  "excess_sebum": "+",  "inter_follicular_erythema": "-", "follicular_pustule": "-", "dandruff": "-",  "hair_loss": "-" },
+    "sensitive":    { "micro_keratin": "+-", "excess_sebum": "-",  "inter_follicular_erythema": "+", "follicular_pustule": "-", "dandruff": "-",  "hair_loss": "-" },
+    "seborrheic":   { "micro_keratin": "+-", "excess_sebum": "+",  "inter_follicular_erythema": "+", "follicular_pustule": "-", "dandruff": "+-", "hair_loss": "-" },
+    "inflammatory": { "micro_keratin": "+-", "excess_sebum": "+-", "inter_follicular_erythema": "-", "follicular_pustule": "+", "dandruff": "+-", "hair_loss": "-" },
+    "dandruff":     { "micro_keratin": "+-", "excess_sebum": "+-", "inter_follicular_erythema": "-", "follicular_pustule": "-", "dandruff": "+",  "hair_loss": "-" },
+    "hair_loss":    { "micro_keratin": "-",  "excess_sebum": "-",  "inter_follicular_erythema": "-", "follicular_pustule": "-", "dandruff": "-",  "hair_loss": "+" }
+  },
+  "cases": [
+    { "name": "모두 없음 → 양호", "items": {}, "expected": "normal" },
+    { "name": "미세각질만 → 건성", "items": { "micro_keratin": [1, 1.1] }, "expected": "dry" },
+    { "name": "피지과다만 → 지성", "items": { "excess_sebum": [2, 2.0] }, "expected": "oily" },
+    { "name": "모낭사이홍반 (+각질 있어도) → 민감성", "items": { "inter_follicular_erythema": [1, 1.2], "micro_keratin": [1, 0.9] }, "expected": "sensitive" },
+    { "name": "피지 + 홍반 → 지루성", "items": { "excess_sebum": [1, 1.3], "inter_follicular_erythema": [1, 1.0] }, "expected": "seborrheic" },
+    { "name": "피지 + 홍반 + 비듬·각질 → 지루성", "items": { "excess_sebum": [2, 2.1], "inter_follicular_erythema": [2, 1.8], "dandruff": [1, 1.0], "micro_keratin": [1, 0.8] }, "expected": "seborrheic" },
+    { "name": "농포 → 염증성", "items": { "follicular_pustule": [1, 1.0] }, "expected": "inflammatory" },
+    { "name": "농포 + 피지·비듬 → 염증성", "items": { "follicular_pustule": [2, 2.0], "excess_sebum": [1, 1.1], "dandruff": [1, 0.9] }, "expected": "inflammatory" },
+    { "name": "비듬 → 비듬성", "items": { "dandruff": [2, 2.2] }, "expected": "dandruff" },
+    { "name": "비듬 + 각질·피지 → 비듬성", "items": { "dandruff": [1, 1.2], "micro_keratin": [2, 1.9], "excess_sebum": [1, 0.8] }, "expected": "dandruff" },
+    { "name": "탈모만 → 탈모성", "items": { "hair_loss": [1, 1.0] }, "expected": "hair_loss" },
+    { "name": "표에 딱 맞지 않음(각질+피지): 더 뚜렷한 쪽 → 건성", "items": { "micro_keratin": [1, 1.4], "excess_sebum": [1, 1.0] }, "expected": "dry" },
+    { "name": "표에 딱 맞지 않음(각질+피지): 더 뚜렷한 쪽 → 지성", "items": { "micro_keratin": [1, 0.9], "excess_sebum": [2, 1.8] }, "expected": "oily" },
+    { "name": "표에 딱 맞지 않음(농포+홍반): 더 뚜렷한 쪽 → 염증성", "items": { "follicular_pustule": [2, 2.0], "inter_follicular_erythema": [1, 1.0] }, "expected": "inflammatory" },
+    { "name": "경계: 점수는 높아도 단계 0이면 '없음' → 양호", "items": { "excess_sebum": [0, 0.45] }, "expected": "normal" }
+  ]
+}

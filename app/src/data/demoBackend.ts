@@ -7,6 +7,7 @@ import { Asset } from 'expo-asset';
 import { toLocalDateString } from '@/domain/experiment';
 import { ITEM_ORDER, type AnalysisResult, type Change, type ItemKey, type ItemResult } from '@/domain/items';
 import { conditionMatch, expectedValue, judgeChange } from '@/domain/judge';
+import { scalpTypeOf } from '@/domain/scalpType';
 import { newId } from './image';
 import type { Backend, Experiment, Observation, Profile, Session } from './types';
 
@@ -66,11 +67,11 @@ export function fakeResult(id: string, centers?: Partial<Record<ItemKey, number>
   return {
     status: 'ok',
     model_version: 'demo-0.1',
-    rule_version: 'type-rules-v0',
+    rule_version: 'type-rules-v1-aihub',
     quality: { focus: 0.6, brightness: 0.55, vignette: 0.3, passed: true, reason: null },
     crop: null,
     items,
-    scalp_type: items.excess_sebum.grade >= 2 ? 'oily' : 'normal',
+    scalp_type: scalpTypeOf(items),
     heatmaps: {},
     confidence: 0.6,
     latency_ms: 1200,

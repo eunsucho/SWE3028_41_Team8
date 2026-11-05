@@ -9,6 +9,7 @@ import { BASELINE_TARGET } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { CHANGE_LABEL, ITEM_DESCRIPTION, ITEM_LABEL, ITEM_ORDER, SCALP_TYPE_LABEL, type Change, type ItemKey } from '@/domain/items';
 import { buildHeadline, countChanges, describeTrust, subjectParticle } from '@/domain/report';
+import { scalpTypeBasis } from '@/domain/scalpType';
 import { color, space } from '@/theme/tokens';
 
 
@@ -134,6 +135,13 @@ export default function Report() {
         <Card tone="accent">
           <Text variant="caption" color={color.text.secondary}>이번 사진으로 본 두피 타입</Text>
           <Text variant="headline">{SCALP_TYPE_LABEL[r.scalp_type]}</Text>
+          <Text variant="caption" color={color.text.secondary}>
+            {(() => {
+              const basis = scalpTypeBasis(r.scalp_type, r.items);
+              return basis.length ? `${basis.join(' · ')}${subjectParticle(basis[basis.length - 1])} 보여서 이렇게 분류했어요` : '눈에 띄는 증상이 없어요';
+            })()}
+          </Text>
+          <Text variant="micro" color={color.text.tertiary}>분류 기준: AI Hub 한국인 두피 상태 이미지 가이드라인 8종</Text>
         </Card>
       )}
 
