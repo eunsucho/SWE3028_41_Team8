@@ -25,6 +25,7 @@ FOCUS_SCALE = 300.0  # 라플라시안 분산을 0~1로 바꾸는 기준값 (실
 MIN_FOCUS = 0.15
 MIN_BRIGHTNESS, MAX_BRIGHTNESS = 0.15, 0.92
 MAX_VIGNETTE = 0.85
+EDGE_MARGIN = 3       # 초점 계산에서 뺄 시야 테두리 두께(픽셀)
 
 
 @dataclass
@@ -61,6 +62,13 @@ def measure_quality(img: Image.Image) -> tuple[Quality, CropBox | None]:
     inner = gray[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     brightness = float(gray[lit].mean() / 255)
     lap = (-4 * inner[1:-1, 1:-1] + inner[:-2, 1:-1] + inner[2:, 1:-1] + inner[1:-1, :-2] + inner[1:-1, 2:])
+    # 시야 테두리(밝음↔검정 경계)는 빼야 흐린 사진이 통과하지 않는다 (앱 analysis/quality.ts와 같은 규칙)
+    m = lit[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    for _ in range(EDGE_MARGIN):  # 테두리에서 EDGE_MARGIN 픽셀 안쪽만 (줄일 때 경계가 번지므로)
+        e = m.copy()
+        e[1:, :] &= m[:-1, :]; e[:-1, :] &= m[1:, :]; e[:, 1:] &= m[:, :-1]; e[:, :-1] &= m[:, 1:]
+        m = e
+    lap = lap[m[1:-1, 1:-1]]
     focus = float(min(1.0, lap.var() / FOCUS_SCALE)) if lap.size else 0.0
 
     reason = None

@@ -1,10 +1,10 @@
 -- 권한 점검: SQL Editor에 붙여 넣고 실행. 끝에서 일부러 예외를 내서 모든 변경을 되돌린다(테스트 사용자도 남지 않음).
 -- 기대 결과(오류 메시지 안의 RESULT):
 --   profiles by trigger=2; A insert experiment ok; A insert observation ok; A insert baseline ok; A finish experiment ok;
---   A update status denied (good); A insert result denied (good); A sees obs=1; B sees obs=0; B sees baselines=0;
---   B delete A obs rows=0; A delete own obs rows=1; A upload own folder ok; A upload into B folder denied (good);
+--   A writes own result ok; A change owner denied (good); A insert result denied (good); A sees obs=1; B sees obs=0; B sees baselines=0;
+--   B update A result rows=0; B delete A obs rows=0; A delete own obs rows=1; A upload own folder ok; A upload into B folder denied (good);
 --   B sees files=0; A sees files=1; anon denied (good);
--- 마지막 확인(2026-10-30): 위와 동일
+-- 0004(폰 안 분석)부터 앱이 본인 행의 결과 열을 쓴다. 마지막 확인(2026-11-05): 위와 동일
 do $$
 declare
   a uuid := '11111111-1111-4111-8111-111111111111';
@@ -33,10 +33,12 @@ begin
   update public.experiments set status = 'finished' where id = exp_id;
   report := report || 'A finish experiment ok; ';
 
+  update public.observations set status = 'done', result = '{}', model_version = 'test' where id = obs_id;
+  report := report || 'A writes own result ok; ';
   begin
-    update public.observations set status = 'done' where id = obs_id;
-    report := report || 'A update status ALLOWED (bad); ';
-  exception when insufficient_privilege then report := report || 'A update status denied (good); ';
+    update public.observations set user_id = b where id = obs_id;
+    report := report || 'A change owner ALLOWED (bad); ';
+  exception when insufficient_privilege then report := report || 'A change owner denied (good); ';
   end;
   begin
     insert into public.experiments (title, change_type, start_at, end_at, result) values ('x', 'shampoo', current_date, current_date, '{}');
@@ -52,6 +54,9 @@ begin
   report := report || format('B sees obs=%s; ', n);
   select count(*) into n from public.experiment_baselines;
   report := report || format('B sees baselines=%s; ', n);
+  update public.observations set status = 'error' where id = obs_id;
+  get diagnostics n = row_count;
+  report := report || format('B update A result rows=%s; ', n);
   delete from public.observations where id = obs_id;
   get diagnostics n = row_count;
   report := report || format('B delete A obs rows=%s; ', n);

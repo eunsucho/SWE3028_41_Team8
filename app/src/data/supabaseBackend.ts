@@ -5,12 +5,18 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { AppState, Platform } from 'react-native';
 
+import { analyzeOnDevice } from '@/analysis';
+import { processOnDevice, type ResultPatch } from '@/analysis/pipeline';
 import { requestAnalysis } from '@/api/modelServer';
 import { parseAuthUrl } from '@/domain/authUrl';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
 import type { Backend, Experiment, NewObservation, Observation, Profile, Session } from './types';
 
 const BUCKET = 'scalp';
+// 분석 위치: device(기본, 폰 안) | server(예비, FastAPI 모델 서버). docs/adr/0008
+const ANALYSIS = process.env.EXPO_PUBLIC_ANALYSIS === 'server' ? 'server' : 'device';
+/** DB가 쓰기를 거절함 (0004 마이그레이션 전) */
+const isPermissionDenied = (e: unknown) => (e as { code?: string } | null)?.code === '42501';
 
 export function createSupabaseBackend(url: string, anonKey: string): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
@@ -49,6 +55,29 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     const { data, error } = await sb.from('observations').select('*').eq('id', id).maybeSingle();
     if (error) throw error;
     return data as Observation | null;
+  }
+
+  async function updateResult(id: string, patch: ResultPatch) {
+    const { error } = await sb.from('observations').update(patch).eq('id', id);
+    if (error) throw error;
+  }
+
+  /** 폰 안 분석을 뒤에서 돌린다. 화면은 실시간 구독으로 결과를 받는다 */
+  function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago'>, imageUri: string) {
+    processOnDevice(obs.washed_hours_ago, {
+      analyze: () => analyzeOnDevice(imageUri),
+      getPreviousDone: async () => {
+        const { data, error } = await sb.from('observations').select('id, result, washed_hours_ago')
+          .eq('user_id', obs.user_id).eq('status', 'done').lt('created_at', obs.created_at)
+          .order('created_at', { ascending: false }).limit(1).maybeSingle();
+        if (error) throw error;
+        return data as Pick<Observation, 'id' | 'result' | 'washed_hours_ago'> | null;
+      },
+      update: (patch) => updateResult(obs.id, patch),
+    }).catch(async (e) => {
+      // 결과 쓰기 권한이 아직 없으면 예비 서버로 넘긴다
+      if (isPermissionDenied(e)) await requestAnalysis({ observation_id: obs.id, image_path: obs.image_path }, await token()).catch(() => {});
+    });
   }
 
   return {
@@ -136,15 +165,26 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         if (link.error) throw link.error;
       }
 
-      // 분석 요청이 실패해도 사진과 기록은 이미 저장됐다 → 분석 중 화면에서 다시 시도하게 한다
-      await requestAnalysis({ observation_id: id, image_path: path }, data.session.access_token).catch(() => {});
+      if (ANALYSIS === 'device') {
+        runOnDevice(row as Observation, input.imageUri);
+      } else {
+        // 분석 요청이 실패해도 사진과 기록은 이미 저장됐다 → 분석 중 화면에서 다시 시도하게 한다
+        await requestAnalysis({ observation_id: id, image_path: path }, data.session.access_token).catch(() => {});
+      }
       return row as Observation;
     },
 
     async retryAnalysis(id) {
       const obs = await getObservation(id);
       if (!obs) throw new Error('기록을 찾을 수 없어요');
-      await requestAnalysis({ observation_id: id, image_path: obs.image_path }, await token());
+      if (ANALYSIS === 'server') {
+        await requestAnalysis({ observation_id: id, image_path: obs.image_path }, await token());
+        return;
+      }
+      // 다시 시도는 찍은 파일이 폰에 없을 수 있어 저장소 사진으로 분석한다
+      const { data: signed, error } = await sb.storage.from(BUCKET).createSignedUrl(obs.image_path, 10 * 60);
+      if (error) throw error;
+      runOnDevice(obs, signed.signedUrl);
     },
 
     getObservation,

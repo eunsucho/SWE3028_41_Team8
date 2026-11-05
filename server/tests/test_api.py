@@ -121,3 +121,17 @@ def test_브라우저_사전요청_CORS_허용(client):
                                                "Access-Control-Request-Headers": "authorization,content-type"})
     assert r.status_code == 200
     assert r.headers["access-control-allow-origin"] in ("*", "https://dupilog.expo.app")
+
+
+def test_흐린_사진은_시야_테두리가_있어도_focus로_걸린다():
+    import io
+    import numpy as np
+    from PIL import Image
+    from app.inference import measure_quality
+    h, w = 480, 640
+    img = np.zeros((h, w, 3), dtype=np.uint8)
+    yy, xx = np.mgrid[0:h, 0:w]
+    img[(yy - h / 2) ** 2 + (xx - w / 2) ** 2 < (h * 0.45) ** 2] = 150  # 질감 없는 밝은 원
+    q, crop = measure_quality(Image.fromarray(img))
+    assert crop is not None
+    assert q.passed is False and q.reason == "focus"

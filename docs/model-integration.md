@@ -1,5 +1,7 @@
 # 모델 연결 가이드 (비전 AI 팀용)
 
+> **2026-11-05 바뀜: 분석은 폰 안에서 한다** ([ADR 0008](adr/0008-on-device-analysis.md)). 비전 팀이 줄 것은 **모델 파일(ONNX 또는 TFLite) + 입력 전처리 정보**다. 앱 연결은 [8절](#8-폰에서-돌리기-기본)을 보면 된다. 아래 1~7절(서버)은 예비 경로이자, 파이썬으로 모델을 먼저 검증하는 곳으로 그대로 쓸 수 있다.
+
 **요약: `ProbabilityModel`을 상속해서 `predict_probs` 함수 하나만 만들면 앱까지 연결된다.**
 사진 다운로드, 품질 검사, 크롭, 결과 저장, 지난 기록과 비교, 앱 알림은 이미 돌아간다.
 
@@ -102,3 +104,40 @@ ANALYZER=vision.scalpnet:ScalpNet
 docker build -t dupilog-server server
 docker run -p 8000:8000 --env-file server/.env dupilog-server
 ```
+
+## 8. 폰에서 돌리기 (기본)
+
+입력·출력 약속은 1절과 같다. 크롭·품질 검사·결과 계산·비교·저장은 앱(`app/src/analysis/`)이 이미 한다.
+
+### 비전 팀이 넘겨줄 것
+| | 예시 |
+| --- | --- |
+| 모델 파일 | `scalpnet.onnx` 또는 `scalpnet.tflite` (6개 항목 × 4단계 확률, softmax까지 포함 권장) |
+| 입력 크기·순서 | 224×224, RGB, NCHW(ONNX) / NHWC(TFLite) |
+| 정규화 | 예: ImageNet mean/std, 또는 0~1 |
+| 출력 순서 | 출력 텐서의 어느 칸이 어느 항목인지 (`micro_keratin`…`hair_loss`) |
+| 모델 버전 이름 | `scalpnet-0.1` (결과에 기록됨) |
+| 검증용 사진 3장 + 파이썬 출력값 | 앱에서 같은 값이 나오는지 확인용 |
+
+### 앱 쪽 연결 (앱 담당)
+1. 런타임 설치: ONNX → `onnxruntime-react-native`, TFLite → `react-native-fast-tflite` (`npx expo install`).
+2. `DeviceModel`을 구현한 클래스를 만든다:
+   ```ts
+   // app/src/analysis/onnxModel.ts (예시)
+   export class OnnxScalpModel implements DeviceModel {
+     readonly modelVersion = 'scalpnet-0.1';
+     async predict({ uri, crop }: ModelInput) {
+       // 1) uri 사진을 crop 영역으로 자르고 224×224로 줄임 (expo-image-manipulator)
+       // 2) 픽셀 → Float32Array (정규화)
+       // 3) session.run → 항목별 4개 확률
+       return { micro_keratin: [..], /* …6개 */ };
+     }
+   }
+   ```
+3. 앱 시작 시 `setDeviceModel(new OnnxScalpModel())`.
+4. 네이티브 모듈이라 Expo Go에서는 안 돈다 → 개발용 앱 빌드: `eas build --profile development --platform android`.
+
+### 지켜야 할 것
+- 출력은 1절과 같은 모양이어야 한다. 앱의 `validateProbs`가 항목 누락·합≠1을 거부한다(오류로 기록됨).
+- 같은 사진이면 같은 결과(드롭아웃·무작위 증강 끄기).
+- 히트맵은 아직 폰에서 만들지 않는다. 할지 말지는 팀이 정한다.
