@@ -60,8 +60,8 @@ export function typeDegrees(items: AnalysisResult['items']): TypeScores {
   const sebum = e('excess_sebum');
   const redness = e('inter_follicular_erythema');
   if (sebum != null && redness != null) out.seborrheic = round(Math.min(sebum, redness));
-  // 양호 = 가장 심한 증상의 반대 (탈모는 참고라 뺌)
-  const symptoms = (['micro_keratin', 'excess_sebum', 'inter_follicular_erythema', 'follicular_pustule', 'dandruff'] as ItemKey[])
+  // 양호 = 가장 심한 증상의 반대. 탈모도 포함한다 (AI Hub 표에서 양호는 탈모도 '-'). 탈모가 뚜렷한데 양호가 높게 나오면 모순이라서
+  const symptoms = (['micro_keratin', 'excess_sebum', 'inter_follicular_erythema', 'follicular_pustule', 'dandruff', 'hair_loss'] as ItemKey[])
     .map(e)
     .filter((v): v is number => v != null);
   if (symptoms.length) out.normal = round(3 - Math.max(...symptoms));

@@ -19,9 +19,9 @@ describe('typeDegrees (6가지 증상 → 8가지 타입 정도)', () => {
   it('지루성 = 피지와 홍반 중 낮은 쪽 (함께 있어야 지루성)', () => {
     expect(typeDegrees(result(all).items).seborrheic).toBe(1.4);
   });
-  it('양호 = 3 - 가장 심한 증상 (탈모는 참고라 뺌)', () => {
+  it('양호 = 3 - 가장 심한 증상 (탈모 포함)', () => {
     expect(typeDegrees(result(all).items).normal).toBeCloseTo(0.9, 6);
-    expect(typeDegrees(result({ excess_sebum: 0, hair_loss: 3 }).items).normal).toBe(3);
+    expect(typeDegrees(result({ excess_sebum: 0, hair_loss: 3 }).items).normal).toBe(0);
   });
   it('결과가 없으면 빈 값', () => {
     expect(typeDegrees(undefined)).toEqual({});
