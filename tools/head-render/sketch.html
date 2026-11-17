@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홈 스케치 — 실험실 책상과 저울</title>
+<style>
+  /* 색은 전부 여기서 바꾼다 (UI 톤 확정 전 임시값) */
+  :root {
+    --page: #EDEBE7; --paper: #FFF7EE; --ink: #2A2850; --sub: #6B688A;
+    --sun: #F58B3C; --glow: #FFC45E; --cream: #FFEBD6; --navy: #34377F;
+    --coral: #FF5A6E; --lilac: #B9A8FF; --lilac-deep: #8F7BEA;
+  }
+  html, body { margin: 0; background: var(--page); font-family: system-ui, "Malgun Gothic", sans-serif; color: var(--ink); }
+  .phone { width: 360px; margin: 16px auto; background: var(--paper); border-radius: 36px; padding: 28px 16px 20px; box-sizing: border-box; }
+  .eyebrow { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 4px 2px; }
+  h1 { font-size: 23px; line-height: 30px; margin: 0 4px 14px; letter-spacing: -0.3px; }
+  .hero { display: block; width: 328px; height: 340px; }
+  .verdict { margin: 16px 4px 0; }
+  .verdict b { display: block; font-size: 19px; line-height: 26px; letter-spacing: -0.3px; }
+  .verdict span { display: block; font-size: 14px; line-height: 21px; color: var(--sub); margin-top: 4px; }
+  .guess { margin: 14px 0 0; background: #FFEFDD; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .guess .mark { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--lilac); display: grid; place-items: center; font-weight: 800; color: var(--ink); }
+  .guess p { margin: 0; font-size: 14px; line-height: 20px; }
+  .guess small { display: block; color: var(--sub); font-size: 12.5px; }
+  .cta { margin-top: 14px; width: 100%; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-size: 16px; font-weight: 700; padding: 16px; }
+
+  .beam { transform-origin: 196px 120px; animation: sway 2.6s ease-in-out infinite alternate; }
+  .pan-l { transform-origin: 108px 120px; animation: unsway 2.6s ease-in-out infinite alternate; }
+  .pan-r { transform-origin: 284px 120px; animation: unsway 2.6s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(-1deg); } }
+  @keyframes unsway { from { transform: rotate(6deg); } to { transform: rotate(1deg); } }
+  .buddy { animation: bob 1.9s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .beam, .pan-l, .pan-r, .buddy { animation: none; } .beam { transform: rotate(-3.5deg); } .pan-l, .pan-r { transform: rotate(3.5deg); } }
+</style>
+</head>
+<body>
+<div class="phone">
+  <p class="eyebrow">실험 14일째 · 촬영 3번</p>
+  <h1>약산성 샴푸,<br>효과가 있을까요?</h1>
+
+  <svg class="hero" viewBox="0 0 328 340" role="img" aria-label="저울이 흔들림 범위 안에서 움직이고, 조수 캐릭터가 지켜보는 장면">
+    <defs><clipPath id="card"><rect width="328" height="340" rx="28"/></clipPath></defs>
+    <g clip-path="url(#card)">
+      <rect width="328" height="340" fill="var(--sun)"/>
+      <path d="M196 34c62-6 118 40 124 104s-30 126-98 136-140-22-152-92 48-140 126-148z" fill="var(--glow)"/>
+      <rect y="282" width="328" height="58" fill="var(--navy)"/>
+
+      <!-- 선반: 끝난 실험들 -->
+      <rect x="18" y="74" width="92" height="6" rx="3" fill="var(--navy)"/>
+      <rect x="26" y="42" width="20" height="32" rx="6" fill="var(--cream)"/><rect x="31" y="36" width="10" height="7" rx="2" fill="var(--navy)"/>
+      <circle cx="36" cy="59" r="6.5" fill="var(--navy)"/><path d="M32.8 59.2l2.3 2.4 4.2-4.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="55" y="34" width="18" height="40" rx="7" fill="var(--lilac)"/><rect x="60" y="28" width="8" height="7" rx="2" fill="var(--navy)"/>
+      <circle cx="64" cy="56" r="6.5" fill="#fff"/><path d="M61.4 53.4l5.2 5.2m0-5.2l-5.2 5.2" stroke="var(--coral)" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="82" y="50" width="22" height="24" rx="7" fill="#fff"/><rect x="84" y="45" width="18" height="7" rx="3" fill="var(--navy)"/>
+      <text x="93" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">?</text>
+
+      <!-- 저울 -->
+      <path d="M196 120L300 105.4V134.6zM196 120L92 105.4V134.6z" fill="#fff" opacity=".45"/>
+      <rect x="192" y="120" width="8" height="156" fill="var(--cream)"/>
+      <rect x="154" y="270" width="84" height="14" rx="7" fill="var(--cream)"/>
+      <g class="beam">
+        <rect x="100" y="116" width="192" height="8" rx="4" fill="var(--cream)"/>
+        <g class="pan-l">
+          <path d="M108 120L80 180M108 120l28 60" stroke="var(--cream)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="92" cy="174" r="8" fill="#fff"/><circle cx="106" cy="170" r="9" fill="#fff"/><circle cx="121" cy="174" r="8" fill="#fff"/><circle cx="99" cy="162" r="7" fill="#fff"/><circle cx="114" cy="161" r="7" fill="#fff"/>
+          <path d="M76 180h64a32 26 0 0 1-64 0z" fill="var(--navy)"/>
+          <text x="108" y="197" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">시작 전</text>
+        </g>
+        <g class="pan-r">
+          <path d="M284 120l-28 60M284 120l28 60" stroke="var(--cream)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="270" cy="174" r="8" fill="#fff"/><circle cx="285" cy="171" r="9" fill="#fff"/><circle cx="299" cy="175" r="7" fill="#fff"/><circle cx="278" cy="163" r="7" fill="#fff"/>
+          <path d="M252 180h64a32 26 0 0 1-64 0z" fill="var(--navy)"/>
+          <text x="284" y="197" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">지금</text>
+        </g>
+      </g>
+      <circle cx="196" cy="120" r="9" fill="var(--coral)"/>
+
+      <!-- 실험 중인 제품 -->
+      <rect x="118" y="226" width="20" height="6" rx="3" fill="var(--navy)"/><rect x="124" y="231" width="8" height="10" fill="var(--navy)"/>
+      <rect x="112" y="240" width="32" height="42" rx="9" fill="var(--coral)"/>
+      <rect x="117" y="254" width="22" height="15" rx="4" fill="var(--cream)"/>
+
+      <!-- 조수 -->
+      <g class="buddy">
+        <ellipse cx="34" cy="279" rx="9" ry="4.5" fill="var(--lilac-deep)"/><ellipse cx="54" cy="279" rx="9" ry="4.5" fill="var(--lilac-deep)"/>
+        <ellipse cx="44" cy="236" rx="32" ry="43" fill="var(--lilac)" transform="rotate(-7 44 236)"/>
+        <path d="M40 195c-2-8 4-13 10-10" stroke="var(--lilac)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="46" cy="222" r="3.4" fill="var(--ink)"/><circle cx="61" cy="219" r="3.4" fill="var(--ink)"/>
+        <path d="M39 213q5-4 10-1" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="38" cy="232" r="4.5" fill="var(--coral)" opacity=".55"/>
+        <path d="M52 233q4 3 8 0" stroke="var(--ink)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M62 250q12 2 16-8" stroke="var(--lilac-deep)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M80 240l5-8" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="90" cy="223" r="10" fill="#fff" fill-opacity=".55" stroke="var(--ink)" stroke-width="3.5"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="verdict">
+    <b>아직은 흔들리는 범위 안이에요</b>
+    <span>각질이 조금 줄어 보이지만, 두 번 더 찍어야 확실해져요.</span>
+  </div>
+  <div class="guess">
+    <div class="mark">1/3</div>
+    <p>체감은 ‘나아졌다’, 측정은 ‘그대로’<small>체감이 맞은 횟수 · 3번 중 1번</small></p>
+  </div>
+  <button class="cta">오늘 찍고 체감 맞혀 보기</button>
+</div>
+</body>
+</html>

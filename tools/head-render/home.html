@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홈 구도 — 위에서 본 머리 + 부위별 확대 창</title>
+<style>
+  html, body { margin: 0; background: #EDEBE7; font-family: system-ui, "Malgun Gothic", sans-serif; color: #2A2850; }
+  #wrap { display: flex; gap: 20px; padding: 16px; flex-wrap: wrap; justify-content: center; }
+  figure { margin: 0; }
+  .card { position: relative; border-radius: 28px; overflow: hidden; }
+  .card canvas, .card svg { position: absolute; inset: 0; display: block; }
+  figcaption { font-size: 13px; padding: 8px 4px 0; color: #5B5B57; }
+  figcaption b { color: #121212; }
+  svg text { font-family: inherit; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module" src="./home.js"></script>
+</body>
+</html>

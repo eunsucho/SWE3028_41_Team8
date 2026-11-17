@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말랑 머리 — 촬영 부위 가이드 렌더</title>
+<style>
+  html, body { margin: 0; background: #EDEBE7; font-family: system-ui, "Malgun Gothic", sans-serif; color: #121212; }
+  #wrap { display: flex; gap: 16px; padding: 16px; flex-wrap: wrap; justify-content: center; }
+  figure { margin: 0; }
+  canvas { display: block; border-radius: 28px; }
+  figcaption { font-size: 13px; padding: 8px 4px 0; color: #5B5B57; }
+  figcaption b { color: #121212; }
+  body.single { background: transparent; }
+  body.single #wrap { padding: 0; }
+  body.single canvas { border-radius: 0; }
+  body.single figcaption { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
