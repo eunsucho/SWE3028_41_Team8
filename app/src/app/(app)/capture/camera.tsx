@@ -1,6 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
-import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -8,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Button, Screen, Text } from '@/components/ui';
+import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
 import { backend } from '@/data';
 import { pickLargestPictureSize } from '@/domain/camera';
 import { color, palette, space } from '@/theme/tokens';
@@ -31,18 +31,17 @@ export default function Camera() {
     setPictureSize(pickLargestPictureSize(sizes));
   }
 
+  const [pickError, setPickError] = useState<string | null>(null);
+
   /** 앨범에서 사진 한 장 고르기 (현미경 앱·USB 카메라로 찍어 둔 사진 등). 고르면 촬영과 같은 다음 단계로 */
   async function pickFromLibrary() {
     if (busy) return;
     setBusy(true);
-    try {
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: false });
-      if (res.canceled || !res.assets?.[0]?.uri) return;
-      backend.track('photo_uploaded');
-      router.replace({ pathname: '/capture/tags', params: { ...params, uri: res.assets[0].uri } });
-    } finally {
-      setBusy(false);
-    }
+    setPickError(null);
+    const r = await pickPhoto();
+    setBusy(false);
+    if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { ...params, uri: r.uri } });
+    else if (r.kind === 'denied' || r.kind === 'error') setPickError(PICK_MESSAGE[r.kind]);
   }
 
   if (!permission) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
@@ -58,6 +57,7 @@ export default function Camera() {
         <Text variant="title1">{'두피를 찍으려면\n카메라가 필요해요'}</Text>
         <Text color={color.text.secondary}>사진은 분석과 내 기록에만 쓰여요.</Text>
         <Button variant="secondary" label="앨범에서 사진 올리기" icon="image" onPress={pickFromLibrary} />
+        {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
         <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
       </Screen>
     );
@@ -97,6 +97,9 @@ export default function Camera() {
           </View>
         </View>
         <View style={s.bottom}>
+          {pickError && (
+            <Text variant="caption" color="#fff" style={{ textAlign: 'center', paddingHorizontal: space.lg }}>{pickError}</Text>
+          )}
           {web && (
             <Text variant="micro" color="rgba(255,255,255,0.7)" style={{ textAlign: 'center' }}>
               웹에서는 화질이 낮아요. 앱(Expo Go)에서 찍으면 더 선명해요

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
+import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
 import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { color, palette, radius, space } from '@/theme/tokens';
@@ -43,6 +44,13 @@ export default function Guide() {
   }, [params.experimentId, baseline]);
 
   const start = () => router.replace({ pathname: '/capture/camera', params });
+  const [pickError, setPickError] = useState<string | null>(null);
+  async function upload() {
+    setPickError(null);
+    const r = await pickPhoto();
+    if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { ...params, uri: r.uri } });
+    else if (r.kind === 'denied' || r.kind === 'error') setPickError(PICK_MESSAGE[r.kind]);
+  }
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
 
@@ -52,7 +60,13 @@ export default function Guide() {
         trailing={!last ? (
           <Pressable onPress={start} hitSlop={10} accessibilityRole="button"><Text variant="label" color={color.text.secondary}>건너뛰기</Text></Pressable>
         ) : undefined} />}
-      footer={<Button label={last ? '촬영 시작' : '다음'} icon={last ? 'camera' : undefined} onPress={() => (last ? start() : setI(i + 1))} />}>
+      footer={
+        <>
+          {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
+          <Button label={last ? '촬영 시작' : '다음'} icon={last ? 'camera' : undefined} onPress={() => (last ? start() : setI(i + 1))} />
+          <Button variant="ghost" label="찍어 둔 사진 올리기" icon="image" onPress={upload} />
+        </>
+      }>
       {baseline && i === 0 && (
         <View style={s.baseline}>
           <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>해보기 시작 전 기준 사진</Text>
