@@ -7,9 +7,12 @@ import type { AnalysisResult } from '@/domain/items';
 import { MockDeviceModel, type DeviceModel } from './model';
 import { ANALYSIS_SIZE, measureQuality, toGray } from './quality';
 import { buildResult, qualityLowResult } from './result';
+import { TfliteScalpModel } from './tfliteModel';
 
-// 비전팀 모델이 오면 여기만 바꾼다 (docs/model-integration.md "폰에서 돌리기")
-let model: DeviceModel = new MockDeviceModel();
+// EXPO_PUBLIC_DEVICE_MODEL=tflite → 비전팀 실제 모델 (개발용 빌드 필요)
+// 비워 두면 가짜 모델 (Expo Go에서도 돈다). docs/model-integration.md "폰에서 돌리기"
+export const DEVICE_MODEL = process.env.EXPO_PUBLIC_DEVICE_MODEL === 'tflite' ? 'tflite' : 'mock';
+let model: DeviceModel = DEVICE_MODEL === 'tflite' ? new TfliteScalpModel() : new MockDeviceModel();
 export function setDeviceModel(m: DeviceModel) {
   model = m;
 }

@@ -121,6 +121,18 @@ docker run -p 8000:8000 --env-file server/.env dupilog-server
 | 모델 버전 이름 | `scalpnet-0.1` (결과에 기록됨) |
 | 검증용 사진 3장 + 파이썬 출력값 | 앱에서 같은 값이 나오는지 확인용. `py -m app.screen_metrics probs.json`으로 화면 값까지 미리 볼 수 있다 |
 
+### 지금 연결된 모델: ordinal_hairmix (TFLite, 2026-11-20)
+
+| | 내용 |
+| --- | --- |
+| 파일 | `app/assets/models/ordinal_hairmix.tflite` (14MB) + `ordinal_hairmix.json`(버전·입력·항목 순서·검증값) |
+| 모델 | timm `pvt_v2_b0` + Linear(256→24), 체크포인트 `ordinal_hairmix.pt` epoch 11 |
+| 입력 | `[1, 480, 640, 3]` float32 RGB 0~255. ImageNet 정규화·softmax는 모델 안에 포함 |
+| 자르기 | 렌즈 원 안에 들어가는 가장 큰 4:3 직사각형(대각선 = 지름×0.95) → 640×480. 렌즈 테두리가 없는 사진은 가운데 4:3 (`app/src/analysis/tfliteIO.ts`) |
+| 출력 순서 | `micro_keratin, excess_sebum, inter_follicular_erythema, follicular_pustule, dandruff, hair_loss` (앱 화면 순서 `ITEM_ORDER`와 다르니 json 순서로 짝짓는다) |
+| 변환 | PyTorch → TFLite 직접 (litert-torch, ONNX 안 거침). 방법: [tools/model-convert/README.md](../tools/model-convert/README.md) |
+| 켜기 | `app/.env`에 `EXPO_PUBLIC_DEVICE_MODEL=tflite`. 비우면 가짜 모델(Expo Go 링크용). 개발용 빌드: `npx eas-cli@latest build --profile development --platform android` (이 프로필은 tflite가 켜져 있음) |
+
 ### 앱 쪽 연결 (앱 담당)
 1. 런타임 설치: ONNX → `onnxruntime-react-native`, TFLite → `react-native-fast-tflite` (`npx expo install`).
 2. `DeviceModel`을 구현한 클래스를 만든다:

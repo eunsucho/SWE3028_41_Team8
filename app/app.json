@@ -46,7 +46,8 @@
           "cameraPermission": "두피 사진을 찍기 위해 카메라를 사용해요.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "react-native-fast-tflite"
     ],
     "scheme": "dupilog",
     "experiments": {

@@ -2,6 +2,19 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-20 — 비전팀 실제 모델(TFLite) 연결
+
+### 추가
+- 비전팀 모델 `ordinal_hairmix` (pvt_v2_b0, 6항목 × 4단계)를 TFLite로 바꿔 `app/assets/models/`에 넣음. PyTorch와 차이 4e-7, 기본 연산만 사용
+- 변환·검증 스크립트 `tools/model-convert/` (PyTorch → TFLite 직접, litert-torch. WSL Ubuntu에서 실행)
+- 폰 안 실제 모델 `TfliteScalpModel` (`react-native-fast-tflite`). 렌즈 원 안의 4:3 영역을 640×480으로 잘라 넣는다
+- 켜고 끄는 설정 `EXPO_PUBLIC_DEVICE_MODEL=tflite`. 비우면 지금처럼 가짜 모델이라 Expo Go 링크는 그대로 돈다
+- `eas.json` `development` 프로필 (개발용 빌드, tflite 켜짐), `expo-dev-client`
+
+### 주의
+- 모델 파일(14MB)이 번들에 들어가 Expo Update 크기도 그만큼 커진다 (한 번 받으면 캐시)
+- 원본 `.pt`는 Git에 올리지 않는다 (`.gitignore`)
+
 ## 2026-11-19 (5) — 앨범에서 사진 올리기
 
 ### 추가
