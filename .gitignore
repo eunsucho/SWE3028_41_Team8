@@ -16,3 +16,7 @@ Thumbs.db
 # 제품 수집 결과 (출처 데이터·이미지 저작권 때문에 올리지 않음)
 tools/product-crawler/out/
 tools/product-crawler/crawl.log
+
+# 모델 원본 체크포인트 (용량 크고 비전팀 소유). 앱용 변환본은 app/assets/models/*.tflite
+*.pt
+*.pth

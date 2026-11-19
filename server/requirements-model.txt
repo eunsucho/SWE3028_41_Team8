@@ -1,0 +1,6 @@
+# 실제 모델(vision/ordinal_hairmix.py)을 서버에서 돌릴 때만. 가짜 분석기만 쓰면 필요 없다.
+#   pip install -r requirements.txt -r requirements-model.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+# CPU판 torch (CUDA판은 수 GB). 변환 도구 tools/model-convert와 같은 버전
+torch==2.14.1
+timm==1.0.31

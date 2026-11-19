@@ -121,6 +121,20 @@ docker run -p 8000:8000 --env-file server/.env dupilog-server
 | 모델 버전 이름 | `scalpnet-0.1` (결과에 기록됨) |
 | 검증용 사진 3장 + 파이썬 출력값 | 앱에서 같은 값이 나오는지 확인용. `py -m app.screen_metrics probs.json`으로 화면 값까지 미리 볼 수 있다 |
 
+### 지금 연결된 모델: ordinal_hairmix (TFLite, 2026-11-20)
+
+| | 내용 |
+| --- | --- |
+| 파일 (앱이 쓰는 것) | `app/assets/models/ordinal_hairmix_int8dyn.tflite` (4MB, dynamic int8, 입력·출력은 float32) + `ordinal_hairmix_int8dyn.json`(버전 `…-e11-int8dyn`·입력·항목 순서·검증값). FP32와 비교: 기대값 차이 ≤ 0.018단계 (합성 입력, 실제 사진 검증 전) |
+| FP32 원본 | 저장소에 두지 않는다 (14MB). 양자화 비교가 필요하면 `tools/model-convert/convert_tflite.py`로 다시 만든다 |
+| 모델 | timm `pvt_v2_b0` + Linear(256→24), 체크포인트 `ordinal_hairmix.pt` epoch 11 |
+| 입력 | `[1, 480, 640, 3]` float32 RGB 0~255. ImageNet 정규화·softmax는 모델 안에 포함 |
+| 자르기 | 렌즈 원 안에 들어가는 가장 큰 4:3 직사각형(대각선 = 지름×0.95) → 640×480. 렌즈 테두리가 없는 사진은 가운데 4:3 (`app/src/analysis/tfliteIO.ts`) |
+| 출력 순서 | `micro_keratin, excess_sebum, inter_follicular_erythema, follicular_pustule, dandruff, hair_loss` (앱 화면 순서 `ITEM_ORDER`와 다르니 json 순서로 짝짓는다) |
+| 변환 | PyTorch → TFLite 직접 (litert-torch, ONNX 안 거침). 방법: [tools/model-convert/README.md](../tools/model-convert/README.md) |
+| 서버 (예비) | 같은 모델의 `.pt`를 그대로: `server/vision/ordinal_hairmix.py`, `ANALYZER=vision.ordinal_hairmix:OrdinalHairmix`. `pip install -r requirements-model.txt`, 가중치는 `server/vision/weights/ordinal_hairmix.pt`(Git 제외). 모델 구조·정규화는 변환 스크립트와 같은 파일(`ordinal_hairmix_net.py`), 자르기는 앱과 같은 케이스(`shared/test-cases/model_crop.json`) |
+| 켜기 | `app/.env`에 `EXPO_PUBLIC_DEVICE_MODEL=tflite`. 비우면 가짜 모델(Expo Go 링크용). 개발용 빌드: `npx eas-cli@latest build --profile development --platform android` (이 프로필은 tflite가 켜져 있음) |
+
 ### 앱 쪽 연결 (앱 담당)
 1. 런타임 설치: ONNX → `onnxruntime-react-native`, TFLite → `react-native-fast-tflite` (`npx expo install`).
 2. `DeviceModel`을 구현한 클래스를 만든다:

@@ -1,0 +1,13 @@
+{
+  "_설명": "모델에 넣을 4:3 영역 (원본 픽셀). 앱 app/src/analysis/tfliteIO.ts modelCrop과 서버 server/vision/ordinal_hairmix.py model_crop이 같은 값을 내야 한다. fill: 밝은 영역이 렌즈 바운딩 박스를 채우는 비율 (원 ≈ 0.785, 사각형 사진 = 1). 기준 0.9 미만이면 원 안 내접 4:3 (대각선 = 지름×0.95), 이상이면 가운데 가장 큰 4:3. 반올림은 .5 올림",
+  "circle_fill_max": 0.9,
+  "lens_inset": 0.95,
+  "cases": [
+    { "name": "렌즈 원 (정사각 박스)", "crop": { "x": 500, "y": 100, "width": 2000, "height": 2000 }, "fill": 0.785, "expected": { "x": 740, "y": 530, "width": 1520, "height": 1140 } },
+    { "name": "렌즈 원이 사진 위아래로 잘림, .5 반올림", "crop": { "x": 0, "y": 0, "width": 1280, "height": 960 }, "fill": 0.8, "expected": { "x": 276, "y": 207, "width": 729, "height": 547 } },
+    { "name": "사각형 사진 640×480", "crop": { "x": 0, "y": 0, "width": 640, "height": 480 }, "fill": 1, "expected": { "x": 0, "y": 0, "width": 640, "height": 480 } },
+    { "name": "가로로 긴 사각형", "crop": { "x": 0, "y": 0, "width": 1000, "height": 480 }, "fill": 1, "expected": { "x": 180, "y": 0, "width": 640, "height": 480 } },
+    { "name": "정사각 사각형", "crop": { "x": 0, "y": 0, "width": 640, "height": 640 }, "fill": 1, "expected": { "x": 0, "y": 80, "width": 640, "height": 480 } },
+    { "name": "기준값 0.9는 사각형으로 본다", "crop": { "x": 10, "y": 20, "width": 800, "height": 600 }, "fill": 0.9, "expected": { "x": 10, "y": 20, "width": 800, "height": 600 } }
+  ]
+}
