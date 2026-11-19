@@ -2,6 +2,17 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-19 (4) — 폰만으로 확인, 카카오 로그인 마무리
+
+### 추가
+- `ui`에 올라올 때마다 Expo Update로 새 버전을 올리는 워크플로(`app/.eas/workflows/preview-update.yml`, 채널 `preview`). 고정 링크 하나(README "팀원 시작하기")로 늘 최신 버전이 Expo Go에서 열린다
+- `expo-updates`, `app.json`의 `updates.url`·`runtimeVersion`(appVersion), `eas.json` 프로필 채널
+- 카카오 로그인 뒤 앱으로 돌아오는 화면 `auth/callback` (카카오톡 앱을 거쳐 사파리가 앱을 열 때도 로그인 마무리)
+
+### 바뀜
+- 카카오 로그인 버튼 기본으로 켜짐 (`EXPO_PUBLIC_KAKAO=0`이면 숨김)
+- Supabase 공개 주소·공개 키를 앱 기본값으로. `.env` 없이 켜진다. 다른 프로젝트를 쓸 때만 `EXPO_PUBLIC_SUPABASE_URL`·`EXPO_PUBLIC_SUPABASE_KEY` (예전 `..._ANON_KEY`는 읽지 않음)
+
 ## 2026-11-19 (3) — 성분·제품·유형별 추천을 Supabase로
 
 ### 추가

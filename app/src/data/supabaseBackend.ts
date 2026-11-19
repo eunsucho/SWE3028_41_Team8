@@ -63,6 +63,16 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     if (error) throw error;
   }
 
+  /** 카카오 로그인 뒤 돌아온 주소(#access_token=…)로 로그인 상태 저장. 토큰이 없으면 false */
+  async function completeOAuthRedirect(url: string): Promise<boolean> {
+    const parsed = parseAuthUrl(url);
+    if (parsed.kind === 'error') throw new Error(parsed.message);
+    if (parsed.kind === 'none') return false;
+    const set = await sb.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+    if (set.error) throw set.error;
+    return true;
+  }
+
   /** 폰 안 분석을 뒤에서 돌린다. 화면은 실시간 구독으로 결과를 받는다 */
   function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago'>, imageUri: string) {
     processOnDevice(obs.washed_hours_ago, {
@@ -116,14 +126,12 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const { data, error } = await sb.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo, skipBrowserRedirect: true } });
       if (error) throw error;
       const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      // 카카오톡 앱으로 넘어갔다 오면 로그인 창 대신 사파리가 앱 주소를 열 수 있다 → 그 경우는 /auth/callback 화면이 마무리한다
       if (result.type !== 'success') return false;
-      const parsed = parseAuthUrl(result.url);
-      if (parsed.kind === 'error') throw new Error(parsed.message);
-      if (parsed.kind === 'none') return false;
-      const set = await sb.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
-      if (set.error) throw set.error;
-      return true;
+      return completeOAuthRedirect(result.url);
     },
+
+    completeOAuthRedirect,
 
     async signOut() {
       await sb.auth.signOut();

@@ -41,11 +41,11 @@
 
 | 이름 | 필수 | 값 | 비고 |
 | --- | --- | --- | --- |
-| `EXPO_PUBLIC_SUPABASE_URL` | O | `https://xxxx.supabase.co` | 없으면 앱이 켜지자마자 오류 |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | O | anon(publishable) 키 | service_role 키는 **절대** 앱에 넣지 않는다 |
+| `EXPO_PUBLIC_SUPABASE_URL` | | 비우면 두피로그 프로젝트 주소 | 다른 Supabase 프로젝트를 쓸 때만 |
+| `EXPO_PUBLIC_SUPABASE_KEY` | | 비우면 두피로그 공개 키 | 다른 프로젝트일 때 그 프로젝트의 publishable(anon) 키. service_role 키는 **절대** 앱에 넣지 않는다 |
 | `EXPO_PUBLIC_ANALYSIS` | | 비움 = 폰 안 분석 / `server` = 서버 분석 | 1.4 참고 |
 | `EXPO_PUBLIC_MODEL_SERVER_URL` | 서버 분석일 때 | `https://모델서버주소` | 폰에서 닿는 주소여야 함(localhost 안 됨) |
-| `EXPO_PUBLIC_KAKAO` | | `1`이면 카카오 버튼 보임 | Supabase에 카카오 키를 넣은 뒤 |
+| `EXPO_PUBLIC_KAKAO` | | `0`이면 카카오 버튼 숨김 (기본은 보임) | Supabase에 카카오 키가 들어 있어야 동작 |
 
 `EXPO_PUBLIC_*` 값은 빌드 때 앱 안에 박힌다. 로컬은 `app/.env`(`.env.example` 복사), EAS 빌드는 `.env`가 올라가지 않으므로 EAS 환경 변수로 넣는다(1.5).
 
@@ -83,7 +83,7 @@ npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_
 ```
 
 ```bash
-npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <anon 키> --visibility plaintext
+npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_KEY --value <anon 키> --visibility plaintext
 ```
 
 (서버 분석이면 `EXPO_PUBLIC_ANALYSIS=server`, `EXPO_PUBLIC_MODEL_SERVER_URL`도 같은 방법으로.)
@@ -147,7 +147,7 @@ login ─▶ consent ─▶ (tabs)
 
 | 라우트 | Figma (14쪽) | 진입 | 상태별 표시 | 버튼 → 이동 |
 | --- | --- | --- | --- | --- |
-| `/login` | 13쪽 U01·U05 | 세션 없음 | 이메일 폼 / `EXPO_PUBLIC_KAKAO=1`이면 카카오 버튼 / 오류: "이메일이나 비밀번호가 맞지 않아요", "비밀번호는 6자 이상", "메일함의 인증 링크를 먼저 눌러 주세요", "이미 가입된 이메일이에요" | 로그인 → `/` (동의 없으면 `/consent`) |
+| `/login` | 13쪽 U01·U05 | 세션 없음 | 이메일 폼 + 카카오로 시작하기 (`EXPO_PUBLIC_KAKAO=0`이면 숨김) / 오류: "이메일이나 비밀번호가 맞지 않아요", "비밀번호는 6자 이상", "메일함의 인증 링크를 먼저 눌러 주세요", "이미 가입된 이메일이에요" | 로그인 → `/` (동의 없으면 `/consent`) |
 | `/consent` | 12쪽 S03 | 필수 동의 없음 | 서비스 이용약관 · 개인정보 수집·이용 · 두피 이미지(민감정보) · 비의료 고지 4개 필수 + 재촬영 알림 선택. 필수를 다 고르기 전엔 버튼 꺼짐 | 동의하고 계속 → `/` |
 | `/` 홈 | HM1 | 탭 | **로딩**: 빈 화면 / **기록 0**: 캐릭터 + "첫 두피 기록을 남겨볼까요?" + 두피 찍기 / **기록 있음**: 캐릭터(움직임), 유형 이름, 오늘 한 줄(4.4), 증상 5 막대, 진행 중 해보기 칩, 다음 촬영일 또는 "오늘은 찍는 날이에요", 지금까지 그래프(완료 기록 2개 이상, 최근 8개, 주목 2항목), 지난 촬영 4개 | 칩 → 해보기 탭 / 기록 → `/report/[id]` 또는 `/analyzing/[id]` / 기록이 5개 이상이면 전체 촬영 보기 |
 | `/history` | (홈 안) | 홈·마이 | 전체 촬영 목록, 썸네일, 유형·눈에 띄는 증상 한 줄 | 기록 → 결과 |

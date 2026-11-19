@@ -1,8 +1,27 @@
 # 넘기기 전에 Expo Go로 확인하기
 
-내 PC + 휴대폰(Expo Go)으로 `ui` 브랜치의 앱을 직접 눌러 보는 순서. 30분쯤 걸린다.
+`ui` 브랜치의 앱을 휴대폰(Expo Go)으로 직접 눌러 보는 순서.
 
-## 0. (선택) Supabase에 성분·제품 표 만들기
+## 폰만으로 보기 (PC 없이, 아이폰 가능)
+
+`ui`에 코드가 올라가면 Expo 클라우드에 새 버전이 자동으로 올라간다(`app/.eas/workflows/preview-update.yml`).
+
+**늘 최신 버전이 열리는 고정 링크** (업데이트마다 바뀌지 않는다)
+
+- PC에서 이 주소를 열면 QR이 나온다 → 아이폰 기본 카메라로 찍기 → Expo Go에서 열림
+  `https://qr.expo.dev/eas-update?slug=exp&projectId=395a4f65-1927-4117-b6d5-fb42851be941&runtimeVersion=1.0.0&channel=preview`
+- 아이폰만 있을 때: 아래 주소를 복사해 사파리 주소창에 붙여 넣고 이동 → "Expo Go에서 열기"
+  `exp://u.expo.dev/395a4f65-1927-4117-b6d5-fb42851be941?channel-name=preview&runtime-version=1.0.0`
+
+새 버전이 올라오면 Expo Go에서 앱을 껐다 켜면 받는다 (안 되면 한 번 더). `app.json`의 `version`을 올리면 위 링크의 `runtime-version`도 같이 바꾼다.
+
+처음 한 번 설정 (expo.dev):
+- 프로젝트 설정 → **GitHub** → 저장소 `eunsucho/SWE3028_41_Team8`(예전 이름 dupilog) 연결, 기준 폴더(Base directory) `app`
+- **Environment variables** → `preview` 환경에 `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` (값은 `app/.env`와 같게, 공개 값이라 Plain text로 둬도 된다)
+
+## PC에서 켜서 보기
+
+### 0. (선택) Supabase에 성분·제품 표 만들기
 
 안 해도 앱은 돈다(앱에 넣어 둔 예비본을 쓴다). 표에서 추천을 바꿔 보고 싶을 때만:
 
@@ -11,7 +30,7 @@
 3. 새 쿼리에 `supabase/migrations/0006_catalog_seed.sql` 전부 붙여 넣고 Run
 4. Table Editor → `recommendations`에서 문구 하나를 바꾼 뒤 앱을 껐다 켜면 해보기 탭 문구가 바뀐다
 
-## 1. PC에서 최신 코드 받기
+### 1. PC에서 최신 코드 받기
 
 PC의 dupilog 폴더에서 (명령 프롬프트 또는 PowerShell):
 
@@ -29,7 +48,7 @@ cd app && npm install
 
 `app/.env`가 이미 있으면 그대로 쓴다. 없으면 `.env.example`을 복사해 Supabase 주소와 키 두 줄을 채운다.
 
-## 2. 켜기
+### 2. 켜기
 
 `app/start-dev.cmd` 더블클릭 (또는 `cd app` 후 `npx expo start`).
 

@@ -19,8 +19,8 @@ function authErrorMessage(e: unknown): string {
   return '로그인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 }
 
-// 카카오 로그인은 Supabase에 카카오 키를 넣은 뒤 EXPO_PUBLIC_KAKAO=1로 켠다 (docs/setup.md)
-const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO === '1';
+// 카카오 로그인은 기본으로 켜져 있다. 끄려면 EXPO_PUBLIC_KAKAO=0 (docs/setup.md)
+const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO !== '0';
 
 export default function Login() {
   const { session } = useSession();

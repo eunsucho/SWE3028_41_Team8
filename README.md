@@ -12,30 +12,37 @@
 | [server/](server) | FastAPI 모델 서버. 지금은 가짜 분석기(MockAnalyzer) | 비전 AI 팀이 실제 모델로 교체 |
 | [supabase/](supabase) | DB 표·권한(RLS)·사진 저장소 설정 SQL | 조은수 |
 | [shared/](shared) | 앱과 서버가 같이 쓰는 약속: API 명세(`openapi.json`), 판정·두피 타입·화면 값 테스트 케이스(`test-cases/`) | 공동 |
-| [docs/](docs) | 설정 방법, 구조 설명, 결정 기록(ADR) | |
+| [docs/](docs) | 인계 문서, 설정 방법, 계산식, 결정 기록(ADR) | |
+
+## 팀원 시작하기
+
+1. **폰으로 앱 보기** (설치·PC 필요 없음): 휴대폰에 Expo Go를 깔고, 아래 주소를 사파리(안드로이드는 크롬) 주소창에 붙여 넣어 "Expo Go에서 열기". 늘 `ui` 브랜치의 최신 버전이 열린다.
+   `exp://u.expo.dev/395a4f65-1927-4117-b6d5-fb42851be941?channel-name=preview&runtime-version=1.0.0`
+2. **브랜치**
+   - `ui`: 기본 브랜치. **여기에 올라오면 2~3분 뒤 위 링크에 자동 반영**된다 (`app/.eas/workflows/preview-update.yml`)
+   - 작업은 각자 브랜치에서 하고, 확인 후 PR로 `ui`에 합친다 (깨진 코드가 `ui`에 들어가면 모두의 링크가 같이 깨진다)
+   - `feature/three-shot-median`: 한 번 촬영에 3장 찍는 방식. 보류 중 (ADR 0010)
+3. **PC에서 고치면서 보기**
+
+```bash
+cd app && npm install && npx expo start
+```
+
+   `.env` 없이 바로 켜진다 (Supabase 공개 주소·키가 앱 기본값). 휴대폰 Expo Go로 QR을 찍거나 `w`로 브라우저. 코드를 저장하면 바로 바뀐다.
+
+4. **먼저 읽을 문서**: [인계 문서](docs/handoff.md) → [구조 그림·계산](docs/screen-metrics.md) → [모델 연결 가이드](docs/model-integration.md)
 
 ## 한 장 요약: 사진 한 장이 결과가 되기까지
 
 ```
 앱 ─① 사진 업로드──▶ Supabase Storage (scalp/{user}/{obs}/original.jpg)
 앱 ─② 기록 행 생성─▶ Supabase DB (observations, status=uploaded)
-앱 ─③ 분석 요청────▶ 모델 서버 POST /v1/analyze  → 202 바로 응답
-                      모델 서버: 사진 다운로드 → 품질 검사 → 6항목 분석 → 지난 기록과 비교
-                      모델 서버 ─④ 결과 저장─▶ DB (status=done, result, changes)
-앱 ◀─⑤ 실시간 알림── DB 변경(Realtime) → 리포트 화면
+앱 ─③ 폰 안에서 분석: 품질 검사 → AI 모델(지금은 가짜) → 6항목 확률 → 두피 타입
+앱 ─④ 결과 저장────▶ DB (status=done, result)
+앱 ─⑤ 화면에서 매번 계산: 증상 5가지·판정 말·점수·문장, 유형별 추천(Supabase 카탈로그 표)
 ```
 
-결과는 **서버만** 쓸 수 있다(앱은 읽기만). 자세한 건 [docs/architecture.md](docs/architecture.md).
-
-## 빠르게 실행해 보기
-
-`app/.env`에 Supabase 주소와 키가 있어야 켜진다(데모 모드는 2026-11-17에 없앴다). 설정은 [docs/setup.md](docs/setup.md).
-
-```bash
-cd app && npm install && npx expo start
-```
-
-휴대폰에 Expo Go를 설치하고 QR을 찍으면 열린다. 윈도우에서는 `app/start-dev.cmd`를 더블클릭해도 된다.
+분석은 폰 안에서 한다(ADR 0008). `EXPO_PUBLIC_ANALYSIS=server`로 바꾸면 모델 서버(`server/`)가 대신 분석한다. 자세한 건 [docs/handoff.md](docs/handoff.md).
 
 ## 테스트
 

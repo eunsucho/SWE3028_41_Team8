@@ -1,0 +1,16 @@
+# ui 브랜치에 올라올 때마다 앱 화면 코드를 Expo 클라우드에 올린다 (Expo Update, 채널·브랜치 preview).
+# 폰에서는 expo.dev의 이 업데이트 QR을 아이폰 카메라로 찍으면 Expo Go에서 최신 버전이 열린다.
+# 필요한 것: expo.dev 프로젝트에 GitHub 저장소 연결(기준 폴더 app), preview 환경 변수 EXPO_PUBLIC_SUPABASE_URL·EXPO_PUBLIC_SUPABASE_ANON_KEY
+name: 미리보기 업데이트
+
+on:
+  push:
+    branches: ['ui']
+
+jobs:
+  publish_preview_update:
+    name: 미리보기 업데이트 올리기
+    type: update
+    environment: preview
+    params:
+      channel: preview

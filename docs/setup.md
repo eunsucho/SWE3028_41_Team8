@@ -24,15 +24,15 @@
 
 ## 2. 앱 환경 변수
 
-`app/.env.example`을 `app/.env`로 복사하고 채운다.
+**두피로그 프로젝트를 쓰면 `.env` 없이 켜진다** (공개 주소·공개 키가 앱 기본값). 다른 Supabase 프로젝트나 모델 서버를 쓸 때만 `app/.env.example`을 `app/.env`로 복사하고 채운다.
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+EXPO_PUBLIC_SUPABASE_KEY=sb_publishable_...
 EXPO_PUBLIC_MODEL_SERVER_URL=http://<PC의 내부 IP>:8000
 ```
 
-두 Supabase 값이 비어 있으면 앱이 켜지면서 바로 오류로 알려준다. 휴대폰에서 PC 서버에 붙으려면 `localhost`가 아니라 PC의 내부 IP(예: 192.168.0.12)를 써야 한다.
+휴대폰에서 PC 서버에 붙으려면 `localhost`가 아니라 PC의 내부 IP(예: 192.168.0.12)를 써야 한다.
 
 ## 3. 모델 서버
 
@@ -72,7 +72,7 @@ cd app && npm run gen:api                                     # 앱 타입 갱�
 
 ## 6. 카카오 로그인 켜기 (사람이 직접, 15분)
 
-앱 코드는 준비돼 있고 `EXPO_PUBLIC_KAKAO=1`일 때만 버튼이 보인다.
+앱 코드는 준비돼 있고 로그인 화면에 카카오 버튼이 기본으로 보인다(끄려면 `EXPO_PUBLIC_KAKAO=0`).
 
 1. developers.kakao.com → 내 애플리케이션 → 애플리케이션 추가 (이름: 두피로그)
 2. 앱 키의 **REST API 키**를 복사 (Supabase의 Client ID)
@@ -85,6 +85,6 @@ cd app && npm run gen:api                                     # 앱 타입 갱�
    - `dupilog://**` (설치형 앱)
    - `exp://**` (Expo Go 테스트)
    - 웹으로 실제판을 올리면 그 주소도
-8. `app/.env`에 `EXPO_PUBLIC_KAKAO=1` 넣고 개발 서버 다시 시작
+8. 따로 켤 필요 없음. 끄고 싶을 때만 `app/.env`·Expo 환경 변수에 `EXPO_PUBLIC_KAKAO=0`
 
 확인: 로그인 화면 노란 "카카오로 시작하기" → 카카오 동의 → 앱으로 돌아와 동의 화면.

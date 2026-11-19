@@ -54,6 +54,12 @@
         "projectId": "395a4f65-1927-4117-b6d5-fb42851be941"
       }
     },
-    "owner": "eunsucho"
+    "owner": "eunsucho",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/395a4f65-1927-4117-b6d5-fb42851be941"
+    }
   }
 }

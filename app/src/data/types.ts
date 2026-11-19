@@ -88,6 +88,8 @@ export interface Backend {
   signOut(): Promise<void>;
   /** 카카오 로그인 (Supabase에 카카오 키를 설정한 경우만). 취소하면 false */
   signInWithKakao?(): Promise<boolean>;
+  /** 로그인 뒤 앱으로 돌아온 주소로 로그인 마무리 (토큰 없으면 false) */
+  completeOAuthRedirect?(url: string): Promise<boolean>;
   getProfile(): Promise<Profile | null>;
   updateProfile(patch: Partial<Omit<Profile, 'id'>>): Promise<void>;
   /** 사진 업로드 → 관측 행 생성 → 분석 요청까지 한 번에 */
