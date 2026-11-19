@@ -1,5 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
+import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -30,6 +31,20 @@ export default function Camera() {
     setPictureSize(pickLargestPictureSize(sizes));
   }
 
+  /** 앨범에서 사진 한 장 고르기 (현미경 앱·USB 카메라로 찍어 둔 사진 등). 고르면 촬영과 같은 다음 단계로 */
+  async function pickFromLibrary() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: false });
+      if (res.canceled || !res.assets?.[0]?.uri) return;
+      backend.track('photo_uploaded');
+      router.replace({ pathname: '/capture/tags', params: { ...params, uri: res.assets[0].uri } });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!permission) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
 
   if (!permission.granted) {
@@ -42,6 +57,7 @@ export default function Camera() {
         <View style={{ height: space.xxxl }} />
         <Text variant="title1">{'두피를 찍으려면\n카메라가 필요해요'}</Text>
         <Text color={color.text.secondary}>사진은 분석과 내 기록에만 쓰여요.</Text>
+        <Button variant="secondary" label="앨범에서 사진 올리기" icon="image" onPress={pickFromLibrary} />
         <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
       </Screen>
     );
@@ -86,10 +102,20 @@ export default function Camera() {
               웹에서는 화질이 낮아요. 앱(Expo Go)에서 찍으면 더 선명해요
             </Text>
           )}
-          <Pressable onPress={shoot} disabled={!ready || busy} accessibilityRole="button" accessibilityLabel="촬영"
-            style={[s.shutter, (!ready || busy) && { opacity: 0.5 }]}>
-            <View style={s.shutterInner} />
-          </Pressable>
+          <View style={s.shutterRow}>
+            <View style={s.side}>
+              <Pressable onPress={pickFromLibrary} disabled={busy} hitSlop={12} accessibilityRole="button" accessibilityLabel="앨범에서 사진 올리기"
+                style={s.album}>
+                <Icon name="image" color="#fff" size={24} />
+              </Pressable>
+              <Text variant="micro" color="rgba(255,255,255,0.8)">앨범</Text>
+            </View>
+            <Pressable onPress={shoot} disabled={!ready || busy} accessibilityRole="button" accessibilityLabel="촬영"
+              style={[s.shutter, (!ready || busy) && { opacity: 0.5 }]}>
+              <View style={s.shutterInner} />
+            </Pressable>
+            <View style={s.side} />
+          </View>
         </View>
       </SafeAreaView>
     </View>
@@ -105,5 +131,8 @@ const s = StyleSheet.create({
   hint: { backgroundColor: 'rgba(23,21,28,0.7)', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, gap: 2 },
   bottom: { alignItems: 'center', gap: space.md, paddingBottom: space.lg },
   shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  shutterRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center' },
+  side: { flex: 1, alignItems: 'center', gap: 4 },
+  album: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff' },
 });

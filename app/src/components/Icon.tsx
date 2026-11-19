@@ -2,7 +2,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 export type IconName =
   | 'home' | 'history' | 'experiment' | 'my' | 'camera' | 'chevron-right' | 'chevron-left'
-  | 'close' | 'check' | 'info' | 'bell' | 'plus' | 'drop' | 'flip' | 'chevron-down' | 'chevron-up';
+  | 'close' | 'check' | 'info' | 'bell' | 'plus' | 'drop' | 'flip' | 'chevron-down' | 'chevron-up' | 'image';
 
 // Figma 컴포넌트 페이지의 아이콘과 같은 1.75px 선 아이콘 (24×24)
 export function Icon({ name, size = 24, color = '#121212' }: { name: IconName; size?: number; color?: string }) {
@@ -25,6 +25,7 @@ export function Icon({ name, size = 24, color = '#121212' }: { name: IconName; s
       {name === 'flip' && <Path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5" {...p} />}
       {name === 'chevron-down' && <Path d="m6 9.5 6 6 6-6" {...p} />}
       {name === 'chevron-up' && <Path d="m6 14.5 6-6 6 6" {...p} />}
+      {name === 'image' && (<><Path d="M5.5 4.5h13a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z" {...p} /><Circle cx={9} cy={9.5} r={1.5} {...p} /><Path d="m4.5 16 4.5-4.5 4 4 2.5-2.5 4 4" {...p} /></>)}
     </Svg>
   );
 }
