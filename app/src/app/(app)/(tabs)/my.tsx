@@ -1,11 +1,16 @@
-import { useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { Button, Card, Divider, Screen, Text } from '@/components/ui';
+import { Character } from '@/components/Art';
+
+import { Button, Screen, SectionGap, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
 import { useSession } from '@/state/session';
-import { color, space } from '@/theme/tokens';
+import { TYPE_NAME } from '@/domain/scalpDegree';
+import type { ScalpType } from '@/domain/scalpType';
+import { color, palette, radius, space } from '@/theme/tokens';
 
 export default function My() {
   const { session, profile, refreshProfile } = useSession();
@@ -13,6 +18,13 @@ export default function My() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [scalpType, setScalpType] = useState<ScalpType | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      backend.listObservations(20).then((l) => setScalpType(l.find((o) => o.result?.scalp_type)?.result?.scalp_type ?? null)).catch(() => {});
+    }, []),
+  );
 
   async function setPush(on: boolean) {
     if (on && !(await requestReminderPermission())) {
@@ -24,17 +36,12 @@ export default function My() {
     await syncReminders().catch(() => {});
   }
 
-  async function seed() {
-    await backend.seedSample?.();
-    setDone('4주 샴푸 실험이 끝난 예시 기록을 채웠어요. 홈·기록·실험 탭을 확인해 보세요.');
-  }
-
   async function wipe() {
     if (!confirm) return setConfirm(true);
     setBusy(true);
     try {
       await backend.deleteAllMyData();
-      setDone('기록·사진·실험을 모두 지웠어요.');
+      setDone('기록·사진·해보기를 모두 지웠어요.');
     } catch {
       setDone('지우지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
     } finally {
@@ -43,42 +50,50 @@ export default function My() {
     }
   }
 
+  const latestType = scalpType;
   return (
     <Screen>
-      <View style={{ height: space.xl }} />
+      <View style={{ height: space.md }} />
       <Text variant="title1">마이</Text>
-      <Card>
-        <Text variant="caption" color={color.text.secondary}>계정</Text>
-        <Text variant="headline">{session?.email ?? '이메일 없음'}</Text>
-        <Divider />
-        <Text variant="caption" color={color.text.secondary}>
-          {backend.kind === 'demo' ? '데모 모드 (기록이 저장되지 않아요)' : '클라우드에 저장 중'}
-        </Text>
-        {Platform.OS !== 'web' && (
-          <>
-            <Divider />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <View style={{ flex: 1 }}>
-                <Text variant="label">실험 촬영일 알림</Text>
-                <Text variant="caption" color={color.text.secondary}>촬영하는 요일 저녁 8시</Text>
-              </View>
-              <Switch value={Boolean(consent?.push)} onValueChange={setPush} trackColor={{ true: color.bg.accent, false: color.bg.muted }} />
-            </View>
-          </>
-        )}
-      </Card>
-      <Card tone="subtle">
-        <Text variant="caption" color={color.text.secondary}>
-          두피로그는 의료기기가 아니에요. 결과는 참고용 관찰 기록이며, 가려움·통증·급격한 탈모가 있다면 피부과 진료를 받아 주세요.
-        </Text>
-      </Card>
-      {backend.seedSample && (
-        <Button variant="secondary" label="시연용 예시 기록 채우기" onPress={seed} />
-      )}
-      <Button variant="secondary" label="로그아웃" onPress={() => backend.signOut()} />
+      <View style={st.profile}>
+        <Character type={latestType} size={64} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="headline" numberOfLines={1}>{profile?.nickname || session?.email || '두피로그 사용자'}</Text>
+          <Text variant="caption" color={color.text.secondary}>
+            {`${latestType ? TYPE_NAME[latestType] : '아직 기록 전'}`}
+          </Text>
+        </View>
+      </View>
 
-      <View style={{ height: space.lg }} />
-      <Text variant="headline">내 데이터</Text>
+      <Text variant="caption" color={palette.violet} style={st.group}>내 두피</Text>
+      <Row label="촬영 자리 다시 보기" onPress={() => router.push('/capture/guide')} />
+      <Row label="전체 촬영 보기" onPress={() => router.push('/history')} />
+      <Row label="겹쳐서 비교하기" onPress={() => router.push('/compare')} />
+      <Row label="기록 요약 만들기" value="약사·의사에게 보여주기" onPress={() => router.push('/summary')} />
+      <SectionGap />
+
+      {Platform.OS !== 'web' && (
+        <>
+          <Text variant="caption" color={palette.violet} style={st.group}>알림</Text>
+          <View style={st.row}>
+            <View style={{ flex: 1 }}>
+              <Text variant="bodyStrong">해보기 촬영일 알림</Text>
+              <Text variant="caption" color={color.text.secondary}>촬영하는 요일 저녁 8시</Text>
+            </View>
+            <Switch value={Boolean(consent?.push)} onValueChange={setPush} trackColor={{ true: palette.violet, false: color.bg.muted }} />
+          </View>
+          <SectionGap />
+        </>
+      )}
+
+      <Text variant="caption" color={palette.violet} style={st.group}>안내</Text>
+      <Text variant="caption" color={color.text.secondary}>
+        두피로그는 의료기기가 아니에요. 결과는 사진으로 살펴본 참고 기록이에요. 가려움·통증·갑작스러운 탈모가 있다면 피부과 진료를 받아 주세요.
+      </Text>
+      <Row label="로그아웃" onPress={() => backend.signOut()} />
+      <SectionGap />
+
+      <Text variant="caption" color={palette.violet} style={st.group}>내 데이터</Text>
       <Text variant="caption" color={color.text.secondary}>
         두피 사진은 민감한 정보예요. 언제든 전부 지울 수 있어요. 지운 기록은 되돌릴 수 없어요.
       </Text>
@@ -88,3 +103,20 @@ export default function My() {
     </Screen>
   );
 }
+
+function Row({ label, value, onPress }: { label: string; value?: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={st.row} accessibilityRole={onPress ? 'button' : undefined}>
+      <Text variant="bodyStrong" style={{ flex: 1 }}>{label}</Text>
+      {value ? <Text variant="caption" color={color.text.secondary}>{value}</Text> : null}
+      {onPress ? <Text variant="headline" color={color.text.tertiary}>›</Text> : null}
+    </Pressable>
+  );
+}
+
+
+const st = StyleSheet.create({
+  profile: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: palette.lavender, borderRadius: radius.lg, padding: space.md },
+  group: { fontWeight: '600', marginBottom: -space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.border.default },
+});

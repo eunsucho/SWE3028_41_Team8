@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { Character } from '@/components/Art';
 import { Button, Divider, Notice, Screen, Text } from '@/components/ui';
 import { backend, type Consent } from '@/data';
 import { useSession } from '@/state/session';
-import { color, space } from '@/theme/tokens';
+import { color, palette, radius, space } from '@/theme/tokens';
 
 type Key = Exclude<keyof Consent, 'agreed_at'>;
 const ITEMS: { key: Key; label: string; required: boolean }[] = [
@@ -45,7 +46,9 @@ export default function ConsentScreen() {
 
   return (
     <Screen footer={<Button label="동의하고 계속" onPress={agree} disabled={!requiredOk} loading={busy} />}>
-      <View style={{ height: space.xl }} />
+      <View style={{ alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' }}>
+        <Character type="normal" size={140} />
+      </View>
       <Text variant="title1">{'시작하기 전에\n확인해 주세요'}</Text>
       <Notice>
         <Text variant="caption" color={color.text.secondary}>

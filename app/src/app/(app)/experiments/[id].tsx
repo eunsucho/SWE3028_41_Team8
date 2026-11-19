@@ -1,43 +1,40 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { ScalpImage } from '@/components/ScalpImage';
-import { Button, Card, Divider, NavBar, Notice, Screen, Text } from '@/components/ui';
+import { Illustration, ILLUS_OF } from '@/components/Art';
+import { LineChart } from '@/components/LineChart';
+import { ScalpImage, ScalpThumb } from '@/components/ScalpImage';
+import { Button, Card, Divider, NavBar, Notice, Pill, Screen, SectionGap, Text } from '@/components/ui';
+import { INGREDIENT } from '@/data/ingredients';
+import { findProduct } from '@/data/products';
+import { changeWord, deltaLabel, focusOf, score100, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, verdictOf, type SymptomKey } from '@/domain/symptoms';
 import { backend, type ExperimentDetail, type Observation } from '@/data';
 import {
   BASELINE_TARGET,
   CHANGE_TYPE_LABEL,
   countShootDays,
-  experimentHeadline,
   experimentProgress,
   experimentShareText,
   formatSchedule,
   formatShortDate,
-  levelOf,
   MIN_COMPARABLE,
   parseLocalDate,
   summarizeExperiment,
   toLocalDateString,
 } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
-import { CHANGE_LABEL, type Change } from '@/domain/items';
-import { COMPARE_TYPES, DEGREE_LABEL, TYPE_NAME } from '@/domain/scalpDegree';
 import { syncReminders } from '@/notifications/reminders';
-import { color, radius, space } from '@/theme/tokens';
-
-const CHANGE_COLOR: Record<Change, string> = {
-  improved: color.status.improved,
-  worsened: color.status.worsened,
-  same: color.text.tertiary,
-};
+import { color, palette, radius, space } from '@/theme/tokens';
 
 export default function ExperimentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [detail, setDetail] = useState<ExperimentDetail | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [tab, setTab] = useState<'change' | 'photo'>('change');
+  const [openInfo, setOpenInfo] = useState(false);
 
   const load = useCallback(() => {
     if (!id) return;
@@ -52,7 +49,7 @@ export default function ExperimentScreen() {
   if (!detail) {
     return (
       <Screen header={<NavBar leading="back" onLeading={() => router.back()} />}>
-        <Text color={color.text.secondary}>{loaded ? '실험을 찾을 수 없어요.' : '불러오는 중…'}</Text>
+        <Text color={color.text.secondary}>{loaded ? '해보기를 찾을 수 없어요.' : '불러오는 중…'}</Text>
       </Screen>
     );
   }
@@ -85,7 +82,7 @@ export default function ExperimentScreen() {
   }
 
   const statusLine = !running
-    ? '끝난 실험이에요'
+    ? '끝난 해보기예요'
     : wrapUp
       ? '촬영이 모두 끝났어요. 결과를 확정해 주세요'
       : shotToday
@@ -96,131 +93,233 @@ export default function ExperimentScreen() {
             ? `다음 촬영: ${formatDate(progress.nextShootDate.toISOString())}`
             : '남은 촬영 요일이 없어요';
 
+  const product = findProduct(exp.product_name);
+  const lastDone = [...observations].reverse().find((o) => o.status === 'done' && o.result);
+  const focus = focusOf(lastDone?.result?.scalp_type);
+  const baseObs = observations.filter((o) => isBaseline.has(o.id) && o.status === 'done' && o.result);
+  // 그래프 점: 시작(기준 평균) → 같은 조건 기록들
+  const points = [
+    { label: '시작', deg: (k: SymptomKey) => summary.baseline[SYMPTOM[k].type] ?? null },
+    ...summary.comparable.map((o) => ({ label: shortDate(o.created_at), deg: (k: SymptomKey) => symptomDegrees(o.result)[k] ?? null })),
+  ];
+  const others = SYMPTOMS.filter((sy) => !focus.includes(sy.key));
+  // Figma E1/E2: 기간이 끝나면 결과에 따라 다음 걸음을 보여준다
+  const tones = focus.map((k) => {
+    const b = summary.baseline[SYMPTOM[k].type];
+    const c = summary.current[SYMPTOM[k].type];
+    return b != null && c != null ? changeWord(b, c, summary.threshold).tone : 'same';
+  });
+  const improved = tones.includes('better') && !tones.includes('worse');
+  const showWrap = (wrapUp || !running) && summary.status === 'ok';
+  const next = exp.change_type === 'habit'
+    ? { title: '샴푸를 바꿔 볼까요?', body: '습관만으로는 큰 변화가 없었어요. 다음 단계는 두피 유형에 맞는 샴푸예요.', label: '샴푸 해보기', go: () => router.push('/experiments/new?type=shampoo') }
+    : { title: '약국에서 물어볼까요?', body: '바꿔 본 것만으로는 큰 변화가 없었어요. 약사에게 기록을 보여주면 더 정확히 골라줄 수 있어요.', label: '약국에서 할 수 있는 것', go: () => router.push('/step/pharmacy') };
+
   return (
     <Screen
-      header={<NavBar title="실험" leading="back" onLeading={() => (router.canGoBack() ? router.back() : router.replace('/experiment'))} />}
       footer={running ? (
         <>
           {!wrapUp && (
             <Button label={needMoreBaseline ? '기준 사진 찍기' : '오늘 기록하기'} icon="camera" onPress={() => capture(needMoreBaseline)} />
           )}
           <Button variant={wrapUp ? 'primary' : 'ghost'} onPress={end}
-            label={confirmEnd ? '한 번 더 누르면 실험이 끝나요' : wrapUp ? '결과 확정하기' : '실험 끝내기'} />
+            label={confirmEnd ? '한 번 더 누르면 해보기가 끝나요' : wrapUp ? '결과 확정하기' : '그만두기'} />
         </>
       ) : (
-        <Button variant="secondary" label="새 실험 시작" onPress={() => router.replace('/experiments/new')} />
+        <Button variant="secondary" label="새로 해보기" onPress={() => router.replace('/experiments/new')} />
       )}>
-      <Text variant="caption" color={color.text.secondary}>{CHANGE_TYPE_LABEL[exp.change_type]}</Text>
-      <Text variant="title1">{exp.title}</Text>
-      <Text variant="caption" color={color.text.secondary}>
-        {`${formatShortDate(parseLocalDate(exp.start_at))} ~ ${formatShortDate(parseLocalDate(exp.end_at))} · 매주 ${formatSchedule(exp.schedule_days)}`}
-      </Text>
-
-      {/* 진행 */}
-      <Card tone="subtle">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text variant="headline">{`${progress.day}일째`}</Text>
-          <Text variant="caption" color={color.text.secondary}>{`${progress.totalDays}일 중`}</Text>
+      {/* 위쪽: 바꾼 것 + 며칠째 (연보라) */}
+      <View style={st.hero}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/experiment'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로">
+          <Icon name="chevron-left" />
+        </Pressable>
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ flex: 1, gap: 2, paddingTop: space.md }}>
+            <Text variant="caption" color={color.text.secondary}>{CHANGE_TYPE_LABEL[exp.change_type]}</Text>
+            <Text variant="title1" style={{ fontSize: 23, lineHeight: 30 }} numberOfLines={3}>{exp.product_name || exp.title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 4 }}>
+              <Text variant="display" color={palette.violet}>{String(progress.day)}</Text>
+              <Text variant="headline" color={palette.violet}>일째</Text>
+            </View>
+            <Text variant="caption" color={color.text.secondary}>
+              {running ? `${formatShortDate(parseLocalDate(exp.end_at))}까지 해봐요 · 매주 ${formatSchedule(exp.schedule_days)}` : `${progress.totalDays}일 해봤어요`}
+            </Text>
+          </View>
+          <Illustration name={ILLUS_OF[exp.change_type]} size={150} />
         </View>
-        <View style={{ height: 6, borderRadius: radius.full, backgroundColor: color.bg.muted, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.min(100, (progress.day / progress.totalDays) * 100)}%`, height: '100%', backgroundColor: color.bg.accent }} />
-        </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text variant="caption" color={color.text.secondary}>{statusLine}</Text>
-          <Text variant="caption" color={color.text.secondary}>
-            {`찍은 날 ${countShootDays(records)}번${progress.plannedSessions > 0 ? ` · 예정 ${progress.plannedSessions}번` : ''}`}
-          </Text>
-        </View>
-      </Card>
-
-      {/* 기준 사진 */}
-      {needMoreBaseline && (
-        <Card tone="accent">
-          <Text variant="caption" color={color.text.accent}>{`기준 사진 ${summary.baselineDone + baselinePending} / ${BASELINE_TARGET}`}</Text>
-          <Text variant="headline">오늘 같은 자리를 두 번 찍어 주세요</Text>
-          <Text variant="caption" color={color.text.secondary}>
-            두 장의 차이만큼은 촬영 흔들림으로 보고, 그보다 큰 변화만 변화로 알려드려요.
-          </Text>
-        </Card>
-      )}
-
-      {/* 결과 */}
-      {summary.status === 'no_records' && (
-        <Card>
-          <Text variant="headline">아직 비교할 기록이 없어요</Text>
-          <Text variant="caption" color={color.text.secondary}>
-            {`기준 사진과 같은 조건(${washedLabel(summary.baselineWashed)} 무렵)에서 찍은 기록부터 비교돼요.`}
-          </Text>
-        </Card>
-      )}
-      {showResult && (
-        <>
-          {!running && <Text variant="caption" color={color.text.accent}>{`${progress.totalDays}일 실험 결과`}</Text>}
-          <Text variant="title2">{experimentHeadline(summary.changes)}</Text>
-          {summary.status === 'too_few' && (
-            <Notice>
-              <Text variant="caption" color={color.text.secondary}>
-                {`같은 조건 기록이 ${summary.comparable.length}번이라 아직 판단이 일러요. ${MIN_COMPARABLE}번부터 믿을 만해요.`}
-              </Text>
-            </Notice>
-          )}
-          {firstBaseline && latest && (
-            <View style={{ flexDirection: 'row', gap: space.xs }}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <ScalpImage imagePath={firstBaseline.image_path} />
-                <Text variant="caption" color={color.text.secondary}>{`시작 · ${formatDate(firstBaseline.created_at)}`}</Text>
+        {product && product.look.length > 0 && (
+          <>
+            <View style={st.divider} />
+            <Text variant="caption" color={palette.violet} style={{ fontWeight: '600' }}>{`들어 있는 성분 ${product.look.length}`}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
+                {product.look.map((k, i) => (
+                  <Pressable key={k} onPress={() => router.push(`/ingredient/${k}`)} style={[st.ing, i < product.look.length - 1 && st.ingDivider]} accessibilityRole="button">
+                    {INGREDIENT[k].icon ? <Image source={INGREDIENT[k].icon} style={{ width: 34, height: 34 }} /> : null}
+                    <View>
+                      <Text variant="bodyStrong">{INGREDIENT[k].name}</Text>
+                      <Text variant="caption" color={color.text.secondary}>{INGREDIENT[k].short}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              <Pressable onPress={() => setOpenInfo(!openInfo)} style={st.toggle} accessibilityRole="button" accessibilityLabel={openInfo ? '샴푸 정보 접기' : '샴푸 정보 펼치기'}>
+                <Icon name={openInfo ? 'chevron-up' : 'chevron-down'} size={18} color={palette.violet} />
+              </Pressable>
+            </View>
+            {openInfo && (
+              <View style={{ gap: 6, marginTop: space.xs }}>
+                <View style={st.divider} />
+                <Text variant="caption" color={palette.violet} style={{ fontWeight: '600' }}>자극 성분</Text>
+                <Text variant="label">{product.caution.includes('sls') ? '!  강한 세정 성분이 들어 있어요' : '✓  강한 세정 성분 없어요'}</Text>
+                <Text variant="label">{product.caution.includes('mit') ? '!  보존제 알레르기 성분이 들어 있어요' : '✓  보존제 알레르기 성분 없어요'}</Text>
+                {product.caution.includes('fragrance') && <Text variant="label" color={palette.rose}>!  향료가 들어 있어요</Text>}
+                <Text variant="caption" color={palette.violet} style={{ fontWeight: '600', marginTop: space.xs }}>{`전성분 ${product.ingredients.length}개`}</Text>
+                <Text variant="caption" color={color.text.secondary}>{product.ingredients.join(', ')}</Text>
               </View>
-              <View style={{ flex: 1, gap: 4 }}>
-                <ScalpImage imagePath={latest.image_path} />
-                <Text variant="caption" color={color.text.secondary}>{`최근 · ${formatDate(latest.created_at)}`}</Text>
+            )}
+          </>
+        )}
+      </View>
+
+      {/* 탭: 변화 · 사진 */}
+      <View style={st.tabs}>
+        {(['change', 'photo'] as const).map((t) => (
+          <Pressable key={t} onPress={() => setTab(t)} style={[st.tab, tab === t && st.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === t }}>
+            <Text variant="bodyStrong" color={tab === t ? color.text.primary : color.text.tertiary}>{t === 'change' ? '변화' : '사진'}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {tab === 'change' && (
+        <>
+          {showWrap && (improved ? (
+            <View style={st.wrap}>
+              <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
+              <Text variant="title2">{`${exp.product_name || exp.title}, 잘 맞았어요`}</Text>
+              <Text variant="caption" color={color.text.secondary}>{`${focus.map((k) => SYMPTOM[k].label).join('·')} 기준으로 처음보다 나아졌어요. 계속 쓰면서 가끔 찍어 확인해 보세요.`}</Text>
+              <View style={{ flexDirection: 'row', gap: space.xs, marginTop: space.xs }}>
+                <Button label="계속 쓸게요" style={{ flex: 1 }} onPress={() => (running ? end() : router.navigate('/'))} />
+                <Button variant="secondary" label="다른 걸 해볼래요" style={{ flex: 1 }} onPress={() => router.push('/experiments/new')} />
               </View>
             </View>
+          ) : (
+            <View style={[st.wrap, { backgroundColor: color.bg.subtle }]}>
+              <Text variant="caption" color={color.text.secondary} style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
+              <Text variant="title2">{next.title}</Text>
+              <Text variant="caption" color={color.text.secondary}>{next.body}</Text>
+              <Button label={next.label} style={{ marginTop: space.xs }} onPress={next.go} />
+            </View>
+          ))}
+          {needMoreBaseline && (
+            <Card tone="accent">
+              <Text variant="caption" color={color.text.accent}>{`기준 사진 ${summary.baselineDone + baselinePending} / ${BASELINE_TARGET}`}</Text>
+              <Text variant="headline">오늘 같은 자리를 두 번 찍어 주세요</Text>
+              <Text variant="caption" color={color.text.secondary}>두 장의 차이만큼은 촬영 흔들림으로 보고, 그보다 큰 변화만 알려드려요.</Text>
+            </Card>
           )}
-          <View>
-            {COMPARE_TYPES.filter((k) => summary.changes[k]).map((k, i) => {
-              const ch = summary.changes[k]!;
-              return (
-                <View key={k}>
-                  {i > 0 && <Divider />}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, gap: space.sm }}>
-                    <Text variant="bodyStrong" style={{ flex: 1 }}>{TYPE_NAME[k]}</Text>
-                    <Text variant="caption" color={color.text.secondary}>
-                      {`${DEGREE_LABEL[levelOf(summary.baseline[k]!)]} → ${DEGREE_LABEL[levelOf(summary.current[k]!)]}`}
-                    </Text>
-                    <Text variant="label" color={CHANGE_COLOR[ch]} style={{ width: 44, textAlign: 'right' }}>{CHANGE_LABEL[ch]}</Text>
+          {summary.status === 'no_records' && (
+            <Card tone="subtle">
+              <Text variant="headline">아직 비교할 기록이 없어요</Text>
+              <Text variant="caption" color={color.text.secondary}>{`기준 사진과 같은 조건(${washedLabel(summary.baselineWashed)} 무렵)에서 찍은 기록부터 비교돼요.`}</Text>
+            </Card>
+          )}
+          {showResult && (
+            <>
+              <Text variant="title2">{symptomHeadline(summary.baseline, summary.current, summary.threshold)}</Text>
+              <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>{`같은 자리를 ${summary.comparable.length + baseObs.length}번 찍어서 비교했어요`}</Text>
+              <LineChart
+                xLabels={points.map((p) => p.label)}
+                nextSlot={running}
+                series={focus.map((k) => {
+                  const b = summary.baseline[SYMPTOM[k].type];
+                  const c = summary.current[SYMPTOM[k].type];
+                  const tag = b != null && c != null ? deltaLabel(b, c, summary.threshold) : null;
+                  return {
+                    label: SYMPTOM[k].label, color: SYMPTOM[k].color, textColor: SYMPTOM[k].text,
+                    values: points.map((p) => { const v = p.deg(k); return v == null ? null : score100(v); }),
+                    endTag: tag ?? '그대로', endTagTone: tag ? (tag.startsWith('−') ? 'better' : 'worse') : 'same',
+                  };
+                })}
+              />
+              {summary.status === 'too_few' && (
+                <Notice>
+                  <Text variant="caption" color={color.text.secondary}>{`같은 조건 기록이 ${summary.comparable.length}번이라 아직 판단이 일러요. ${MIN_COMPARABLE}번부터 믿을 만해요.`}</Text>
+                </Notice>
+              )}
+              <SectionGap />
+              <Text variant="headline">다른 항목</Text>
+              {others.map((sy) => {
+                const b = summary.baseline[sy.type];
+                const c = summary.current[sy.type];
+                if (b == null || c == null) return null;
+                const ch = changeWord(b, c, summary.threshold);
+                return (
+                  <View key={sy.key} style={st.other}>
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: sy.color }} />
+                    <Text variant="bodyStrong" style={{ width: 56 }}>{sy.label}</Text>
+                    <Pill label={verdictOf(c)} />
+                    <View style={{ flex: 1 }} />
+                    <Text variant="label" color={ch.tone === 'same' ? color.text.tertiary : ch.tone === 'better' ? palette.violet : palette.rose} style={{ fontWeight: ch.tone === 'same' ? '500' : '700' }}>{ch.word}</Text>
                   </View>
-                </View>
-              );
-            })}
-          </View>
-          <Text variant="caption" color={color.text.tertiary}>
-            {`시작 기준 사진 평균과 최근 같은 조건 기록 2번의 평균을 비교했어요. 두피 타입별 정도가 흔들림 기준 ±${summary.threshold.toFixed(1)}단계보다 크게 바뀐 것만 표시해요.`}
-          </Text>
-          <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
-            onPress={() => {
-              backend.track('experiment_share');
-              Share.share({ message: experimentShareText(exp.title, progress.totalDays, summary) }).catch(() => {});
-            }} />
+                );
+              })}
+              <Text variant="micro" color={color.text.tertiary}>
+                {`점수는 0~100, 낮을수록 좋아요. 시작 기준 사진과 최근 같은 조건 기록 2번의 평균을 비교하고, 흔들림(±${score100(summary.threshold)}점)보다 크게 바뀐 것만 표시해요.`}
+              </Text>
+              <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
+                onPress={() => {
+                  backend.track('experiment_share');
+                  Share.share({ message: experimentShareText(exp.title, progress.totalDays, summary) }).catch(() => {});
+                }} />
+            </>
+          )}
         </>
       )}
 
-      {/* 근거: 기록 목록 */}
-      {observations.length > 0 && (
+      {tab === 'photo' && (
         <>
-          <View style={{ height: space.xs }} />
-          <Text variant="headline">{`기록 ${observations.length}번`}</Text>
-          <View>
-            {[...observations].reverse().map((o, i) => (
-              <View key={o.id}>
-                {i > 0 && <Divider />}
-                <RecordRow o={o} label={rowLabel(o, isBaseline.has(o.id), summary.comparable, summary.excluded)} />
+          {firstBaseline && latest && (
+            <>
+              <Text variant="headline">처음과 지금</Text>
+              <View style={{ flexDirection: 'row', gap: space.xs }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <ScalpImage imagePath={firstBaseline.image_path} />
+                  <Text variant="caption" color={color.text.secondary}>{`처음 · ${formatDate(firstBaseline.created_at)}`}</Text>
+                </View>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <ScalpImage imagePath={latest.image_path} />
+                  <Text variant="caption" color={color.text.secondary}>{`지금 · ${formatDate(latest.created_at)}`}</Text>
+                </View>
               </View>
-            ))}
+              <SectionGap />
+            </>
+          )}
+          {observations.filter((o) => o.status === 'done').length >= 2 && (
+            <Button variant="secondary" label="겹쳐서 비교하기" onPress={() => router.push({ pathname: '/compare', params: { experimentId: exp.id } })} />
+          )}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <Text variant="headline">날짜별 사진</Text>
+            <Text variant="caption" color={color.text.secondary}>{`${observations.length}장 · 찍은 날 ${countShootDays(records)}번`}</Text>
           </View>
+          {[...observations].reverse().map((o, i) => (
+            <View key={o.id}>
+              {i > 0 && <Divider />}
+              <RecordRow o={o} label={rowLabel(o, isBaseline.has(o.id), summary.comparable, summary.excluded)} />
+            </View>
+          ))}
+          {running && progress.nextShootDate && (
+            <Text variant="caption" color={color.text.tertiary}>{`다음 촬영 ${formatShortDate(progress.nextShootDate)} · ${statusLine}`}</Text>
+          )}
         </>
       )}
     </Screen>
   );
+}
+
+function shortDate(iso: string) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 function rowLabel(o: Observation, baseline: boolean, comparable: Observation[], excluded: Observation[]) {
@@ -236,6 +335,7 @@ function RecordRow({ o, label }: { o: Observation; label: { text: string; tone: 
   return (
     <Pressable accessibilityRole="button" onPress={() => router.push(o.status === 'done' ? `/report/${o.id}` : `/analyzing/${o.id}`)}
       style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, gap: space.sm }}>
+      <ScalpThumb imagePath={o.image_path} size={52} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{formatDate(o.created_at)}</Text>
         <Text variant="caption" color={color.text.secondary}>{washedLabel(o.washed_hours_ago)}</Text>
@@ -245,3 +345,16 @@ function RecordRow({ o, label }: { o: Observation; label: { text: string; tone: 
     </Pressable>
   );
 }
+
+const st = StyleSheet.create({
+  hero: { backgroundColor: palette.lavender, marginHorizontal: -space.lg, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.lg, gap: 6 },
+  divider: { height: 1, backgroundColor: color.border.divider, marginVertical: space.xs },
+  ing: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 14 },
+  ingDivider: { borderRightWidth: 1, borderRightColor: color.border.divider, marginRight: 14 },
+  toggle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: color.border.default, marginTop: -space.md },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2.5, borderBottomColor: 'transparent' },
+  tabOn: { borderBottomColor: color.text.primary },
+  wrap: { backgroundColor: palette.lavender, borderRadius: radius.lg, padding: space.lg, gap: 6 },
+  other: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs, borderBottomWidth: 1, borderBottomColor: color.border.default },
+});

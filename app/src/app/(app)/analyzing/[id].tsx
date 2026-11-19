@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, NavBar, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
-import { color, space } from '@/theme/tokens';
+import { Character } from '@/components/Art';
+import { color, palette, radius, space } from '@/theme/tokens';
 
 // 서버가 오래 답이 없으면 무한 대기 대신 다시 시도를 보여준다
 const TIMEOUT_MS = 60_000;
@@ -75,6 +76,9 @@ export default function Analyzing() {
           : <Button label="다시 시도" onPress={retry} />
       ) : undefined}>
       <View style={{ flex: 1, justifyContent: 'center', gap: space.md }}>
+        <View style={st.hero}>
+          <Character type="normal" size={180} />
+        </View>
         {failed && copy ? (
           <>
             <Text variant="title1">{copy.title}</Text>
@@ -82,12 +86,19 @@ export default function Analyzing() {
           </>
         ) : (
           <>
-            <ActivityIndicator size="large" color={color.text.accent} style={{ alignSelf: 'flex-start' }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <ActivityIndicator color={palette.violet} />
+              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>보통 10초 안에 끝나요</Text>
+            </View>
             <Text variant="title1">{'두피를 살펴보고\n있어요'}</Text>
-            <Text color={color.text.secondary}>8가지 두피 타입을 살피고, 지난 기록과 비교하고 있어요. 보통 10초 안에 끝나요.</Text>
+            <Text color={color.text.secondary}>기름기·붉은기·각질·비듬·뾰루지를 살피고, 지난 기록과 비교하고 있어요.</Text>
           </>
         )}
       </View>
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.xl, overflow: 'hidden' },
+});

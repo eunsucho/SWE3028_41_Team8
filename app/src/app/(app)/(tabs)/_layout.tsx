@@ -1,20 +1,16 @@
 import { Tabs } from 'expo-router';
 
-import { Icon, type IconName } from '@/components/Icon';
-import { color } from '@/theme/tokens';
-
-const tab = (title: string, icon: IconName) => ({
-  title,
-  tabBarIcon: ({ color: c }: { color: unknown }) => <Icon name={icon} color={typeof c === 'string' ? c : undefined} />,
-});
+import { TabBar } from '@/components/TabBar';
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: color.text.accent, tabBarInactiveTintColor: color.text.tertiary, tabBarLabelStyle: { fontSize: 11, lineHeight: 14 } }}>
-      <Tabs.Screen name="index" options={tab('홈', 'home')} />
-      <Tabs.Screen name="history" options={tab('기록', 'history')} />
-      <Tabs.Screen name="experiment" options={tab('실험', 'experiment')} />
-      <Tabs.Screen name="my" options={tab('마이', 'my')} />
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar state={props.state} />}>
+      <Tabs.Screen name="index" options={{ title: '홈' }} />
+      <Tabs.Screen name="experiment" options={{ title: '해보기' }} />
+      <Tabs.Screen name="ingredients" options={{ title: '성분' }} />
+      <Tabs.Screen name="my" options={{ title: '마이' }} />
+      {/* 기록 목록은 홈의 "전체 촬영 보기"로 들어간다 */}
+      <Tabs.Screen name="history" options={{ title: '전체 촬영', href: null }} />
     </Tabs>
   );
 }

@@ -9,7 +9,7 @@ import { Icon } from '@/components/Icon';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { pickLargestPictureSize } from '@/domain/camera';
-import { color, space } from '@/theme/tokens';
+import { color, palette, space } from '@/theme/tokens';
 
 // 지금은 Expo Go에서 돌아가는 expo-camera. 수동 초점·노출 고정이 필요해지면 dev build + VisionCamera로 바꾼다 (docs/adr/0004).
 export default function Camera() {
@@ -65,18 +65,22 @@ export default function Camera() {
       <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} pictureSize={pictureSize} onCameraReady={onReady} />
       <SafeAreaView style={s.overlay} edges={['top', 'bottom']}>
         <View style={s.top}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기">
-            <Icon name="close" color="#fff" />
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.round}>
+            <Icon name="close" color="#fff" size={20} />
           </Pressable>
-          <Pressable onPress={() => setTorch(!torch)} hitSlop={12} accessibilityRole="button">
-            <Text variant="label" color="#fff">{torch ? '조명 끄기' : '조명 켜기'}</Text>
+          <Pressable onPress={() => setTorch(!torch)} hitSlop={12} accessibilityRole="button"
+            style={[s.pill, torch && { backgroundColor: palette.yellow }]}>
+            <Text variant="label" color={torch ? palette.ink : '#fff'} style={{ fontWeight: '700' }}>{torch ? '조명 켜짐' : '조명 켜기'}</Text>
           </Pressable>
         </View>
-        <View style={s.frame} pointerEvents="none" />
+        <View style={{ alignItems: 'center', gap: space.md }}>
+          <View style={s.frame} pointerEvents="none" />
+          <View style={s.hint}>
+            <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>렌즈를 두피에 살짝 대 주세요</Text>
+            <Text variant="caption" color="rgba(255,255,255,0.75)" style={{ textAlign: 'center' }}>털이 또렷해지면 눌러요. 떨어지면 흐려져요</Text>
+          </View>
+        </View>
         <View style={s.bottom}>
-          <Text variant="caption" color="#fff" style={{ textAlign: 'center' }}>
-            {'렌즈를 두피에 꼭 붙이고, 털이 또렷해지면 눌러요\n떨어지면 흐려져요'}
-          </Text>
           {web && (
             <Text variant="micro" color="rgba(255,255,255,0.7)" style={{ textAlign: 'center' }}>
               웹에서는 화질이 낮아요. 앱(Expo Go)에서 찍으면 더 선명해요
@@ -95,7 +99,10 @@ export default function Camera() {
 const s = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'space-between' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
-  frame: { alignSelf: 'center', width: '72%', aspectRatio: 1, borderRadius: 999, borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
+  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.15)' },
+  frame: { width: '72%', aspectRatio: 1, borderRadius: 999, borderWidth: 3, borderColor: palette.violetSoft },
+  hint: { backgroundColor: 'rgba(23,21,28,0.7)', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, gap: 2 },
   bottom: { alignItems: 'center', gap: space.md, paddingBottom: space.lg },
   shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff' },

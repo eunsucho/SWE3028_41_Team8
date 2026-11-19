@@ -76,9 +76,9 @@ export type ExperimentDetail = {
   baselineIds: string[];
 };
 
-/** 화면은 이 인터페이스만 쓴다. Supabase가 설정되지 않으면 데모 백엔드가 같은 인터페이스로 동작한다. */
+/** 화면은 이 인터페이스만 쓴다. */
 export interface Backend {
-  readonly kind: 'supabase' | 'demo';
+  readonly kind: 'supabase';
   getSession(): Promise<Session | null>;
   onAuthChange(cb: (s: Session | null) => void): () => void;
   signIn(email: string, password: string): Promise<void>;
@@ -108,9 +108,6 @@ export interface Backend {
   createExperiment(input: NewExperiment): Promise<Experiment>;
   setExperimentStatus(id: string, status: ExperimentState): Promise<void>;
   getExperimentDetail(id: string): Promise<ExperimentDetail | null>;
-
-  /** 데모 전용: 4주 실험이 끝난 예시 기록을 채운다 */
-  seedSample?(): Promise<void>;
 
   /** 사용성 테스트용 행동 기록. 실패해도 앱 흐름은 막지 않는다 */
   track(name: string, props?: Record<string, string | number | boolean | null>): void;

@@ -230,13 +230,13 @@ export function reminderPlan(exp: Pick<Experiment, 'title' | 'schedule_days' | '
     hour,
     minute,
     title: '오늘은 두피 기록하는 날이에요',
-    body: `'${exp.title}' 실험 · 머리 감은 지 비슷한 시간에 찍어 주세요`,
+    body: `'${exp.title}' 해보기 · 머리 감은 지 비슷한 시간에 찍어 주세요`,
   }));
 }
 
 /** 실험 결과를 메신저로 보낼 글 */
 export function experimentShareText(title: string, totalDays: number, s: ExperimentSummary): string {
-  const lines = [`두피로그 · '${title}' ${totalDays}일 실험`, experimentHeadline(s.changes)];
+  const lines = [`두피로그 · '${title}' ${totalDays}일 해보기`, experimentHeadline(s.changes)];
   for (const key of COMPARE_TYPES) {
     const ch = s.changes[key];
     if (!ch || ch === 'same') continue;

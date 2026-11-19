@@ -211,7 +211,7 @@ describe('experimentShareText', () => {
     const recs = [obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 0.8, dandruff: 1 })];
     const s = summarizeExperiment([b1, b2, ...recs], [b1.id, b2.id]);
     expect(experimentShareText('새 샴푸', 28, s)).toBe(
-      "두피로그 · '새 샴푸' 28일 실험\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n같은 조건 기록 3번으로 비교 · 의료 진단이 아니에요",
+      "두피로그 · '새 샴푸' 28일 해보기\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n같은 조건 기록 3번으로 비교 · 의료 진단이 아니에요",
     );
   });
 });

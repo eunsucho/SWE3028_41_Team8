@@ -47,7 +47,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
   label: string; onPress?: () => void; variant?: 'primary' | 'secondary' | 'ghost';
   disabled?: boolean; loading?: boolean; icon?: IconName; style?: ViewStyle;
 }) {
-  const bg = variant === 'primary' ? (disabled ? color.bg.muted : color.bg.accent) : variant === 'secondary' ? color.bg.canvas : 'transparent';
+  const bg = variant === 'primary' ? (disabled ? color.bg.muted : color.bg.inverse) : variant === 'secondary' ? color.bg.canvas : 'transparent';
   const fg = variant === 'primary' ? (disabled ? color.text.tertiary : color.text.inverse) : variant === 'secondary' ? color.text.primary : color.text.secondary;
   return (
     <Pressable onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
@@ -66,7 +66,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }}
-      style={[s.chip, selected ? { backgroundColor: color.bg.accent, borderColor: color.bg.accent } : null]}>
+      style={[s.chip, selected ? { backgroundColor: color.bg.inverse, borderColor: color.bg.inverse } : null]}>
       <Text variant="label" color={selected ? color.text.inverse : color.text.primary}>{label}</Text>
     </Pressable>
   );
@@ -87,6 +87,21 @@ export function SeverityBadge({ grade, muted, label, dotGrade }: { grade: number
   );
 }
 
+/** 작은 둥근 라벨 (진행 중, 해봤어요, −11 같은 것) */
+export function Pill({ label, bg = color.bg.subtle, fg = color.text.secondary, size = 'sm' }:
+  { label: string; bg?: string; fg?: string; size?: 'sm' | 'md' }) {
+  return (
+    <View style={[s.pill, size === 'md' && { paddingHorizontal: 12, paddingVertical: 6 }, { backgroundColor: bg }]}>
+      <Text variant={size === 'md' ? 'label' : 'micro'} color={fg} style={{ fontWeight: '700' }}>{label}</Text>
+    </View>
+  );
+}
+
+/** 섹션 사이 굵은 회색 띠 (화면 가로 전체) */
+export function SectionGap() {
+  return <View style={{ height: 8, backgroundColor: color.bg.subtle, marginHorizontal: -space.lg, marginVertical: space.xs }} />;
+}
+
 export function Divider() {
   return <View style={{ height: 1, backgroundColor: color.border.default }} />;
 }
@@ -105,12 +120,13 @@ const s = StyleSheet.create({
   body: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md },
   footer: { paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.xs, gap: space.xs },
   nav: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md },
-  navSide: { width: 44 },
-  button: { height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  navSide: { minWidth: 44 },
+  button: { height: 54, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full, borderWidth: 1, borderColor: color.border.default, backgroundColor: color.bg.canvas },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full, borderWidth: 1, borderColor: color.bg.subtle, backgroundColor: color.bg.subtle },
   card: { borderRadius: radius.lg, padding: space.lg, gap: space.sm },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: color.bg.subtle },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  pill: { alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.full },
   notice: { flexDirection: 'row', gap: space.xs, padding: space.sm, borderRadius: radius.md, alignItems: 'flex-start' },
 });

@@ -29,18 +29,18 @@
 
 ## 빠르게 실행해 보기
 
-Supabase 없이도 **데모 모드**로 앱 전체 흐름을 볼 수 있다. 분석 결과는 가짜 값이다.
+`app/.env`에 Supabase 주소와 키가 있어야 켜진다(데모 모드는 2026-11-17에 없앴다). 설정은 [docs/setup.md](docs/setup.md).
 
 ```bash
 cd app && npm install && npx expo start
 ```
 
-휴대폰에 Expo Go를 설치하고 QR을 찍으면 열린다. 실제 백엔드 연결은 [docs/setup.md](docs/setup.md).
+휴대폰에 Expo Go를 설치하고 QR을 찍으면 열린다. 윈도우에서는 `app/start-dev.cmd`를 더블클릭해도 된다.
 
 ## 테스트
 
 ```bash
-cd app && npm test            # 앱: 판정 규칙·문구·데모 (Jest)
+cd app && npm test            # 앱: 판정 규칙·문구 (Jest)
 cd server && .venv/Scripts/python -m pytest   # 서버: API·파이프라인·판정 규칙 (pytest)
 ```
 

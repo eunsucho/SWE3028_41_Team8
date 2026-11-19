@@ -1,47 +1,81 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, NavBar, Notice, Screen, Text } from '@/components/ui';
+import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
-import { color, radius, space } from '@/theme/tokens';
+import { color, palette, radius, space } from '@/theme/tokens';
 
-const TIPS = [
-  ['같은 자리', '정수리 가르마 중앙처럼 매번 같은 곳을 찍어요.'],
-  ['렌즈를 밀착', '현미경 렌즈를 두피에 살짝 대고 흔들리지 않게 잡아요.'],
-  ['같은 조건', '감은 지 비슷한 시간에 찍어야 비교가 정확해요.'],
-] as const;
+// Figma 촬영 가이드 v2 (K·G 화면): 한 장에 하나씩, 그림 + 짧은 말. 넘기면서 본다.
+const STEPS = [
+  {
+    img: require('../../../../assets/guide/spot.png'),
+    title: '양쪽 귀를 이은 선의\n한가운데',
+    body: '양쪽 귀 꼭대기에서 머리 위로 선을 그었을 때 만나는 곳이에요. 매번 이 자리를 찍어요.',
+    tags: ['정수리', '같은 자리'],
+  },
+  {
+    img: require('../../../../assets/guide/part.png'),
+    title: '가르마를 타서\n두피를 드러내요',
+    body: '손가락으로 머리카락을 양옆으로 갈라요. 머리카락이 렌즈를 가리면 두피가 잘 안 보여요.',
+    tags: ['가르마'],
+  },
+  {
+    img: require('../../../../assets/guide/lens.png'),
+    title: '렌즈를 두피에\n살짝 붙여요',
+    body: '렌즈가 떠 있으면 흐리게 찍혀요. 두피에 닿게 대고, 흔들리지 않게 잡아요.',
+    tags: ['밀착'],
+  },
+  {
+    img: require('../../../../assets/guide/hold.png'),
+    title: '털이 또렷해지면\n버튼을 눌러요',
+    body: '감은 지 비슷한 시간에 찍어야 비교가 정확해요. 흐리거나 어두우면 다시 찍어 달라고 알려드려요.',
+    tags: ['같은 조건'],
+  },
+];
 
 export default function Guide() {
   const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
   const baseline = params.baseline === '1';
+  const [i, setI] = useState(0);
   useEffect(() => {
     backend.track('capture_guide', { experiment: Boolean(params.experimentId), baseline });
   }, [params.experimentId, baseline]);
+
+  const start = () => router.replace({ pathname: '/capture/camera', params });
+  const step = STEPS[i];
+  const last = i === STEPS.length - 1;
+
   return (
     <Screen
-      header={<NavBar leading="close" onLeading={() => router.back()} />}
-      footer={<Button label="촬영 시작" icon="camera" onPress={() => router.replace({ pathname: '/capture/camera', params })} />}>
-      <Text variant="title1">{baseline ? '실험 시작 전\n기준 사진을 찍어요' : '찍기 전에\n세 가지만 확인해요'}</Text>
-      {baseline && (
-        <Text color={color.text.secondary}>
-          오늘 같은 자리를 두 번 찍어 주세요. 두 장의 차이만큼은 촬영 흔들림으로 보고, 그보다 큰 변화만 변화로 알려드려요.
-        </Text>
-      )}
-      {TIPS.map(([title, body], i) => (
-        <View key={title} style={{ flexDirection: 'row', gap: space.sm }}>
-          <View style={{ width: 28, height: 28, borderRadius: radius.full, backgroundColor: color.bg.accentSubtle, alignItems: 'center', justifyContent: 'center' }}>
-            <Text variant="label" color={color.text.accent}>{String(i + 1)}</Text>
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="headline">{title}</Text>
-            <Text color={color.text.secondary}>{body}</Text>
-          </View>
+      header={<NavBar leading={i === 0 ? 'close' : 'back'} onLeading={() => (i === 0 ? router.back() : setI(i - 1))}
+        trailing={!last ? (
+          <Pressable onPress={start} hitSlop={10} accessibilityRole="button"><Text variant="label" color={color.text.secondary}>건너뛰기</Text></Pressable>
+        ) : undefined} />}
+      footer={<Button label={last ? '촬영 시작' : '다음'} icon={last ? 'camera' : undefined} onPress={() => (last ? start() : setI(i + 1))} />}>
+      {baseline && i === 0 && (
+        <View style={s.baseline}>
+          <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>해보기 시작 전 기준 사진</Text>
+          <Text variant="caption" color={color.text.secondary}>오늘 같은 자리를 두 번 찍어 주세요. 두 장의 차이만큼은 흔들림으로 보고, 그보다 큰 변화만 알려드려요.</Text>
         </View>
-      ))}
-      <Notice>
-        <Text variant="caption" color={color.text.secondary}>사진이 흐리거나 어두우면 다시 찍어 달라고 안내해 드려요.</Text>
-      </Notice>
+      )}
+      <Image source={step.img} style={s.img} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View style={s.dots}>
+        {STEPS.map((_, n) => <View key={n} style={[s.dot, n === i && s.dotOn]} />)}
+      </View>
+      <Text variant="title1">{step.title}</Text>
+      <Text color={color.text.secondary}>{step.body}</Text>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {step.tags.map((t) => <Pill key={t} label={t} size="md" />)}
+      </View>
     </Screen>
   );
 }
+
+const s = StyleSheet.create({
+  img: { width: '100%', aspectRatio: 1, borderRadius: radius.xl, backgroundColor: color.bg.muted },
+  dots: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.border.default },
+  dotOn: { width: 22, backgroundColor: palette.ink },
+  baseline: { backgroundColor: palette.lavender, borderRadius: radius.md, padding: space.md, gap: 4 },
+});

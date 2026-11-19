@@ -45,3 +45,20 @@ export function ScalpImage({ imagePath, heatmapPath, crop, showHeatmap = true }:
     </View>
   );
 }
+
+/** 목록용 정사각형 썸네일 */
+export function ScalpThumb({ imagePath, size = 56 }: { imagePath: string; size?: number }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    backend.imageUrl(imagePath).then((u) => alive && setSrc(u));
+    return () => {
+      alive = false;
+    };
+  }, [imagePath]);
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 4, overflow: 'hidden', backgroundColor: color.bg.muted }}>
+      {src && <Image source={{ uri: src }} style={{ width: '100%', height: '100%' }} accessibilityLabel="두피 사진" />}
+    </View>
+  );
+}

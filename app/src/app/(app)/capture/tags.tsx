@@ -5,7 +5,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
 import { backend, type Experiment } from '@/data';
-import { color, radius, space } from '@/theme/tokens';
+import { color, palette, radius, space } from '@/theme/tokens';
 
 const WASHED = [
   { hours: 3, label: '3시간 이내' },
@@ -61,41 +61,49 @@ export default function Tags() {
 
   return (
     <Screen
-      header={<NavBar title={baseline ? '기준 사진 조건' : '촬영 조건'} leading="back"
+      header={<NavBar title="" leading="back"
         onLeading={() => router.replace({ pathname: '/capture/camera', params: { experimentId: params.experimentId, baseline: params.baseline } })} />}
       footer={
         <>
           {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
-          <Button label="분석하기" onPress={submit} disabled={washed == null} loading={busy} />
+          <Button label="결과 보기" onPress={submit} disabled={washed == null} loading={busy} />
         </>
       }>
-      {uri && <Image source={{ uri }} style={{ width: 96, height: 96, borderRadius: radius.md }} accessibilityLabel="방금 찍은 사진" />}
+      {uri && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <Image source={{ uri }} style={{ width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: palette.violetSoft }} accessibilityLabel="방금 찍은 사진" />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="headline">잘 찍었어요</Text>
+            <Text variant="caption" color={color.text.secondary}>두 가지만 알려 주면 바로 살펴볼게요</Text>
+          </View>
+        </View>
+      )}
 
       {baseline && running && (
         <Notice>
-          <Text variant="caption" color={color.text.secondary}>{`'${running.title}' 실험의 기준 사진으로 저장돼요.`}</Text>
+          <Text variant="caption" color={color.text.secondary}>{`'${running.product_name || running.title}' 해보기의 기준 사진으로 저장돼요.`}</Text>
         </Notice>
       )}
       {!baseline && running && running.status === 'running' && (
         <Pressable onPress={() => setAttach(!attach)} accessibilityRole="checkbox" accessibilityState={{ checked: attach }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: color.bg.subtle }}>
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: palette.lavender }}>
           <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: attach ? color.bg.inverse : 'transparent', borderWidth: 1.5, borderColor: attach ? color.bg.inverse : color.border.default }}>
+            backgroundColor: attach ? palette.violet : '#FFFFFF', borderWidth: 1.5, borderColor: attach ? palette.violet : color.border.default }}>
             {attach && <Icon name="check" size={14} color={color.text.inverse} />}
           </View>
-          <Text variant="label" style={{ flex: 1 }}>{`'${running.title}' 실험 기록으로 남기기`}</Text>
+          <Text variant="label" style={{ flex: 1 }}>{`'${running.product_name || running.title}' 해보기 기록으로 남기기`}</Text>
         </Pressable>
       )}
 
-      <Text variant="headline">머리 감은 지 얼마나 됐나요? (필수)</Text>
+      <Text variant="title2">머리 감은 지 얼마나 됐나요?</Text>
       <Text variant="caption" color={color.text.secondary}>
-        {baseline ? '실험 중에도 이 시간과 비슷할 때 찍어야 비교돼요.' : '감은 시간이 비슷한 기록끼리 비교해야 정확해요.'}
+        {baseline ? '해보는 동안에도 이 시간과 비슷할 때 찍어야 비교돼요.' : '감은 시간이 비슷한 기록끼리 비교해야 정확해요.'}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {WASHED.map((w) => <Chip key={w.hours} label={w.label} selected={washed === w.hours} onPress={() => setWashed(w.hours)} />)}
       </View>
       <View style={{ height: space.xs }} />
-      <Text variant="headline">최근 며칠, 해당하는 게 있나요?</Text>
+      <Text variant="title2">최근 며칠, 해당하는 게 있나요?</Text>
       <Text variant="caption" color={color.text.secondary}>나중에 어떤 날 두피가 달랐는지 찾을 때 쓰여요.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {[...TAGS, NONE].map((t) => <Chip key={t} label={t} selected={tags.includes(t)} onPress={() => toggle(t)} />)}

@@ -1,7 +1,8 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Illustration, ILLUS_OF } from '@/components/Art';
 import { Icon } from '@/components/Icon';
 import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
 import { backend, type ChangeType, type Experiment } from '@/data';
@@ -17,14 +18,22 @@ import {
 } from '@/domain/experiment';
 import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
 import { useSession } from '@/state/session';
-import { color, radius, space, type } from '@/theme/tokens';
+import { color, palette, radius, space, type } from '@/theme/tokens';
 
 const TYPES: ChangeType[] = ['shampoo', 'add_product', 'habit', 'custom'];
 const WEEKS = [2, 4, 6] as const;
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+// Figma E3: 습관 해보기는 무엇을 어떻게 하는지 먼저 보여준다
+const HABIT_STEPS = [
+  { t: '저녁에 감기', d: '하루 동안 쌓인 기름과 먼지를 자기 전에 씻어내요.' },
+  { t: '두피까지 바로 말리기', d: '젖은 채로 자면 두피가 축축해져요. 찬바람으로 뿌리부터 말려요.' },
+  { t: '다른 건 그대로', d: '샴푸·제품은 바꾸지 않아야 습관 효과만 볼 수 있어요.' },
+];
 
 export default function NewExperiment() {
-  const [changeType, setChangeType] = useState<ChangeType>('shampoo');
+  // 해보기 단계 카드에서 들어오면 종류를 미리 골라 둔다 (?type=habit|shampoo)
+  const params = useLocalSearchParams<{ type?: string }>();
+  const [changeType, setChangeType] = useState<ChangeType>(TYPES.includes(params.type as ChangeType) ? (params.type as ChangeType) : 'shampoo');
   const [title, setTitle] = useState('');
   const [weeks, setWeeks] = useState<number>(4);
   const [days, setDays] = useState<number[]>([1, 4]);
@@ -72,14 +81,14 @@ export default function NewExperiment() {
       await syncReminders().catch(() => {});
       router.replace({ pathname: '/capture/guide', params: { experimentId: exp.id, baseline: '1' } });
     } catch {
-      setError('실험을 만들지 못했어요. 다시 시도해 주세요.');
+      setError('해보기를 만들지 못했어요. 다시 시도해 주세요.');
       setBusy(false);
     }
   }
 
   return (
     <Screen
-      header={<NavBar title="실험 시작" leading="close" onLeading={() => router.back()} />}
+      header={<NavBar title="새로 해보기" leading="close" onLeading={() => router.back()} />}
       footer={
         <>
           {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
@@ -89,27 +98,44 @@ export default function NewExperiment() {
       {running && (
         <Notice tone="warn">
           <Text variant="caption" color={color.text.secondary}>
-            {`'${running.title}' 실험이 진행 중이에요. 한 번에 하나만 할 수 있어요. 끝내고 새로 시작해 주세요.`}
+            {`'${running.product_name || running.title}'을(를) 해보는 중이에요. 한 번에 하나만 바꿔야 비교할 수 있어요. 끝내고 새로 시작해 주세요.`}
           </Text>
         </Notice>
       )}
 
-      <Text variant="headline">무엇을 바꿨나요?</Text>
+      <View style={{ alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingVertical: space.sm }}>
+        <Illustration name={ILLUS_OF[changeType]} size={150} />
+      </View>
+      <Text variant="title2">무엇을 바꿨나요?</Text>
       <View style={s.wrap}>
         {TYPES.map((t) => <Chip key={t} label={CHANGE_TYPE_LABEL[t]} selected={changeType === t} onPress={() => setChangeType(t)} />)}
       </View>
       <TextInput style={s.input} value={title} onChangeText={setTitle} maxLength={40}
         placeholder={CHANGE_TYPE_PLACEHOLDER[changeType]} placeholderTextColor={color.text.tertiary} accessibilityLabel="바꾼 것 이름" />
 
+      {changeType === 'habit' && (
+        <View style={s.steps}>
+          {HABIT_STEPS.map((h, i) => (
+            <View key={h.t} style={{ flexDirection: 'row', gap: space.sm }}>
+              <View style={s.num}><Text variant="label" color="#fff" style={{ fontWeight: '700' }}>{String(i + 1)}</Text></View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="bodyStrong">{h.t}</Text>
+                <Text variant="caption" color={color.text.secondary}>{h.d}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
       <View style={{ height: space.xs }} />
-      <Text variant="headline">얼마 동안 볼까요?</Text>
+      <Text variant="title2">얼마 동안 볼까요?</Text>
       <Text variant="caption" color={color.text.secondary}>두피 각질이 바뀌는 주기를 생각하면 4주를 권해요.</Text>
       <View style={s.wrap}>
         {WEEKS.map((w) => <Chip key={w} label={`${w}주`} selected={weeks === w} onPress={() => setWeeks(w)} />)}
       </View>
 
       <View style={{ height: space.xs }} />
-      <Text variant="headline">무슨 요일에 찍을까요?</Text>
+      <Text variant="title2">무슨 요일에 찍을까요?</Text>
       <Text variant="caption" color={color.text.secondary}>주 2번이면 충분해요. 머리 감는 리듬이 비슷한 요일이 좋아요.</Text>
       <View style={s.wrap}>
         {WEEK_ORDER.map((d) => <Chip key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggleDay(d)} />)}
@@ -123,7 +149,7 @@ export default function NewExperiment() {
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="label">촬영하는 날 저녁 8시에 알려 주세요</Text>
-            <Text variant="caption" color={color.text.secondary}>실험이 끝나면 알림도 멈춰요</Text>
+            <Text variant="caption" color={color.text.secondary}>해보기가 끝나면 알림도 멈춰요</Text>
           </View>
         </Pressable>
       )}
@@ -140,6 +166,8 @@ export default function NewExperiment() {
 }
 
 const s = StyleSheet.create({
+  steps: { backgroundColor: palette.yellowSubtle, borderRadius: radius.lg, padding: space.md, gap: space.sm },
+  num: { width: 24, height: 24, borderRadius: 12, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: color.bg.subtle },
   box: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: color.border.default },

@@ -1,6 +1,6 @@
 # 설정 방법
 
-데모 모드는 설정 없이 돌아간다. 아래는 실제 로그인·저장·분석을 연결하는 순서다.
+앱은 Supabase 설정이 있어야 켜진다(데모 모드는 2026-11-17에 없앴다). 아래는 로그인·저장·분석을 연결하는 순서다.
 
 ## 0. 준비물
 
@@ -29,7 +29,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJ...
 EXPO_PUBLIC_MODEL_SERVER_URL=http://<PC의 내부 IP>:8000
 ```
 
-두 Supabase 값이 비어 있으면 앱은 자동으로 데모 모드가 된다. 휴대폰에서 PC 서버에 붙으려면 `localhost`가 아니라 PC의 내부 IP(예: 192.168.0.12)를 써야 한다.
+두 Supabase 값이 비어 있으면 앱이 켜지면서 바로 오류로 알려준다. 휴대폰에서 PC 서버에 붙으려면 `localhost`가 아니라 PC의 내부 IP(예: 192.168.0.12)를 써야 한다.
 
 ## 3. 모델 서버
 
@@ -65,21 +65,9 @@ cd app && npm run gen:api                                     # 앱 타입 갱�
 
 ## 5. 웹에서 화면만 확인하기
 
-`npx expo start --web`으로 브라우저에서도 열린다. 카메라는 웹에서 테스트하기 어렵기 때문에, 촬영 후 화면은 `/capture/tags?uri=<이미지 주소>`로 바로 들어가 확인한다(데모 모드는 새로고침하면 기록이 사라지므로 앱 안에서 이동해야 함).
+`npx expo start --web`으로 브라우저에서도 열린다. 카메라는 웹에서 테스트하기 어렵기 때문에, 촬영 후 화면은 `/capture/tags?uri=<이미지 주소>`로 바로 들어가 확인한다.
 
-## 6. 웹 데모 주소 다시 올리기
-
-시연용 데모: https://dupilog--demo.expo.app (Expo 계정 eunsucho, 프로젝트 @eunsucho/dupilog)
-
-```bash
-cd app
-set EXPO_PUBLIC_DEMO=1 && npx expo export --platform web --output-dir dist-demo
-eas.cmd deploy --export-dir dist-demo --alias demo
-```
-
-브라우저가 옛 화면을 보여주면 주소 뒤에 `?v=2`처럼 아무 값을 붙여 새로고침한다.
-
-## 7. 카카오 로그인 켜기 (사람이 직접, 15분)
+## 6. 카카오 로그인 켜기 (사람이 직접, 15분)
 
 앱 코드는 준비돼 있고 `EXPO_PUBLIC_KAKAO=1`일 때만 버튼이 보인다.
 

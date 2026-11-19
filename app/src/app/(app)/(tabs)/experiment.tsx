@@ -1,78 +1,152 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
-import { Button, Card, Divider, Screen, Text } from '@/components/ui';
-import { backend, type Experiment } from '@/data';
-import { RunningExperimentCard } from '@/components/RunningExperimentCard';
+import { Illustration, ILLUS_OF, type ILLUS } from '@/components/Art';
+import { ExperimentFlipCard } from '@/components/ExperimentCard';
+import { Button, Pill, Screen, SectionGap, Text } from '@/components/ui';
+import { backend, type ChangeType, type Experiment, type ExperimentDetail } from '@/data';
+import { findProduct } from '@/data/products';
 import { formatShortDate, parseLocalDate } from '@/domain/experiment';
-import { color, space } from '@/theme/tokens';
+import { focusOf } from '@/domain/symptoms';
+import { color, palette, radius, space } from '@/theme/tokens';
 
-const STEPS = [
-  ['시작', '바꾼 제품이나 습관을 적고, 오늘 같은 자리를 두 번 찍어 기준으로 삼아요.'],
-  ['기록', '정한 요일마다 감은 지 비슷한 시간에 찍어요. 주 2번이면 충분해요.'],
-  ['결과', '시작할 때와 비교해 무엇이 좋아지고 나빠졌는지, 어떤 기록이 근거인지 보여드려요.'],
-] as const;
+type StepKey = 'habit' | 'ingredient' | 'pharmacy' | 'clinic';
+const STEPS: { key: StepKey; title: string; desc: string; art: keyof typeof ILLUS }[] = [
+  { key: 'habit', title: '습관', desc: '감는 습관 바꾸기', art: 'dryer' },
+  { key: 'ingredient', title: '성분', desc: '샴푸 바꾸기', art: 'dropper' },
+  { key: 'pharmacy', title: '약국', desc: '약사에게 물어보기', art: 'pharmacy' },
+  { key: 'clinic', title: '피부과', desc: '피부과 가보기', art: 'stethoscope' },
+];
+const STEP_OF: Record<ChangeType, StepKey> = { habit: 'habit', shampoo: 'ingredient', add_product: 'ingredient', custom: 'ingredient' };
+const CARD_W = 196;
+const GAP = 14;
 
 export default function ExperimentTab() {
   const [list, setList] = useState<Experiment[] | null>(null);
+  const [detail, setDetail] = useState<ExperimentDetail | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      backend.listExperiments().then(setList).catch(() => setList([]));
+      backend.listExperiments().then((l) => {
+        setList(l);
+        const run = l.find((e) => e.status === 'running');
+        if (run) backend.getExperimentDetail(run.id).then(setDetail).catch(() => setDetail(null));
+        else setDetail(null);
+      }).catch(() => setList([]));
     }, []),
   );
 
-  const running = list?.find((e) => e.status === 'running');
+  const running = list?.find((e) => e.status === 'running') ?? null;
   const past = list?.filter((e) => e.status !== 'running') ?? [];
+  const lastDone = detail?.observations.filter((o) => o.status === 'done' && o.result).slice(-1)[0];
+  const focus = focusOf(lastDone?.result?.scalp_type)[0];
+
+  const doneSteps = new Set(past.map((e) => STEP_OF[e.change_type]));
+  const nowStep = running ? STEP_OF[running.change_type] : null;
+  const currentIndex = nowStep ? STEPS.findIndex((s) => s.key === nowStep) : doneSteps.has('habit') ? 1 : 0;
+
+  function openStep(k: StepKey) {
+    if (k === 'habit') router.push({ pathname: '/experiments/new', params: { type: 'habit' } });
+    else if (k === 'ingredient') router.push({ pathname: '/experiments/new', params: { type: 'shampoo' } });
+    else router.push(`/step/${k}`);
+  }
 
   return (
     <Screen>
-      <View style={{ height: space.xl }} />
-      <Text variant="title1">실험</Text>
+      <View style={{ height: space.md }} />
+      <Text variant="title1">해보기</Text>
 
       {running ? (
-        <RunningExperimentCard exp={running} />
-      ) : (
-        list && (
-          <>
-            <Text variant="title2">{'바꾼 샴푸가\n효과 있는지 확인해요'}</Text>
-            <Text color={color.text.secondary}>느낌이 아니라 몇 주 동안의 기록으로 판단할 수 있게 도와드려요.</Text>
-            {STEPS.map(([title, body], i) => (
-              <Card key={title} tone="subtle">
-                <Text variant="caption" color={color.text.secondary}>{`${i + 1}단계 · ${title}`}</Text>
-                <Text color={color.text.primary}>{body}</Text>
-              </Card>
-            ))}
-            <Button label="실험 시작하기" onPress={() => router.push('/experiments/new')} />
-          </>
-        )
-      )}
+        <ExperimentFlipCard exp={running} detail={detail} product={findProduct(running.product_name)} focus={focus} />
+      ) : list ? (
+        <View style={s.empty}>
+          <Illustration name="shampoo" size={180} />
+          <Text variant="title2" style={{ textAlign: 'center' }}>{'샴푸나 습관을 바꿨다면\n4주 동안 비교해 봐요'}</Text>
+          <Text color={color.text.secondary} style={{ textAlign: 'center' }}>시작한 날 사진을 기준으로, 같은 조건에서 찍은 기록끼리 비교해요.</Text>
+          <Button label="새로 해보기" onPress={() => router.push('/experiments/new')} style={{ alignSelf: 'stretch' }} />
+        </View>
+      ) : null}
+
+      <View style={{ height: space.lg }} />
+      <Text variant="title2">이렇게 하나씩 해봐요</Text>
+      <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>4주 해보고 그대로면 다음 단계로 넘어가요</Text>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }}
+        contentContainerStyle={{ paddingHorizontal: space.lg }}
+        contentOffset={{ x: Math.max(0, currentIndex * (CARD_W + GAP) - 40), y: 0 }}>
+        <View>
+          {/* 번호를 이은 줄: 해본 단계는 실선, 남은 단계는 점선 */}
+          <View style={s.track}>
+            {STEPS.map((st, i) => {
+              const done = doneSteps.has(st.key) && st.key !== nowStep;
+              const now = st.key === nowStep || (!nowStep && i === currentIndex);
+              return (
+                <View key={st.key} style={{ width: CARD_W + (i < STEPS.length - 1 ? GAP : 0), flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ width: CARD_W / 2 - 16 }} />
+                  <View style={[s.node, done ? s.nodeDone : now ? s.nodeNow : s.nodeNext]}>
+                    <Text variant="label" color={done || now ? '#FFFFFF' : color.text.secondary} style={{ fontWeight: '700' }}>{done ? '✓' : String(i + 1)}</Text>
+                  </View>
+                  {i < STEPS.length - 1 && (
+                    <View style={[s.link, { borderStyle: done ? 'solid' : 'dashed', borderColor: done ? palette.violetSoft : color.border.default }]} />
+                  )}
+                </View>
+              );
+            })}
+          </View>
+          <View style={{ flexDirection: 'row', gap: GAP, marginTop: space.sm }}>
+            {STEPS.map((st, i) => {
+              const done = doneSteps.has(st.key) && st.key !== nowStep;
+              const now = st.key === nowStep;
+              const status = now ? '하는 중' : done ? '해봤어요' : st.key === 'clinic' ? '필요하면' : '다음';
+              return (
+                <Pressable key={st.key} onPress={() => openStep(st.key)} accessibilityRole="button"
+                  style={[s.step, now && { backgroundColor: palette.lavender, borderColor: palette.violetSoft, borderWidth: 2 }]}>
+                  <Illustration name={st.art} size={120} style={{ alignSelf: 'center', opacity: !now && !done && i > currentIndex ? 0.6 : 1 }} />
+                  <Text variant="micro" color={now ? palette.violet : color.text.secondary}>{`${i + 1}단계`}</Text>
+                  <Text variant="title2" color={!now && !done && i > currentIndex ? color.text.secondary : color.text.primary}>{st.title}</Text>
+                  <Text variant="caption" color={color.text.secondary}>{st.desc}</Text>
+                  <View style={{ marginTop: space.xs }}>
+                    <Pill label={status} bg={now ? palette.violet : color.bg.subtle} fg={now ? '#FFFFFF' : color.text.secondary} />
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </ScrollView>
 
       {past.length > 0 && (
         <>
-          <View style={{ height: space.sm }} />
-          <Text variant="headline">지난 실험</Text>
-          <View>
-            {past.map((e, i) => (
-              <View key={e.id}>
-                {i > 0 && <Divider />}
-                <Pressable accessibilityRole="button" onPress={() => router.push(`/experiments/${e.id}`)}
-                  style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, gap: space.sm }}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text variant="bodyStrong">{e.title}</Text>
-                    <Text variant="caption" color={color.text.secondary}>
-                      {`${formatShortDate(parseLocalDate(e.start_at))} ~ ${formatShortDate(parseLocalDate(e.end_at))}`}
-                    </Text>
-                  </View>
-                  <Icon name="chevron-right" size={18} color={color.text.tertiary} />
-                </Pressable>
+          <SectionGap />
+          <Text variant="title2">해본 것</Text>
+          {past.map((e) => (
+            <Pressable key={e.id} onPress={() => router.push(`/experiments/${e.id}`)} accessibilityRole="button" style={s.done}>
+              <View style={s.thumb}><Illustration name={ILLUS_OF[e.change_type]} size={56} /></View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="bodyStrong" numberOfLines={1}>{e.product_name || e.title}</Text>
+                <Text variant="caption" color={color.text.secondary}>
+                  {`${formatShortDate(parseLocalDate(e.start_at))} ~ ${formatShortDate(parseLocalDate(e.end_at))}`}
+                </Text>
               </View>
-            ))}
-          </View>
+              <Text variant="label" color={color.text.tertiary}>결과 ›</Text>
+            </Pressable>
+          ))}
         </>
       )}
     </Screen>
   );
 }
+
+const s = StyleSheet.create({
+  empty: { alignItems: 'center', gap: space.sm, padding: space.lg, borderRadius: radius.xl, borderWidth: 1, borderColor: color.border.default },
+  track: { flexDirection: 'row', alignItems: 'center', height: 36 },
+  node: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  nodeDone: { backgroundColor: palette.violetSoft },
+  nodeNow: { backgroundColor: palette.violet, borderWidth: 4, borderColor: 'rgba(122,98,232,0.25)', width: 38, height: 38, borderRadius: 19 },
+  nodeNext: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: color.border.default },
+  link: { flex: 1, height: 0, borderTopWidth: 2, marginHorizontal: 6 },
+  step: { width: CARD_W, borderRadius: radius.lg, borderWidth: 1, borderColor: color.border.default, padding: space.md, gap: 2, backgroundColor: '#FFFFFF' },
+  done: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: color.bg.subtle, borderRadius: radius.lg, padding: space.sm },
+  thumb: { width: 64, height: 64, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+});
