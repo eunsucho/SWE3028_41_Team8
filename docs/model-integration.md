@@ -22,9 +22,10 @@
 | `inter_follicular_erythema` | 모낭사이홍반 | |
 | `follicular_pustule` | 모낭홍반·농포 | |
 | `dandruff` | 비듬 | |
-| `hair_loss` | 탈모 | 참고 지표. 비교·두피 타입에서 빠짐 |
+| `hair_loss` | 탈모 | 참고 지표. 좋아짐·나빠짐 비교에서 빠짐 (두피 타입 '탈모성'과 '양호' 계산에는 들어감) |
 
-확률을 주면 서버가 알아서 계산하는 것: 기대값(Σ단계×확률), 등급(가장 높은 확률), 확신도(1−평균 엔트로피), 두피 타입(AI Hub 가이드라인 8종 규칙 `type-rules-v1-aihub`, `server/app/scalp_type.py`).
+확률을 주면 앱(폰 분석)과 서버(예비)가 같은 식으로 계산하는 것: 기대값(Σ단계×확률), 판단 확신(1−평균 엔트로피), 두피 타입(AI Hub 가이드라인 8종, 규칙 `type-rules-v2-expected`), 8가지 타입별 정도, 지난 기록·실험 비교.
+**식·반올림·기준값 전체는 [screen-metrics.md](screen-metrics.md)** 에 있다. 기대값이나 단계만 주면 안 되고 확률 4개를 줘야 한다(판단 확신 계산에 필요). grade(가장 높은 확률의 단계)는 기록용이고 화면 계산은 모두 기대값으로 한다.
 
 ## 2. 코드 예시
 
@@ -94,7 +95,8 @@ ANALYZER=vision.scalpnet:ScalpNet
 ```
 
 3. 출력된 **추천 기준값**(모든 세트·항목 흔들림의 95번째 백분위)을 세 곳에 같이 반영한다:
-   `shared/test-cases/judge.json`의 threshold → 서버 `CHANGE_THRESHOLD` → 앱 `DEFAULT_THRESHOLD`(`app/src/domain/experiment.ts`). 양쪽 테스트를 돌려 확인.
+   `shared/test-cases/judge.json`의 threshold → 서버 `CHANGE_THRESHOLD`(`server/app/logic.py`) → 앱 `CHANGE_THRESHOLD`(`app/src/domain/judge.ts`). 앱의 다른 비교(리포트·실험)는 이 값을 가져다 쓴다. 세 값이 다르면 양쪽 테스트(`test_screen_metrics.py`, `screenMetrics.test.ts`)가 실패한다.
+   주의: 앱 화면은 증상이 아니라 **타입별 정도**(지루성 = min(피지, 홍반) 등)를 비교하므로, 흔들림도 타입별 정도로 재는 게 맞다. 지금 스크립트는 증상 기대값 기준이다.
 
 ## 7. 배포
 
@@ -113,11 +115,11 @@ docker run -p 8000:8000 --env-file server/.env dupilog-server
 | | 예시 |
 | --- | --- |
 | 모델 파일 | `scalpnet.onnx` 또는 `scalpnet.tflite` (6개 항목 × 4단계 확률, softmax까지 포함 권장) |
-| 입력 크기·순서 | 224×224, RGB, NCHW(ONNX) / NHWC(TFLite) |
+| 입력 크기·순서 | 예: 224×224, RGB, NCHW(ONNX) / NHWC(TFLite). **학습 때 쓴 크기·비율 그대로** (앱은 렌즈 시야를 잘라서 넘김, [screen-metrics.md 2.9](screen-metrics.md#29-사진-상태판단-확신-문구)) |
 | 정규화 | 예: ImageNet mean/std, 또는 0~1 |
 | 출력 순서 | 출력 텐서의 어느 칸이 어느 항목인지 (`micro_keratin`…`hair_loss`) |
 | 모델 버전 이름 | `scalpnet-0.1` (결과에 기록됨) |
-| 검증용 사진 3장 + 파이썬 출력값 | 앱에서 같은 값이 나오는지 확인용 |
+| 검증용 사진 3장 + 파이썬 출력값 | 앱에서 같은 값이 나오는지 확인용. `py -m app.screen_metrics probs.json`으로 화면 값까지 미리 볼 수 있다 |
 
 ### 앱 쪽 연결 (앱 담당)
 1. 런타임 설치: ONNX → `onnxruntime-react-native`, TFLite → `react-native-fast-tflite` (`npx expo install`).

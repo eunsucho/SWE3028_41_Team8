@@ -11,7 +11,7 @@
 | [app/](app) | React Native(Expo) 앱. 화면은 `app/src/app/` | 조은수 |
 | [server/](server) | FastAPI 모델 서버. 지금은 가짜 분석기(MockAnalyzer) | 비전 AI 팀이 실제 모델로 교체 |
 | [supabase/](supabase) | DB 표·권한(RLS)·사진 저장소 설정 SQL | 조은수 |
-| [shared/](shared) | 앱과 서버가 같이 쓰는 약속: API 명세(`openapi.json`), 판정 규칙 테스트 케이스(`test-cases/judge.json`) | 공동 |
+| [shared/](shared) | 앱과 서버가 같이 쓰는 약속: API 명세(`openapi.json`), 판정·두피 타입·화면 값 테스트 케이스(`test-cases/`) | 공동 |
 | [docs/](docs) | 설정 방법, 구조 설명, 결정 기록(ADR) | |
 
 ## 한 장 요약: 사진 한 장이 결과가 되기까지
@@ -44,11 +44,13 @@ cd app && npm test            # 앱: 판정 규칙·문구·데모 (Jest)
 cd server && .venv/Scripts/python -m pytest   # 서버: API·파이프라인·판정 규칙 (pytest)
 ```
 
-판정 규칙(기대값, 좋아짐/나빠짐 기준 0.3, 감은 시간 6시간 이내 비교)은 `shared/test-cases/judge.json` 하나를 앱과 서버가 함께 통과해야 한다.
+판정 규칙(기대값, 좋아짐/나빠짐 기준 0.3, 감은 시간 6시간 이내 비교), 두피 타입, 모델 확률 → 화면 값은 `shared/test-cases/`의 같은 케이스 파일을 앱과 서버가 함께 통과해야 한다. 식은 [docs/screen-metrics.md](docs/screen-metrics.md).
 
 ## 문서
 
 - [설정 방법](docs/setup.md): Supabase 만들기, 환경 변수, 서버 실행
 - [구조](docs/architecture.md): 화면 흐름, 데이터, 앱–서버 약속(T1–T7)
+- [화면 수치 계산 명세](docs/screen-metrics.md): 모델 확률이 화면의 두피 타입·정도·비교가 되는 식 (비전 팀용)
+- [모델 연결 가이드](docs/model-integration.md): 비전 팀이 모델을 끼우는 방법
 - [결정 기록](docs/adr): 왜 이렇게 만들었는지
 - [변경 기록](CHANGELOG.md)

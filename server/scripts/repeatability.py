@@ -79,7 +79,7 @@ def main() -> None:
     print(f"\n품질 미달로 뺀 사진: {skipped}장")
     print(f"추천 기준값 (95번째 백분위): {rec['threshold']:.2f} 단계")
     print("항목별:", json.dumps(rec["per_item_p95"], ensure_ascii=False))
-    print("\n이 값으로 바꾸려면: shared/test-cases/judge.json의 threshold, 서버 CHANGE_THRESHOLD, 앱 DEFAULT_THRESHOLD를 같이 바꾼다.")
+    print("\n이 값으로 바꾸려면: shared/test-cases/judge.json의 threshold, 서버 CHANGE_THRESHOLD(app/logic.py), 앱 CHANGE_THRESHOLD(src/domain/judge.ts)를 같이 바꾼다.")
 
 
 if __name__ == "__main__":

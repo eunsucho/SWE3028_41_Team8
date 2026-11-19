@@ -1,5 +1,6 @@
 // 두피 타입 8종 판정 (AI Hub '한국인 두피 상태 이미지' 가이드라인 표).
 // 서버 server/app/scalp_type.py와 같은 규칙. shared/test-cases/scalp_type.json으로 함께 검증한다.
+// '있음' = 증상 기대값 ≥ 0.5 (화면의 '약간' 이상과 같은 기준). 자세한 식: docs/screen-metrics.md
 import { ITEM_LABEL, type AnalysisResult, type ItemKey } from './items';
 
 export type ScalpType = NonNullable<AnalysisResult['scalp_type']>;
@@ -21,10 +22,19 @@ export const SCALP_TYPE_RULE: Record<ScalpType, Record<ItemKey, Sign>> = {
 
 const TYPES = Object.keys(SCALP_TYPE_RULE) as ScalpType[];
 
-/** levels: 항목별 [단계 0~3, 점수]. 없는 항목은 [0, 0]. 단계 1(경미) 이상이면 '있음' */
-export function classifyScalpType(levels: Partial<Record<ItemKey, [number, number]>>): ScalpType {
-  const get = (k: ItemKey) => levels[k] ?? [0, 0];
-  const present = (k: ItemKey) => get(k)[0] >= 1;
+/** 규칙 버전. 결과마다 기록된다. v2: '있음'을 단계(가장 높은 확률) 대신 기대값 ≥ 0.5로 */
+export const SCALP_TYPE_RULE_VERSION = 'type-rules-v2-expected';
+/** 기대값이 이 이상이면 '있음'. 반올림하면 1(약간) 이상인 값과 같다 (degreeLevel) */
+export const PRESENT_MIN = 0.5;
+
+export function isPresent(expected: number | null | undefined): boolean {
+  return (expected ?? 0) >= PRESENT_MIN;
+}
+
+/** expected: 항목별 기대값(0~3). 없는 항목은 0 */
+export function classifyScalpType(expected: Partial<Record<ItemKey, number>>): ScalpType {
+  const e = (k: ItemKey) => expected[k] ?? 0;
+  const present = (k: ItemKey) => isPresent(e(k));
 
   const exact = TYPES.find((t) =>
     ITEMS.every((k) => {
@@ -34,28 +44,37 @@ export function classifyScalpType(levels: Partial<Record<ItemKey, [number, numbe
   );
   if (exact) return exact;
 
-  // 표와 딱 맞지 않으면 가장 가까운 타입: '+'는 있으면 점수만큼 +, 없으면 -1 / '-'는 있으면 점수만큼 -
+  // 표와 딱 맞지 않으면 가장 가까운 타입: '+'는 있으면 기대값만큼 +, 없으면 -1 / '-'는 있으면 기대값만큼 -
   const score = (t: ScalpType) =>
     ITEMS.reduce((s, k) => {
       const sign = SCALP_TYPE_RULE[t][k];
-      const e = get(k)[1];
-      if (sign === '+') return s + (present(k) ? e : -1);
-      if (sign === '-' && present(k)) return s - e;
+      if (sign === '+') return s + (present(k) ? e(k) : -1);
+      if (sign === '-' && present(k)) return s - e(k);
       return s;
     }, 0);
+  // 동점이면 표의 앞 행
   return TYPES.reduce((best, t) => (score(t) > score(best) ? t : best), TYPES[0]);
 }
 
-export function scalpTypeOf(items: AnalysisResult['items']): ScalpType {
-  const levels: Partial<Record<ItemKey, [number, number]>> = {};
+function expectedOf(items: AnalysisResult['items']): Partial<Record<ItemKey, number>> {
+  const out: Partial<Record<ItemKey, number>> = {};
   for (const k of ITEMS) {
     const it = items?.[k];
-    if (it) levels[k] = [it.grade, it.expected];
+    if (it) out[k] = it.expected;
   }
-  return classifyScalpType(levels);
+  return out;
 }
 
-/** 이 타입으로 본 근거: 표에서 '+'인 항목 중 실제로 보인 것 */
+export function scalpTypeOf(items: AnalysisResult['items']): ScalpType {
+  return classifyScalpType(expectedOf(items));
+}
+
+/** 이 타입으로 본 근거: 표에서 '+'인 항목 중 '있음'인 것 (항목 키) */
+export function scalpTypeBasisKeys(type: ScalpType, items: AnalysisResult['items']): ItemKey[] {
+  return ITEMS.filter((k) => SCALP_TYPE_RULE[type][k] === '+' && isPresent(items?.[k]?.expected));
+}
+
+/** 근거 항목의 한글 이름 */
 export function scalpTypeBasis(type: ScalpType, items: AnalysisResult['items']): string[] {
-  return ITEMS.filter((k) => SCALP_TYPE_RULE[type][k] === '+' && (items?.[k]?.grade ?? 0) >= 1).map((k) => ITEM_LABEL[k]);
+  return scalpTypeBasisKeys(type, items).map((k) => ITEM_LABEL[k]);
 }

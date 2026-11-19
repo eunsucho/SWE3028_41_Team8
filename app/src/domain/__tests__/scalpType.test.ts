@@ -9,16 +9,17 @@ describe('두피 타입 8종 (AI Hub 표)', () => {
   });
 
   test.each(cases.cases)('$name', ({ items, expected }) => {
-    expect(classifyScalpType(items as Partial<Record<ItemKey, [number, number]>>)).toBe(expected);
+    expect(classifyScalpType(items as Partial<Record<ItemKey, number>>)).toBe(expected);
   });
 
-  it('근거는 표에서 + 인 항목 중 보인 것', () => {
+  it('근거는 표에서 + 인 항목 중 기대값 0.5 이상인 것', () => {
     const items = {
       excess_sebum: { probs: [0, 1, 0, 0], expected: 1.3, grade: 1, reference_only: false },
-      inter_follicular_erythema: { probs: [0, 1, 0, 0], expected: 1, grade: 1, reference_only: false },
+      inter_follicular_erythema: { probs: [0.5, 0.5, 0, 0], expected: 0.5, grade: 0, reference_only: false },
       dandruff: { probs: [0, 1, 0, 0], expected: 1, grade: 1, reference_only: false },
     };
     expect(scalpTypeBasis('seborrheic', items)).toEqual(['피지과다', '모낭사이홍반']);
     expect(scalpTypeBasis('normal', items)).toEqual([]);
+    expect(scalpTypeBasis('sensitive', { ...items, inter_follicular_erythema: { ...items.inter_follicular_erythema, expected: 0.49 } })).toEqual([]);
   });
 });

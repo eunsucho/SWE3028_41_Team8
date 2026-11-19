@@ -2,6 +2,22 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-19 — 화면 수치 계산 명세, '있음' 기준 통일 (브랜치 `ui`)
+
+### 변경
+- 증상 '있음'을 grade(가장 높은 확률의 단계) ≥ 1 대신 **기대값 ≥ 0.5**로 ([ADR 0009](docs/adr/0009-presence-by-expected-value.md)). 대표 타입·근거와 8줄 정도가 같은 기준을 써서 화면끼리 어긋나지 않음. 규칙 버전 `type-rules-v2-expected`
+  - 앱 `scalpType.ts`, 서버 `scalp_type.py`, `shared/test-cases/scalp_type.json` (입력이 [단계, 점수] → 기대값 하나로)
+- 좋아짐·나빠짐 기준 0.3을 한 상수로: 앱 `CHANGE_THRESHOLD`(`domain/judge.ts`)를 리포트·실험·직전 비교가 가져다 씀, 서버는 `app/logic.py`. 공유 케이스와 다르면 테스트 실패
+- 단계 이름 반올림을 .5 올림으로 명시 (`floor(x + 0.5)`), 실험 화면 `levelOf`도 같은 함수
+
+### 추가
+- [docs/screen-metrics.md](docs/screen-metrics.md): 모델 확률 → 기대값·판단 확신·대표 타입·8줄 정도·단계 이름·사진 상태·비교·실험·인사이트까지 식, 반올림, 동점, 기준값 목록 (비전 팀 전달용)
+- `server/app/screen_metrics.py`: 같은 계산의 파이썬 참고 구현. `py -m app.screen_metrics probs.json`으로 화면 값 미리 보기
+- `shared/test-cases/screen_metrics.json`: 확률 → 화면 값 7개, 단계 경계 9개, 사진 상태·판단 확신 문구 6개. 앱(`screenMetrics.test.ts`)과 서버(`test_screen_metrics.py`)가 함께 통과
+
+### 고침
+- `docs/model-integration.md`: "탈모는 두피 타입에서 빠짐"(틀림), "서버가 계산"(폰 분석 기준으로 고침), 기준값 바꿀 곳, 224×224는 예시값임을 명시
+
 ## 2026-11-09 — 헤어·두피 제품 수집기 (브랜치 `ui`)
 
 ### 추가

@@ -2,13 +2,13 @@
 // 화면과 무관하게 테스트한다 (domain/__tests__/experiment.test.ts).
 import type { Experiment, Observation } from '@/data/types';
 import type { AnalysisResult, Change } from './items';
-import { conditionMatch, judgeChange } from './judge';
+import { CHANGE_THRESHOLD, conditionMatch, judgeChange } from './judge';
 import { buildHeadline } from './report';
-import { COMPARE_TYPES, DEGREE_LABEL, TYPE_NAME, typeDegrees, type TypeScores } from './scalpDegree';
+import { COMPARE_TYPES, DEGREE_LABEL, degreeLevel, TYPE_NAME, typeDegrees, type TypeScores } from './scalpDegree';
 import type { ScalpType } from './scalpType';
 
-/** 서버와 같은 기본 흔들림 기준 */
-export const DEFAULT_THRESHOLD = 0.3;
+/** 기본 흔들림 기준 (기준 사진 2장의 차이가 이보다 작아도 이 값) */
+export const DEFAULT_THRESHOLD = CHANGE_THRESHOLD;
 /** 같은 날 두 장의 차이가 이보다 크면 흔들림이 아니라 사진 문제로 본다 */
 export const MAX_THRESHOLD = 1;
 /** 결과를 "믿을 만하다"고 말하려면 필요한 같은 조건 기록 수 */
@@ -48,10 +48,8 @@ export function noiseThreshold(baselines: ItemScores[], base = DEFAULT_THRESHOLD
   return Math.min(MAX_THRESHOLD, Math.max(base, round(spread)));
 }
 
-/** 점수(0~3)를 가장 가까운 단계로 */
-export function levelOf(score: number): number {
-  return Math.max(0, Math.min(3, Math.round(score)));
-}
+/** 점수(0~3)를 가장 가까운 단계로 (리포트와 같은 degreeLevel) */
+export const levelOf = degreeLevel;
 
 export type ExperimentStatus = 'need_baseline' | 'no_records' | 'too_few' | 'ok';
 

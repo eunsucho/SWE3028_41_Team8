@@ -1,10 +1,10 @@
 // 모델 출력(항목별 4단계 확률) → 화면이 쓰는 결과 형식. 서버 app/model_base.py와 같은 계산.
 import { ITEM_ORDER, type AnalysisResult, type ItemKey, type ItemResult } from '@/domain/items';
 import { expectedValue } from '@/domain/judge';
-import { scalpTypeOf } from '@/domain/scalpType';
+import { SCALP_TYPE_RULE_VERSION, scalpTypeOf } from '@/domain/scalpType';
 import type { Crop, Quality } from './quality';
 
-export const RULE_VERSION = 'type-rules-v1-aihub';
+export const RULE_VERSION = SCALP_TYPE_RULE_VERSION;
 const REFERENCE_ONLY: ItemKey[] = ['hair_loss'];
 
 export type Probs = Record<ItemKey, number[]>;
@@ -45,6 +45,7 @@ export function buildResult(
   const items: Record<string, ItemResult> = {};
   for (const key of ITEM_ORDER) {
     const p = probs[key];
+    // grade(가장 높은 확률의 단계, 동점이면 낮은 단계)는 기록용. 화면 계산은 모두 expected로 한다
     items[key] = { probs: p, expected: expectedValue(p), grade: p.indexOf(Math.max(...p)), reference_only: REFERENCE_ONLY.includes(key) };
   }
   return {

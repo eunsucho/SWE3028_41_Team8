@@ -7,6 +7,8 @@ Change = Literal["improved", "worsened", "same"]
 
 LEVELS = 4  # 0 정상, 1 경미, 2 중등도, 3 중증
 CONDITION_TOLERANCE_HOURS = 6
+# 좋아짐·나빠짐 흔들림 기준 (임시값). 앱 app/src/domain/judge.ts, shared/test-cases/judge.json과 같아야 한다
+CHANGE_THRESHOLD = 0.3
 _EPS = 1e-9
 
 
@@ -18,6 +20,7 @@ def expected_value(probs: Sequence[float]) -> float:
 
 
 def grade_from_probs(probs: Sequence[float]) -> int:
+    """가장 높은 확률의 단계. 동점이면 낮은 단계. 기록용이고 화면 계산에는 쓰지 않는다 (docs/screen-metrics.md)"""
     return max(range(len(probs)), key=lambda i: probs[i])
 
 

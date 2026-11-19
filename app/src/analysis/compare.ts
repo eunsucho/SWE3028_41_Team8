@@ -1,9 +1,9 @@
 // 직전 기록과 비교 (서버 pipeline.py와 같은 규칙): 참고 항목은 빼고, 감은 시간 조건 일치 여부도 함께.
 import type { Observation } from '@/data/types';
 import { ITEM_ORDER, type AnalysisResult, type Change } from '@/domain/items';
-import { conditionMatch, judgeChange } from '@/domain/judge';
+import { CHANGE_THRESHOLD, conditionMatch, judgeChange } from '@/domain/judge';
 
-export const CHANGE_THRESHOLD = 0.3;
+export { CHANGE_THRESHOLD };
 
 export function compareWithPrevious(
   result: AnalysisResult,

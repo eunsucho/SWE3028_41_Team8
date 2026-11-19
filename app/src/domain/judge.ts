@@ -3,6 +3,8 @@ import type { Change } from './items';
 
 export const LEVELS = 4;
 export const CONDITION_TOLERANCE_HOURS = 6;
+/** 좋아짐·나빠짐 흔들림 기준 (임시값). 앱의 모든 비교가 이 값을 쓴다. 서버 app/logic.py, shared/test-cases/judge.json과 같아야 한다 */
+export const CHANGE_THRESHOLD = 0.3;
 const EPS = 1e-9;
 
 /** 4단계 확률의 가중 평균 (0~3). 등급보다 작은 변화를 보기 위해 쓴다. */

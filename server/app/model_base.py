@@ -33,7 +33,7 @@ from .scalp_type import RULE_VERSION, scalp_type
 from .logic import expected_value, grade_from_probs
 from .schemas import ITEM_KEYS, AnalysisResult, ItemResult
 
-# 참고 지표: 비교·두피 타입 판단에서 뺀다
+# 참고 지표: 좋아짐·나빠짐 비교에서 뺀다 (두피 타입 '탈모성'과 '양호' 계산에는 들어간다)
 REFERENCE_ONLY = {"hair_loss"}
 # 히트맵 색 (빨강, 값이 클수록 진하고 불투명)
 HEATMAP_MAX_ALPHA = 170

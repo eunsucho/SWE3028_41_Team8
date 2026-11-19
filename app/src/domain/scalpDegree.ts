@@ -1,15 +1,15 @@
 // 두피 타입 8종별 "정도" (0~3). 모델은 6개 증상 단계를 내고, 앱이 AI Hub 표의 '+' 항목으로 타입별 정도를 계산한다.
 // 화면·비교·실험·인사이트는 모두 이 8줄 기준으로 본다. 서버·모델 출력은 그대로(6개 증상).
 import type { AnalysisResult, Change, ItemKey } from './items';
-import { judgeChange } from './judge';
+import { CHANGE_THRESHOLD, judgeChange } from './judge';
 import type { ScalpType } from './scalpType';
 
 /** 기본 표시 순서 */
 export const TYPE_ORDER: ScalpType[] = ['seborrheic', 'oily', 'sensitive', 'dandruff', 'dry', 'inflammatory', 'hair_loss', 'normal'];
 /** 좋아짐·나빠짐을 판단하는 타입. 양호(다른 타입의 반대)와 탈모성(참고 지표)은 정도만 보여준다 */
 export const COMPARE_TYPES: ScalpType[] = TYPE_ORDER.filter((t) => t !== 'hair_loss' && t !== 'normal');
-/** 기록 대 기록 비교의 흔들림 기준 (서버·폰 분석과 같은 값) */
-export const RECORD_THRESHOLD = 0.3;
+/** 기록 대 기록 비교의 흔들림 기준 */
+export const RECORD_THRESHOLD = CHANGE_THRESHOLD;
 
 export const TYPE_NAME: Record<ScalpType, string> = {
   normal: '양호',
@@ -68,9 +68,9 @@ export function typeDegrees(items: AnalysisResult['items']): TypeScores {
   return out;
 }
 
-/** 정도(0~3) → 없음·약간·보통·뚜렷 */
+/** 정도(0~3) → 없음·약간·보통·뚜렷. 반올림이고 .5는 올린다 (0.5→약간, 1.5→보통, 2.5→뚜렷) */
 export function degreeLevel(score: number): number {
-  return Math.max(0, Math.min(3, Math.round(score)));
+  return Math.max(0, Math.min(3, Math.floor(score + 0.5)));
 }
 
 export type TypeRow = { type: ScalpType; degree: number; level: number; main: boolean; reference: boolean };
