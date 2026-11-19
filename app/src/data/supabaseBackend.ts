@@ -73,6 +73,10 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     return true;
   }
 
+  // 사진 주소(서명된 URL) 저장소: 사진 경로 → 주소·만료 시각
+  const SIGNED_URL_SECONDS = 60 * 60 * 6;
+  const signedUrls = new Map<string, { url: string; expires: number }>();
+
   /** 폰 안 분석을 뒤에서 돌린다. 화면은 실시간 구독으로 결과를 받는다 */
   function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago'>, imageUri: string) {
     processOnDevice(obs.washed_hours_ago, {
@@ -216,8 +220,18 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
 
     async imageUrl(path) {
-      const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 60 * 60);
-      return error ? null : data.signedUrl;
+      // 같은 사진은 같은 주소를 다시 쓴다: 매번 새 주소를 받으면 사진을 다시 내려받느라 깜빡이고, 실패하면 빈칸이 된다
+      const hit = signedUrls.get(path);
+      if (hit && hit.expires > Date.now()) return hit.url;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
+        if (!error && data?.signedUrl) {
+          // 만료 10분 전까지만 재사용
+          signedUrls.set(path, { url: data.signedUrl, expires: Date.now() + (SIGNED_URL_SECONDS - 600) * 1000 });
+          return data.signedUrl;
+        }
+      }
+      return null;
     },
 
     async deleteObservation(id) {
