@@ -28,10 +28,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (s) await refreshProfile();
       setLoading(false);
     });
+    // 로그인 직후: 프로필(동의 여부)을 먼저 읽고 나서 세션을 바꾼다.
+    // 순서가 반대면 "로그인은 됐는데 프로필은 아직 없음"인 순간에 동의 화면으로 잘못 보내진다.
     const off = backend.onAuthChange(async (s) => {
-      setSession(s);
-      if (s) await refreshProfile();
-      else setProfile(null);
+      if (s) {
+        const p = await backend.getProfile().catch(() => null);
+        setProfile(p);
+        setSession(s);
+      } else {
+        setSession(null);
+        setProfile(null);
+      }
     });
     return () => {
       alive = false;

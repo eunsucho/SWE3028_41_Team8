@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Character } from '@/components/Art';
 import { Button, Divider, Notice, Screen, Text } from '@/components/ui';
 import { backend, type Consent } from '@/data';
-import { useSession } from '@/state/session';
+import { hasRequiredConsent, useSession } from '@/state/session';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 type Key = Exclude<keyof Consent, 'agreed_at'>;
@@ -27,11 +27,13 @@ function Check({ on }: { on: boolean }) {
 }
 
 export default function ConsentScreen() {
-  const { session, refreshProfile } = useSession();
+  const { session, profile, refreshProfile } = useSession();
   // 선택 항목은 기본 해제 (미리 체크하지 않음)
   const [state, setState] = useState<Record<Key, boolean>>({ terms: false, privacy: false, sensitive_image: false, non_medical: false, push: false });
   const [busy, setBusy] = useState(false);
   if (!session) return <Redirect href="/login" />;
+  // 이미 동의한 사람이 (로그인 직후 등) 잘못 들어오면 바로 홈으로
+  if (hasRequiredConsent(profile)) return <Redirect href="/" />;
 
   const all = ITEMS.every((i) => state[i.key]);
   const requiredOk = ITEMS.filter((i) => i.required).every((i) => state[i.key]);
