@@ -1,0 +1,64 @@
+{
+  "_comment": "두피 타입별 정도(0~3) → 화면 글자. 앱 Jest(app/src/domain/__tests__/display.test.ts)가 검증한다. 식: docs/screen-metrics.md 4절(화면 표시층), docs/handoff.md",
+  "verdict": [
+    {"degree": 0, "text": "괜찮아요"},
+    {"degree": 0.49, "text": "괜찮아요"},
+    {"degree": 0.5, "text": "조금 있어요"},
+    {"degree": 1.49, "text": "조금 있어요"},
+    {"degree": 1.5, "text": "꽤 있어요"},
+    {"degree": 2.49, "text": "꽤 있어요"},
+    {"degree": 2.5, "text": "많아요"},
+    {"degree": 3, "text": "많아요"}
+  ],
+  "score100": [
+    {"degree": 0, "score": 0},
+    {"degree": 0.5, "score": 17},
+    {"degree": 1, "score": 33},
+    {"degree": 1.5, "score": 50},
+    {"degree": 2.25, "score": 75},
+    {"degree": 3, "score": 100}
+  ],
+  "change": [
+    {"before": 1.0, "after": 0.7, "word": "그대로", "tone": "same", "delta": null, "_note": "정확히 0.3 → 그대로 (부동소수 오차 무시)"},
+    {"before": 0.3, "after": 0.6, "word": "그대로", "tone": "same", "delta": null},
+    {"before": 1.0, "after": 0.6, "word": "조금 줄었어요", "tone": "better", "delta": "−13"},
+    {"before": 2.5, "after": 1.2, "word": "줄었어요", "tone": "better", "delta": "−43"},
+    {"before": 0.5, "after": 1.0, "word": "조금 늘었어요", "tone": "worse", "delta": "+16"},
+    {"before": 0.2, "after": 1.5, "word": "늘었어요", "tone": "worse", "delta": "+43"}
+  ],
+  "today": [
+    {"name": "모두 0.5 미만", "degrees": {"oil": 0.4, "redness": 0.1, "flake": 0.3, "dandruff": 0.49, "bump": 0},
+     "title": "다섯 가지 모두\n괜찮아요", "rest": "기름기·붉은기·각질·비듬·뾰루지를 살펴봤어요."},
+    {"name": "하나만", "degrees": {"oil": 0.1, "redness": 0.1, "flake": 0.1, "dandruff": 0.7, "bump": 0.1},
+     "title": "비듬이\n조금 있어요", "rest": "나머지 네 가지는 괜찮아요."},
+    {"name": "여럿이면 가장 높은 것이 제목, 나머지는 높은 순", "degrees": {"oil": 1.8, "redness": 0.6, "flake": 0.2, "dandruff": 0.1, "bump": 0.9},
+     "title": "기름기가\n꽤 있어요", "rest": "뾰루지·붉은기도 조금 보여요."}
+  ],
+  "headline": [
+    {"name": "변화 없음", "baseline": {"oily": 1.2, "sensitive": 0.8, "dry": 0.4, "dandruff": 0.2, "inflammatory": 0.1},
+     "current": {"oily": 1.0, "sensitive": 0.8, "dry": 0.4, "dandruff": 0.2, "inflammatory": 0.1}, "threshold": 0.3,
+     "text": "시작할 때와 비교해 큰 변화가 없어요"},
+    {"name": "줄기만", "baseline": {"oily": 1.6, "sensitive": 0.9, "dry": 0.4, "dandruff": 0.2, "inflammatory": 0.1},
+     "current": {"oily": 0.9, "sensitive": 0.5, "dry": 0.4, "dandruff": 0.2, "inflammatory": 0.1}, "threshold": 0.3,
+     "text": "시작할 때보다 기름기·붉은기가 줄었어요"},
+    {"name": "늘기만 (받침 있는 마지막 이름)", "baseline": {"oily": 0.5, "dry": 0.2},
+     "current": {"oily": 1.2, "dry": 0.2}, "threshold": 0.3,
+     "text": "시작할 때보다 기름기가 늘었어요"},
+    {"name": "섞임", "baseline": {"oily": 1.6, "dry": 0.2},
+     "current": {"oily": 0.9, "dry": 0.8}, "threshold": 0.3,
+     "text": "기름기가 줄고, 각질이 늘었어요"},
+    {"name": "흔들림 기준이 크면 같은 차이도 그대로", "baseline": {"oily": 1.6},
+     "current": {"oily": 1.1}, "threshold": 0.6,
+     "text": "시작할 때와 비교해 큰 변화가 없어요"}
+  ],
+  "focus": [
+    {"scalp_type": "oily", "focus": ["oil", "bump"]},
+    {"scalp_type": "dry", "focus": ["flake", "redness"]},
+    {"scalp_type": "sensitive", "focus": ["redness", "flake"]},
+    {"scalp_type": "dandruff", "focus": ["dandruff", "redness"]},
+    {"scalp_type": "seborrheic", "focus": ["redness", "oil"]},
+    {"scalp_type": "inflammatory", "focus": ["bump", "redness"]},
+    {"scalp_type": "hair_loss", "focus": ["oil", "redness"]},
+    {"scalp_type": "normal", "focus": ["oil", "redness"]}
+  ]
+}

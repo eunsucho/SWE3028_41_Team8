@@ -3,7 +3,7 @@
 import { palette } from '@/theme/tokens';
 import type { AnalysisResult } from './items';
 import { judgeChange } from './judge';
-import { RECORD_THRESHOLD, typeDegrees } from './scalpDegree';
+import { degreeLevel, RECORD_THRESHOLD, typeDegrees } from './scalpDegree';
 import type { ScalpType } from './scalpType';
 
 export type SymptomKey = 'oil' | 'redness' | 'flake' | 'dandruff' | 'bump';
@@ -28,12 +28,15 @@ export const SYMPTOMS: Symptom[] = [
 
 export const SYMPTOM: Record<SymptomKey, Symptom> = Object.fromEntries(SYMPTOMS.map((s) => [s.key, s])) as Record<SymptomKey, Symptom>;
 
-/** 정도 0~3 → 화면 판정 */
+/** 정도 0~3 → 화면 판정. 리포트 8줄의 단계(없음·약간·보통·뚜렷, degreeLevel)와 같은 경계 0.5 / 1.5 / 2.5 */
+export const VERDICT = ['괜찮아요', '조금 있어요', '꽤 있어요', '많아요'] as const;
 export function verdictOf(degree: number): string {
-  if (degree < 0.75) return '괜찮아요';
-  if (degree < 1.75) return '조금 있어요';
-  if (degree < 2.5) return '꽤 있어요';
-  return '많아요';
+  return VERDICT[degreeLevel(degree)];
+}
+
+/** '괜찮아요'가 아닌 것 = 정도 ≥ 0.5. 대표 두피 타입의 '있음'(PRESENT_MIN)과 같은 경계 */
+export function isNoticeable(degree: number | null | undefined): boolean {
+  return degree != null && degreeLevel(degree) >= 1;
 }
 
 /** 그래프용 점수 0~100 (정도 0~3을 늘린 것) */
@@ -43,9 +46,9 @@ export function score100(degree: number): number {
 
 /** 판정 구간 경계를 0~100 점수로 (그래프 배경 띠) */
 export const VERDICT_BANDS = [
-  { from: 0, to: score100(0.75), label: '괜찮아요' },
-  { from: score100(0.75), to: score100(1.75), label: '조금' },
-  { from: score100(1.75), to: 100, label: '많아요' },
+  { from: 0, to: score100(0.5), label: '괜찮아요' },
+  { from: score100(0.5), to: score100(1.5), label: '조금' },
+  { from: score100(1.5), to: 100, label: '많아요' },
 ] as const;
 
 export type SymptomScores = Partial<Record<SymptomKey, number>>;
@@ -74,17 +77,18 @@ export function focusOf(scalpType: ScalpType | null | undefined): [SymptomKey, S
   return FOCUS_PRESET[scalpType ?? 'normal'];
 }
 
-/** 두 정도의 변화 → 화면 말. 흔들림 기준(정도 0.3) 안쪽은 그대로 */
+/** 두 정도의 변화 → 화면 말. 좋아짐·나빠짐은 judgeChange와 같은 판정(기준과 같으면 그대로). 1 넘게 바뀌면 '조금'을 뺀다 */
 export function changeWord(before: number, after: number, threshold = RECORD_THRESHOLD): { word: string; tone: 'better' | 'worse' | 'same' } {
   const diff = after - before;
-  if (diff < -threshold) return { word: diff < -1 ? '줄었어요' : '조금 줄었어요', tone: 'better' };
-  if (diff > threshold) return { word: diff > 1 ? '늘었어요' : '조금 늘었어요', tone: 'worse' };
+  const ch = judgeChange(before, after, threshold);
+  if (ch === 'improved') return { word: diff < -1 ? '줄었어요' : '조금 줄었어요', tone: 'better' };
+  if (ch === 'worsened') return { word: diff > 1 ? '늘었어요' : '조금 늘었어요', tone: 'worse' };
   return { word: '그대로', tone: 'same' };
 }
 
-/** "−11" 같은 점수 차이 (0~100 기준). 그대로면 null */
+/** "−11" 같은 점수 차이 (0~100 기준). 그대로(judgeChange가 same)면 null */
 export function deltaLabel(before: number, after: number, threshold = RECORD_THRESHOLD): string | null {
-  if (Math.abs(after - before) <= threshold) return null;
+  if (judgeChange(before, after, threshold) === 'same') return null;
   const d = score100(after) - score100(before);
   return d > 0 ? `+${d}` : `−${Math.abs(d)}`;
 }
@@ -128,7 +132,7 @@ function hasBatchim(word: string): boolean {
 
 /** 오늘 상태 한 줄 (비교할 기록이 없을 때): 가장 눈에 띄는 증상 */
 export function todayHeadline(deg: SymptomScores): { title: string; rest: string } {
-  const notOk = SYMPTOMS.filter((sy) => (deg[sy.key] ?? 0) >= 0.75).sort((a, b) => (deg[b.key] ?? 0) - (deg[a.key] ?? 0));
+  const notOk = SYMPTOMS.filter((sy) => isNoticeable(deg[sy.key])).sort((a, b) => (deg[b.key] ?? 0) - (deg[a.key] ?? 0));
   if (!notOk.length) return { title: '다섯 가지 모두\n괜찮아요', rest: '기름기·붉은기·각질·비듬·뾰루지를 살펴봤어요.' };
   const top = notOk[0];
   const rest = notOk.length === 1 ? '나머지 네 가지는 괜찮아요.' : `${notOk.slice(1).map((sy) => sy.label).join('·')}도 조금 보여요.`;

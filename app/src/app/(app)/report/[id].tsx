@@ -13,7 +13,7 @@ import { ITEM_LABEL, type AnalysisResult, type ItemKey } from '@/domain/items';
 import { describeTrust, subjectParticle } from '@/domain/report';
 import { DEGREE_LABEL, TYPE_DESCRIPTION, TYPE_NAME, typeDegrees, typeRows } from '@/domain/scalpDegree';
 import { scalpTypeBasis } from '@/domain/scalpType';
-import { changeWord, SYMPTOMS, symptomDegrees, symptomHeadline, todayHeadline, verdictOf } from '@/domain/symptoms';
+import { changeWord, isNoticeable, SYMPTOMS, symptomDegrees, symptomHeadline, todayHeadline, verdictOf } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 /** 촬영 결과 (Figma RS1): 오늘 결과 한 줄 → 지난번과 비교 → 사진 → 자세히 */
@@ -128,7 +128,7 @@ export default function Report() {
               <View style={s.row}>
                 <View style={[s.dot, { backgroundColor: sy.color }]} />
                 <Text variant="bodyStrong" style={{ width: 56 }}>{sy.label}</Text>
-                <Pill label={verdictOf(v)} bg={v >= 0.75 ? palette.pinkSubtle : color.bg.subtle} fg={v >= 0.75 ? palette.rose : color.text.secondary} />
+                <Pill label={verdictOf(v)} bg={isNoticeable(v) ? palette.pinkSubtle : color.bg.subtle} fg={isNoticeable(v) ? palette.rose : color.text.secondary} />
                 <View style={{ flex: 1 }} />
                 {ch && (
                   <Text variant="label" style={{ fontWeight: ch.tone === 'same' ? '500' : '700' }}

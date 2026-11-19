@@ -6,6 +6,7 @@
 - 정답 코드: 앱 `app/src/domain/`, `app/src/analysis/result.ts`. 파이썬 참고 구현은 `server/app/screen_metrics.py`
 - 공유 테스트 케이스: `shared/test-cases/` (`judge.json`, `scalp_type.json`, `screen_metrics.json`). 앱(Jest)과 서버(pytest)가 같은 파일을 통과해야 한다
 - 식을 바꿀 때는 **케이스 파일 → 이 문서 → 앱·서버 코드** 순서로 고친다
+- 이 문서는 두피 타입·정도·비교까지다. 그 위의 **화면 표시층**(증상 5가지, 괜찮아요·조금 있어요 같은 판정 말, 0~100 점수, 한 줄 문장, 주목 프리셋)은 [handoff.md 4절](handoff.md#4-입력--화면-계산), 케이스는 `shared/test-cases/display.json`
 
 ```
 모델 출력: 6항목 × [정상, 경미, 중등도, 중증] 확률

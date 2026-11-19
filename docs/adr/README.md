@@ -13,3 +13,4 @@
 | [0007](0007-experiment-comparison.md) | 실험 결과 = 기준 2장 평균 vs 최근 같은 조건 2번 평균 | 채택 |
 | [0008](0008-on-device-analysis.md) | AI 분석은 폰 안에서, 서버 분석은 예비 | 채택 |
 | [0009](0009-presence-by-expected-value.md) | 증상 '있음'은 기대값 0.5 이상 (grade 대신) | 채택 |
+| 0010 | 한 번 촬영에 3장, 항목마다 중앙값 | 보류. 초기엔 부위별 1장. 코드·기록은 브랜치 `feature/three-shot-median` |

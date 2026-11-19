@@ -48,6 +48,8 @@ cd server && .venv/Scripts/python -m pytest   # 서버: API·파이프라인·�
 
 ## 문서
 
+- [폰으로 확인하기](docs/expo-check.md): Expo Go로 넘기기 전 눌러 볼 순서
+- **[인계 문서](docs/handoff.md): APK 빌드, 전체 화면·상태, 입력 → 화면 계산, 한 사례 끝까지 (먼저 읽기)**
 - [설정 방법](docs/setup.md): Supabase 만들기, 환경 변수, 서버 실행
 - [구조](docs/architecture.md): 화면 흐름, 데이터, 앱–서버 약속(T1–T7)
 - [화면 수치 계산 명세](docs/screen-metrics.md): 모델 확률이 화면의 두피 타입·정도·비교가 되는 식 (비전 팀용)

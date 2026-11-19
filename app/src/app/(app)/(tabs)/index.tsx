@@ -10,7 +10,7 @@ import { backend, type Experiment, type Observation } from '@/data';
 import { experimentProgress, formatShortDate, parseLocalDate, toLocalDateString } from '@/domain/experiment';
 import { daysSince, formatDate } from '@/domain/format';
 import { TYPE_NAME } from '@/domain/scalpDegree';
-import { changeWord, focusOf, score100, SYMPTOM, SYMPTOMS, symptomDegrees, todayHeadline, verdictOf } from '@/domain/symptoms';
+import { changeWord, focusOf, isNoticeable, score100, SYMPTOM, SYMPTOMS, symptomDegrees, todayHeadline, verdictOf } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 const SHOW = 8;
@@ -78,7 +78,7 @@ export default function Home() {
           return (
             <View key={sy.key} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
               <View style={{ height: 92, justifyContent: 'flex-end' }}>
-                <View style={{ width: 30, height: h, borderRadius: 15, backgroundColor: sy.color, opacity: v >= 0.75 ? 1 : 0.95 }} />
+                <View style={{ width: 30, height: h, borderRadius: 15, backgroundColor: sy.color, opacity: isNoticeable(v) ? 1 : 0.95 }} />
               </View>
               <Text variant="label" style={{ fontWeight: '700' }}>{sy.label}</Text>
               <Text variant="micro" color={color.text.secondary}>{verdictOf(v)}</Text>
@@ -136,7 +136,7 @@ export default function Home() {
         const d = symptomDegrees(o.result);
         const top = SYMPTOMS.reduce((a, b) => ((d[b.key] ?? 0) > (d[a.key] ?? 0) ? b : a), SYMPTOMS[0]);
         const line = o.status !== 'done' ? (o.status === 'error' ? '분석하지 못했어요' : '분석 중이에요')
-          : `${TYPE_NAME[o.result?.scalp_type ?? 'normal']} · ${(d[top.key] ?? 0) >= 0.75 ? `${top.label} ${verdictOf(d[top.key] ?? 0)}` : '괜찮아요'}`;
+          : `${TYPE_NAME[o.result?.scalp_type ?? 'normal']} · ${isNoticeable(d[top.key]) ? `${top.label} ${verdictOf(d[top.key] ?? 0)}` : '괜찮아요'}`;
         return (
           <Pressable key={o.id} onPress={() => router.push(o.status === 'done' ? `/report/${o.id}` : `/analyzing/${o.id}`)} style={s.row} accessibilityRole="button">
             <ScalpThumb imagePath={o.image_path} />
