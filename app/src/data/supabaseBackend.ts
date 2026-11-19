@@ -10,6 +10,7 @@ import { processOnDevice, type ResultPatch } from '@/analysis/pipeline';
 import { requestAnalysis } from '@/api/modelServer';
 import { parseAuthUrl } from '@/domain/authUrl';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
+import type { CatalogRows } from './catalog';
 import type { Backend, Experiment, NewObservation, Observation, Profile, Session } from './types';
 
 const BUCKET = 'scalp';
@@ -232,6 +233,17 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
 
     track(name, props = {}) {
       sb.from('events').insert({ name, props }).then(() => {}, () => {});
+    },
+
+    async getCatalog() {
+      const [ing, prod, rec] = await Promise.all([
+        sb.from('ingredients').select('key, name, name_en, kind, symptoms, short, what, grade, evidence, caution, pharmacy, doi, sort').order('sort'),
+        sb.from('products').select('id, brand, name, full_ingredients, product_ingredients(ingredient_key)').eq('active', true).order('id'),
+        sb.from('recommendations').select('scalp_type, focus, ingredient_keys, start_step, message'),
+      ]);
+      const err = ing.error ?? prod.error ?? rec.error;
+      if (err) throw err;
+      return { ingredients: ing.data ?? [], products: prod.data ?? [], recommendations: rec.data ?? [] } as CatalogRows;
     },
 
     async listExperiments() {

@@ -1,5 +1,6 @@
 // 우리가 모은 샴푸·토닉 전성분 72개 (2026-11, 판매처 상세페이지 기준). 성분 사전의 "들어 있는 제품 수"와
 // 해보기에서 바꾼 샴푸의 성분을 보여줄 때 쓴다. 가격·순위는 넣지 않는다.
+// 원본은 Supabase products·product_ingredients 표(0005_catalog.sql). 이 파일은 예비본, 찾기 함수는 data/catalog.ts
 import type { IngredientKey } from './ingredients';
 
 export type Product = { brand: string; name: string; look: IngredientKey[]; caution: IngredientKey[]; ingredients: string[] };
@@ -4125,20 +4126,3 @@ export const PRODUCTS: Product[] = [
   ]
  }
 ] as Product[];
-
-const compact = (s: string) => s.replace(/\s+/g, '').toLowerCase();
-
-/** 해보기에 적은 제품 이름으로 우리 목록에서 찾기. 못 찾으면 null */
-export function findProduct(query: string | null | undefined): Product | null {
-  if (!query) return null;
-  const q = compact(query);
-  if (q.length < 3) return null;
-  return PRODUCTS.find((p) => compact(p.name).includes(q) || q.includes(compact(p.name)))
-    ?? PRODUCTS.find((p) => q.includes(compact(p.brand)) && compact(p.name).includes(q.replace(compact(p.brand), '').slice(0, 4)))
-    ?? null;
-}
-
-/** 이 성분이 든 제품 수 */
-export function productCount(key: IngredientKey): number {
-  return PRODUCTS.filter((p) => p.look.includes(key) || p.caution.includes(key)).length;
-}

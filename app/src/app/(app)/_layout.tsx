@@ -3,6 +3,7 @@ import { Redirect, router, Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
+import { loadCatalog } from '@/data/catalogLoader';
 import { experimentIdFromResponse, syncReminders } from '@/notifications/reminders';
 import { hasRequiredConsent, useSession } from '@/state/session';
 import { color } from '@/theme/tokens';
@@ -11,6 +12,11 @@ import { color } from '@/theme/tokens';
 export default function AppLayout() {
   const { loading, session, profile } = useSession();
   const ready = !loading && Boolean(session) && hasRequiredConsent(profile);
+
+  // 성분·제품·유형별 추천을 Supabase에서 (실패하면 앱 예비본)
+  useEffect(() => {
+    if (ready) loadCatalog().catch(() => {});
+  }, [ready]);
 
   // 들어올 때마다 실험 알림을 지금 상태에 맞춘다
   useEffect(() => {

@@ -2,8 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { NavBar, Pill, Screen, Text } from '@/components/ui';
-import { GRADE_TEXT, INGREDIENT, type IngredientKey } from '@/data/ingredients';
-import { productCount } from '@/data/products';
+import { ingredient, productCount, useCatalogVersion } from '@/data/catalog';
+import { GRADE_TEXT } from '@/data/ingredients';
 import { SYMPTOM } from '@/domain/symptoms';
 import { color, palette, space } from '@/theme/tokens';
 
@@ -11,7 +11,8 @@ const KIND_LABEL = { look: '찾아볼 성분', pharmacy: '약국 성분', cautio
 
 export default function IngredientDetail() {
   const { key } = useLocalSearchParams<{ key: string }>();
-  const i = INGREDIENT[key as IngredientKey];
+  useCatalogVersion();
+  const i = key ? ingredient(key) : undefined;
   if (!i) {
     return (
       <Screen header={<NavBar leading="back" onLeading={() => router.back()} />}>

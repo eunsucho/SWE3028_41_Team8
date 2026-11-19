@@ -2,6 +2,15 @@
 
 내 PC + 휴대폰(Expo Go)으로 `ui` 브랜치의 앱을 직접 눌러 보는 순서. 30분쯤 걸린다.
 
+## 0. (선택) Supabase에 성분·제품 표 만들기
+
+안 해도 앱은 돈다(앱에 넣어 둔 예비본을 쓴다). 표에서 추천을 바꿔 보고 싶을 때만:
+
+1. supabase.com → 프로젝트 **dupilog** → **SQL Editor** → New query
+2. `supabase/migrations/0005_catalog.sql` 전부 붙여 넣고 Run
+3. 새 쿼리에 `supabase/migrations/0006_catalog_seed.sql` 전부 붙여 넣고 Run
+4. Table Editor → `recommendations`에서 문구 하나를 바꾼 뒤 앱을 껐다 켜면 해보기 탭 문구가 바뀐다
+
 ## 1. PC에서 최신 코드 받기
 
 PC의 dupilog 폴더에서 (명령 프롬프트 또는 PowerShell):

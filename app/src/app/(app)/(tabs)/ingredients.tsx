@@ -5,11 +5,11 @@ import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import { Illustration } from '@/components/Art';
 import { Chip, Screen, SectionGap, Text } from '@/components/ui';
 import { backend, type Experiment } from '@/data';
-import { INGREDIENTS, ingredientsFor, type Ingredient } from '@/data/ingredients';
-import { findProduct, productCount } from '@/data/products';
+import { allIngredients, findProduct, productCount, recommendFor, recommendedIngredients, useCatalogVersion } from '@/data/catalog';
+import type { Ingredient } from '@/data/ingredients';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import type { ScalpType } from '@/domain/scalpType';
-import { focusOf, SYMPTOM, SYMPTOMS, type SymptomKey } from '@/domain/symptoms';
+import { SYMPTOM, SYMPTOMS, type SymptomKey } from '@/domain/symptoms';
 import { color, palette, radius, space, type } from '@/theme/tokens';
 
 export default function IngredientsTab() {
@@ -25,12 +25,14 @@ export default function IngredientsTab() {
     }, []),
   );
 
-  const focus = focusOf(scalpType);
-  const forMe = ingredientsFor(focus);
+  const version = useCatalogVersion();
+  // 유형 → 추천 묶음 (Supabase recommendations 표)
+  const focus = recommendFor(scalpType).focus;
+  const forMe = recommendedIngredients(scalpType);
   const myProduct = findProduct(running?.product_name);
   const q = query.trim();
-  const list = useMemo(() => INGREDIENTS.filter((i) => (filter === 'all' || i.symptoms.includes(filter))
-    && (!q || i.name.includes(q) || i.en.toLowerCase().includes(q.toLowerCase()))), [filter, q]);
+  const list = useMemo(() => allIngredients().filter((i) => (filter === 'all' || i.symptoms.includes(filter))
+    && (!q || i.name.includes(q) || i.en.toLowerCase().includes(q.toLowerCase()))), [filter, q, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Screen>
@@ -81,7 +83,7 @@ export default function IngredientsTab() {
 
           <Text variant="headline">조심하면 좋은 성분</Text>
           <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>민감한 두피라면 피하는 게 좋아요</Text>
-          {INGREDIENTS.filter((i) => i.kind === 'caution').slice(0, 3).map((i) => (
+          {allIngredients().filter((i) => i.kind === 'caution').slice(0, 3).map((i) => (
             <Pressable key={i.key} onPress={() => router.push(`/ingredient/${i.key}`)} style={s.caution} accessibilityRole="button">
               <View style={s.bang}><Text variant="label" color={palette.rose} style={{ fontWeight: '700' }}>!</Text></View>
               <View style={{ flex: 1, gap: 2 }}>

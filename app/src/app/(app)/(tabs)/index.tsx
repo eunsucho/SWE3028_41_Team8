@@ -10,7 +10,8 @@ import { backend, type Experiment, type Observation } from '@/data';
 import { experimentProgress, formatShortDate, parseLocalDate, toLocalDateString } from '@/domain/experiment';
 import { daysSince, formatDate } from '@/domain/format';
 import { TYPE_NAME } from '@/domain/scalpDegree';
-import { changeWord, focusOf, isNoticeable, score100, SYMPTOM, SYMPTOMS, symptomDegrees, todayHeadline, verdictOf } from '@/domain/symptoms';
+import { recommendFor, useCatalogVersion } from '@/data/catalog';
+import { changeWord, isNoticeable, score100, SYMPTOM, SYMPTOMS, symptomDegrees, todayHeadline, verdictOf } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 const SHOW = 8;
@@ -19,6 +20,7 @@ const SHOW = 8;
 export default function Home() {
   const [list, setList] = useState<Observation[] | null>(null);
   const [exps, setExps] = useState<Experiment[]>([]);
+  useCatalogVersion();
 
   useFocusEffect(
     useCallback(() => {
@@ -52,7 +54,7 @@ export default function Home() {
 
   // 지금까지: 최근 기록 SHOW개 (오래된 순), 주목 두 가지
   const series = done.slice(0, SHOW).reverse();
-  const focus = focusOf(type);
+  const focus = recommendFor(type).focus;
   const bands: ChartBand[] = exps.flatMap((e) => {
     const idx = series.map((o, i) => ({ i, d: toLocalDateString(new Date(o.created_at)) })).filter(({ d }) => d >= e.start_at && d <= e.end_at).map(({ i }) => i);
     if (!idx.length) return [];

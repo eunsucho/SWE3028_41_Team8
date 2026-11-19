@@ -8,7 +8,8 @@ import { Button, NavBar, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type ExperimentDetail, type Observation } from '@/data';
 import { formatShortDate, parseLocalDate, summarizeExperiment } from '@/domain/experiment';
 import { TYPE_NAME } from '@/domain/scalpDegree';
-import { focusOf, score100, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
+import { recommendFor, useCatalogVersion } from '@/data/catalog';
+import { score100, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 type Tried = { exp: Experiment; line: string };
@@ -17,6 +18,7 @@ type Tried = { exp: Experiment; line: string };
 export default function Summary() {
   const [done, setDone] = useState<Observation[] | null>(null);
   const [tried, setTried] = useState<Tried[]>([]);
+  useCatalogVersion();
 
   useEffect(() => {
     backend.listObservations(200).then((l) => setDone(l.filter((o) => o.status === 'done' && o.result).reverse())).catch(() => setDone([]));
@@ -43,7 +45,7 @@ export default function Summary() {
   const first = done[0];
   const last = done[done.length - 1];
   const type = last.result?.scalp_type ?? 'normal';
-  const focus = focusOf(type);
+  const focus = recommendFor(type).focus;
   const today = todayHeadline(symptomDegrees(last.result));
   const range = `${formatShortDate(new Date(first.created_at))} ~ ${formatShortDate(new Date(last.created_at))}`;
   const pick = done.length > 10 ? done.filter((_, i) => i % Math.ceil(done.length / 10) === 0 || i === done.length - 1) : done;

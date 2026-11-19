@@ -7,9 +7,8 @@ import { Illustration, ILLUS_OF } from '@/components/Art';
 import { LineChart } from '@/components/LineChart';
 import { ScalpImage, ScalpThumb } from '@/components/ScalpImage';
 import { Button, Card, Divider, NavBar, Notice, Pill, Screen, SectionGap, Text } from '@/components/ui';
-import { INGREDIENT } from '@/data/ingredients';
-import { findProduct } from '@/data/products';
-import { changeWord, deltaLabel, focusOf, score100, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, verdictOf, type SymptomKey } from '@/domain/symptoms';
+import { findProduct, ingredient, recommendFor, useCatalogVersion } from '@/data/catalog';
+import { changeWord, deltaLabel, score100, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, verdictOf, type SymptomKey } from '@/domain/symptoms';
 import { backend, type ExperimentDetail, type Observation } from '@/data';
 import {
   BASELINE_TARGET,
@@ -35,6 +34,7 @@ export default function ExperimentScreen() {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [tab, setTab] = useState<'change' | 'photo'>('change');
   const [openInfo, setOpenInfo] = useState(false);
+  useCatalogVersion();
 
   const load = useCallback(() => {
     if (!id) return;
@@ -95,7 +95,7 @@ export default function ExperimentScreen() {
 
   const product = findProduct(exp.product_name);
   const lastDone = [...observations].reverse().find((o) => o.status === 'done' && o.result);
-  const focus = focusOf(lastDone?.result?.scalp_type);
+  const focus = recommendFor(lastDone?.result?.scalp_type).focus;
   const baseObs = observations.filter((o) => isBaseline.has(o.id) && o.status === 'done' && o.result);
   // 그래프 점: 시작(기준 평균) → 같은 조건 기록들
   const points = [
@@ -155,10 +155,10 @@ export default function ExperimentScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
                 {product.look.map((k, i) => (
                   <Pressable key={k} onPress={() => router.push(`/ingredient/${k}`)} style={[st.ing, i < product.look.length - 1 && st.ingDivider]} accessibilityRole="button">
-                    {INGREDIENT[k].icon ? <Image source={INGREDIENT[k].icon} style={{ width: 34, height: 34 }} /> : null}
+                    {ingredient(k)?.icon ? <Image source={ingredient(k)!.icon!} style={{ width: 34, height: 34 }} /> : null}
                     <View>
-                      <Text variant="bodyStrong">{INGREDIENT[k].name}</Text>
-                      <Text variant="caption" color={color.text.secondary}>{INGREDIENT[k].short}</Text>
+                      <Text variant="bodyStrong">{ingredient(k)?.name ?? k}</Text>
+                      <Text variant="caption" color={color.text.secondary}>{ingredient(k)?.short ?? ''}</Text>
                     </View>
                   </Pressable>
                 ))}

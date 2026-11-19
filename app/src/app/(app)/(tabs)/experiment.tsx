@@ -6,12 +6,11 @@ import { Illustration, ILLUS_OF, type ILLUS } from '@/components/Art';
 import { ExperimentFlipCard } from '@/components/ExperimentCard';
 import { Button, Pill, Screen, SectionGap, Text } from '@/components/ui';
 import { backend, type ChangeType, type Experiment, type ExperimentDetail } from '@/data';
-import { findProduct } from '@/data/products';
+import { findProduct, recommendFor, STEP_KEYS, useCatalogVersion, type StepKey } from '@/data/catalog';
 import { formatShortDate, parseLocalDate } from '@/domain/experiment';
-import { focusOf } from '@/domain/symptoms';
+import type { ScalpType } from '@/domain/scalpType';
 import { color, palette, radius, space } from '@/theme/tokens';
 
-type StepKey = 'habit' | 'ingredient' | 'pharmacy' | 'clinic';
 const STEPS: { key: StepKey; title: string; desc: string; art: keyof typeof ILLUS }[] = [
   { key: 'habit', title: '습관', desc: '감는 습관 바꾸기', art: 'dryer' },
   { key: 'ingredient', title: '성분', desc: '샴푸 바꾸기', art: 'dropper' },
@@ -25,6 +24,8 @@ const GAP = 14;
 export default function ExperimentTab() {
   const [list, setList] = useState<Experiment[] | null>(null);
   const [detail, setDetail] = useState<ExperimentDetail | null>(null);
+  const [scalpType, setScalpType] = useState<ScalpType | null>(null);
+  useCatalogVersion();
 
   useFocusEffect(
     useCallback(() => {
@@ -34,17 +35,21 @@ export default function ExperimentTab() {
         if (run) backend.getExperimentDetail(run.id).then(setDetail).catch(() => setDetail(null));
         else setDetail(null);
       }).catch(() => setList([]));
+      backend.listObservations(20).then((l) => setScalpType(l.find((o) => o.status === 'done' && o.result?.scalp_type)?.result?.scalp_type ?? null)).catch(() => {});
     }, []),
   );
 
   const running = list?.find((e) => e.status === 'running') ?? null;
   const past = list?.filter((e) => e.status !== 'running') ?? [];
   const lastDone = detail?.observations.filter((o) => o.status === 'done' && o.result).slice(-1)[0];
-  const focus = focusOf(lastDone?.result?.scalp_type)[0];
+  const focus = recommendFor(lastDone?.result?.scalp_type ?? scalpType).focus[0];
+  // 유형별 추천 (Supabase recommendations 표): 처음 권하는 단계와 한 줄
+  const rec = recommendFor(scalpType);
+  const startIndex = STEP_KEYS.indexOf(rec.startStep);
 
   const doneSteps = new Set(past.map((e) => STEP_OF[e.change_type]));
   const nowStep = running ? STEP_OF[running.change_type] : null;
-  const currentIndex = nowStep ? STEPS.findIndex((s) => s.key === nowStep) : doneSteps.has('habit') ? 1 : 0;
+  const currentIndex = nowStep ? STEPS.findIndex((s) => s.key === nowStep) : Math.max(startIndex, doneSteps.has('habit') ? 1 : 0);
 
   function openStep(k: StepKey) {
     if (k === 'habit') router.push({ pathname: '/experiments/new', params: { type: 'habit' } });
@@ -70,7 +75,9 @@ export default function ExperimentTab() {
 
       <View style={{ height: space.lg }} />
       <Text variant="title2">이렇게 하나씩 해봐요</Text>
-      <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>4주 해보고 그대로면 다음 단계로 넘어가요</Text>
+      <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>
+        {scalpType && !nowStep ? rec.message : '4주 해보고 그대로면 다음 단계로 넘어가요'}
+      </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }}
         contentContainerStyle={{ paddingHorizontal: space.lg }}

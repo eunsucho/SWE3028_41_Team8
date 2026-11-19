@@ -2,7 +2,7 @@
 
 이 문서 하나로 (1) 앱을 빌드해 APK를 만들고, (2) 모든 화면과 상태를 알고, (3) 모델 확률 한 줄이 화면의 어떤 글자·숫자가 되는지 끝까지 따라갈 수 있게 정리했다.
 
-- **기준 브랜치: `redesign/figma-v3`.** 기본 브랜치 `ui`에는 Figma 14페이지(11/16) 디자인이 아직 들어가 있지 않다. `ui`만 보면 "앱 화면이 Figma 08페이지에서 멈춰 있다"고 보이는데, 새 화면은 전부 이 브랜치에 있다. 넘기기 전에 `ui`로 합친다.
+- **기준 브랜치: `ui`.** Figma 14페이지(11/16) 디자인까지 모두 들어 있다. 한 번 촬영에 3장 찍는 방식은 보류해서 `feature/three-shot-median` 브랜치에만 있다.
 - 디자인 원본: Figma 파일 `ytyyR6IlhusXSk6LbqF2L0`, 페이지 **14 IA · 네비바 (11/16)**. 12·13페이지는 그 전 단계 시안이다(7절).
 - 계산식 원본: [screen-metrics.md](screen-metrics.md)(모델 → 두피 타입·정도·비교). 이 문서 4절은 그 위에 얹힌 **화면 표시층**(증상 5가지·판정 말·점수·문장)까지 이어 붙인다.
 - 입력 → 출력이 정말 그렇게 나오는지는 `shared/test-cases/`의 케이스 파일로 자동 검사한다. 숫자 하나라도 바꾸면 케이스 → 문서 → 코드 순서로 고친다.
@@ -32,7 +32,7 @@
 
 ### 1.2 Supabase
 
-1. 새 프로젝트 → SQL Editor에서 `supabase/migrations/0001` ~ `0004`를 **번호 순서대로 전부** 실행.
+1. 새 프로젝트 → SQL Editor에서 `supabase/migrations/0001` ~ `0006`을 **번호 순서대로 전부** 실행. 0005·0006(성분·제품·유형별 추천)을 빼도 앱은 돌지만, 앱에 넣어 둔 예비본을 쓰게 되어 추천·제품을 앱 업데이트 없이 바꿀 수 없다.
 2. Authentication → Email 켜기. 테스트 중엔 Confirm email을 꺼 두면 편하다.
 3. 카카오 로그인은 선택. 순서는 [setup.md 6절](setup.md).
 4. 권한 확인(선택): `supabase/tests/permissions_check.sql`.
@@ -176,7 +176,13 @@ login ─▶ consent ─▶ (tabs)
 | `experiments` | `title`, `change_type`, `product_name`, `start_at`, `end_at`, `schedule_days`(0=일), `status`(running/finished/stopped) | 앱 |
 | `experiment_baselines` | 기준 사진으로 쓴 기록 id | 앱 |
 | `profiles` | `nickname`, `consent` | 앱 |
+| `ingredients` | 성분 사전: `key`, `name`, `kind`(찾아볼/약국/조심할), `symptoms`, `short`, `what`, `grade`, `evidence`, `caution`, `pharmacy`, `doi`, `sort` | 대시보드에서 고침, 모두 읽기 |
+| `products` | `brand`, `name`, `full_ingredients`(전성분 원문), `source`, `active` | 대시보드, 모두 읽기 |
+| `product_ingredients` | 제품 ↔ 사전 성분 연결 (`product_id`, `ingredient_key`) | 대시보드, 모두 읽기 |
+| `recommendations` | 두피 유형 8종마다 `focus`(먼저 볼 증상 2개), `ingredient_keys`(추천 성분, 비우면 자동), `start_step`(습관/성분/약국/피부과), `message` | 대시보드, 모두 읽기 |
 | Storage `scalp` | `{user}/{observation}/original.jpg`, `heatmap_*.png` | 앱·서버 |
+
+카탈로그 4개 표(성분·제품·연결·추천)는 모든 사용자가 같이 보는 자료라 로그인 없이 읽히고, 쓰기는 대시보드·서비스 키만 된다. 앱은 켜질 때 한 번 읽어 폰에 저장하고, 못 읽으면 앱 예비본(`app/src/data/ingredients.ts`, `products.ts`, `catalog.ts`)을 쓴다. 대시보드에서 바꾼 내용은 다음에 앱을 켤 때 반영된다. 유형별 추천 묶음 확인: `select * from recommend('seborrheic');`
 
 `result`: `status`, `model_version`, `rule_version`, `quality`, `crop`, `items`(항목별 `probs`·`expected`·`grade`), `scalp_type`, `confidence`, `heatmaps`. 스키마 원본 `server/app/schemas.py` → `shared/openapi.json`.
 
@@ -250,17 +256,20 @@ login ─▶ consent ─▶ (tabs)
 | 한 줄 | `symptomHeadline(기준, 지금, 흔들림 기준, '시작할 때')` (4.5와 같은 문장 규칙) |
 | 주목 2항목 | 마지막 완료 기록의 대표 타입으로 고른다 (아래 표) |
 
-주목 프리셋 (`FOCUS_PRESET`):
+유형별 추천 (`recommendFor(유형)`, 원본은 Supabase `recommendations` 표, 예비본 `FOCUS_PRESET`·`BUNDLED_RECOMMENDATIONS`). 아래는 처음 넣어 둔 값이고 시작 단계·한 줄은 **임시값**:
 
-| 대표 타입 | 먼저 보는 두 가지 |
-| --- | --- |
-| 지성 | 기름기 · 뾰루지 |
-| 건성 | 각질 · 붉은기 |
-| 민감성 | 붉은기 · 각질 |
-| 비듬성 | 비듬 · 붉은기 |
-| 지루성 | 붉은기 · 기름기 |
-| 염증성 | 뾰루지 · 붉은기 |
-| 탈모성 · 양호 | 기름기 · 붉은기 |
+| 대표 타입 | 먼저 보는 두 가지 | 추천 성분 (주목 증상에 맞는 화장품 성분) | 시작 단계 |
+| --- | --- | --- | --- |
+| 지성 | 기름기 · 뾰루지 | 기름기·뾰루지 성분 | 습관 |
+| 건성 | 각질 · 붉은기 | 각질·붉은기 성분 | 습관 |
+| 민감성 | 붉은기 · 각질 | 붉은기·각질 성분 | 습관 |
+| 비듬성 | 비듬 · 붉은기 | 비듬균 줄이는 성분 등 | 성분 |
+| 지루성 | 붉은기 · 기름기 | 살리실산·판테놀·나이아신아마이드 | 성분 |
+| 염증성 | 뾰루지 · 붉은기 | 뾰루지·붉은기 성분 | 피부과 |
+| 탈모성 · 양호 | 기름기 · 붉은기 | 기름기·붉은기 성분 | 탈모성 피부과 · 양호 습관 |
+
+- 성분 탭 "{유형} 두피에 도움 돼요" 줄 = 추천 성분. 해보기 탭 4단계는 진행 중인 해보기가 없으면 시작 단계를 강조하고 그 위에 한 줄(`message`)을 보여준다.
+- 정확한 성분 목록은 `select * from recommend('유형');` 또는 `supabase/migrations/0006_catalog_seed.sql`.
 
 ### 4.7 해보기가 끝났을 때 결과 카드 (E1·E2)
 
@@ -316,7 +325,7 @@ login ─▶ consent ─▶ (tabs)
 | --- | --- | --- |
 | 한 번 촬영 장 수 | 1 (3장 중앙값은 보류, 브랜치 `feature/three-shot-median`) | 카메라 화면 |
 | 판정 말 경계 | 0.5 / 1.5 / 2.5 (단계 이름과 같음) | `verdictOf` → `degreeLevel` |
-| 주목 프리셋 | 4.6 표 | `FOCUS_PRESET` |
+| 유형별 추천 | 4.6 표 | Supabase `recommendations` 표 (예비본 `data/catalog.ts`) |
 | 기준 사진 권장 | 2번 촬영 | `BASELINE_TARGET` |
 | 분석 기다림 | 60초 넘으면 실패 안내, 15초 동안 `uploaded`에서 안 바뀌면 실패 안내 | analyzing/[id].tsx |
 | 홈 그래프 점 | 최근 8개 | `SHOW` (홈) |

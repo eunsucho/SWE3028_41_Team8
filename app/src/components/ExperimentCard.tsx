@@ -4,7 +4,8 @@ import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
 import type { Experiment, ExperimentDetail } from '@/data';
-import { INGREDIENT, type IngredientKey } from '@/data/ingredients';
+import { ingredient } from '@/data/catalog';
+import type { IngredientKey } from '@/data/ingredients';
 import type { Product } from '@/data/products';
 import { addDays, experimentProgress, formatShortDate, parseLocalDate, summarizeExperiment, toLocalDateString } from '@/domain/experiment';
 import { changeWord, score100, SYMPTOM, symptomDegrees, type SymptomKey } from '@/domain/symptoms';
@@ -101,12 +102,15 @@ function CardBack({ exp, detail, product, focus }: { exp: Experiment; detail: Ex
 
       {ings.length > 0 && (
         <View style={{ flexDirection: 'row', gap: 6, marginTop: space.sm }}>
-          {ings.slice(0, 2).map((k) => (
-            <View key={k} style={s.chip}>
-              {INGREDIENT[k].icon ? <Image source={INGREDIENT[k].icon} style={{ width: 18, height: 18 }} /> : null}
-              <Text variant="micro" style={{ fontWeight: '600' }}>{INGREDIENT[k].name}</Text>
-            </View>
-          ))}
+          {ings.slice(0, 2).map((k) => {
+            const ing = ingredient(k);
+            return ing ? (
+              <View key={k} style={s.chip}>
+                {ing.icon ? <Image source={ing.icon} style={{ width: 18, height: 18 }} /> : null}
+                <Text variant="micro" style={{ fontWeight: '600' }}>{ing.name}</Text>
+              </View>
+            ) : null;
+          })}
           {ings.length > 2 && <View style={s.chip}><Text variant="micro" color={color.text.secondary}>{`+${ings.length - 2}`}</Text></View>}
         </View>
       )}

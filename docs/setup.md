@@ -11,10 +11,11 @@
 ## 1. Supabase 프로젝트 만들기 (사람이 직접)
 
 1. supabase.com 가입 → New project. 지역은 **Northeast Asia (Seoul)**.
-2. SQL Editor에서 [supabase/migrations](../supabase/migrations)의 파일을 **번호 순서대로 전부** 붙여 넣고 실행한다 (0001 → 0004).
+2. SQL Editor에서 [supabase/migrations](../supabase/migrations)의 파일을 **번호 순서대로 전부** 붙여 넣고 실행한다 (0001 → 0006).
    - 0001: 표 4개(profiles, experiments, observations, experiment_baselines), RLS, 비공개 버킷 `scalp`, Realtime
-   - 0002 성능 인덱스 · 0003 행동 기록(events) · 0004 폰 안 분석이 결과를 쓰는 권한
-   - 이미 쓰던 프로젝트(dupilog)는 0001~0004가 들어가 있어 할 일이 없다.
+   - 0002 성능 인덱스 · 0003 행동 기록(events) · 0004 폰 안 분석이 결과를 쓰는 권한 · 0005 성분·제품·유형별 추천 표 · 0006 그 처음 데이터
+   - 이미 쓰던 프로젝트(dupilog)는 0005·0006만 실행하면 된다. 0006은 파일이 길어서(약 150KB) SQL Editor에 붙여 넣는 데 몇 초 걸린다.
+   - 이후 성분·제품·추천은 대시보드 Table Editor에서 고친다. 앱은 다음에 켤 때 반영한다.
 3. Project Settings → API에서 세 값을 확인한다.
    - Project URL
    - `anon` public key → 앱에 넣는다
