@@ -4,7 +4,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as jpeg from 'jpeg-js';
 import type { TfliteModel } from 'react-native-fast-tflite';
 
-import meta from '../../assets/models/ordinal_hairmix.json';
+import meta from '../../assets/models/ordinal_hairmix_int8dyn.json';
 import { base64ToArrayBuffer } from '@/data/image';
 import type { DeviceModel, ModelInput } from './model';
 import { ANALYSIS_SIZE } from './quality';
@@ -22,7 +22,7 @@ export class TfliteScalpModel implements DeviceModel {
           // 맨 위 import로 두면 Expo Go(네이티브 모듈 없음)와 Jest(.tflite 못 읽음)에서 바로 깨진다
           /* eslint-disable @typescript-eslint/no-require-imports */
           const { loadTensorflowModel } = require('react-native-fast-tflite') as typeof import('react-native-fast-tflite');
-          return await loadTensorflowModel(require('../../assets/models/ordinal_hairmix.tflite'), []);
+          return await loadTensorflowModel(require('../../assets/models/ordinal_hairmix_int8dyn.tflite'), []);
           /* eslint-enable @typescript-eslint/no-require-imports */
         } catch (e) {
           this.loading = null; // 다음 분석 때 다시 시도

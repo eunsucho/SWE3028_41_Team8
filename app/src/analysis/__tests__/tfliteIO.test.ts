@@ -1,4 +1,5 @@
-import meta from '../../../assets/models/ordinal_hairmix.json';
+import cropCases from '../../../../shared/test-cases/model_crop.json';
+import meta from '../../../assets/models/ordinal_hairmix_int8dyn.json';
 import { ITEM_ORDER } from '@/domain/items';
 import { validateProbs } from '../result';
 import { CIRCLE_FILL_MAX, LENS_INSET, litFill, MODEL_H, MODEL_W, modelCrop, outputToProbs, rgbaToModelInput } from '../tfliteIO';
@@ -23,6 +24,17 @@ describe('litFill', () => {
 
   it('모두 어두우면 0이다', () => {
     expect(litFill(grayImage(32, 24, () => false), 32)).toBe(0);
+  });
+});
+
+describe('modelCrop (서버와 같은 케이스: shared/test-cases/model_crop.json)', () => {
+  it('기준값이 케이스 파일과 같다', () => {
+    expect(CIRCLE_FILL_MAX).toBe(cropCases.circle_fill_max);
+    expect(LENS_INSET).toBe(cropCases.lens_inset);
+  });
+
+  it.each(cropCases.cases)('$name', ({ crop, fill, expected }) => {
+    expect(modelCrop(crop, fill)).toEqual(expected);
   });
 });
 
@@ -67,7 +79,7 @@ describe('outputToProbs', () => {
   });
 });
 
-describe('모델 약속 (ordinal_hairmix.json)', () => {
+describe('모델 약속 (ordinal_hairmix_int8dyn.json)', () => {
   it('입력 크기와 항목이 앱과 맞다', () => {
     expect(meta.input.shape).toEqual([1, MODEL_H, MODEL_W, 3]);
     expect([...meta.output.item_order].sort()).toEqual([...ITEM_ORDER].sort());

@@ -1,5 +1,5 @@
 // TFLite 모델 입력·출력 변환 (네이티브 없이 테스트할 수 있는 순수 함수만).
-// 모델 약속: tools/model-convert/README.md, assets/models/ordinal_hairmix.json
+// 모델 약속: tools/model-convert/README.md, assets/models/ordinal_hairmix_int8dyn.json
 import { DARK_LEVEL, type Crop } from './quality';
 
 /** 모델 입력 크기 (학습 사진과 같은 640×480, 가로) */

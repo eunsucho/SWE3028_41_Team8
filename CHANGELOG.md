@@ -10,9 +10,13 @@
 - 폰 안 실제 모델 `TfliteScalpModel` (`react-native-fast-tflite`). 렌즈 원 안의 4:3 영역을 640×480으로 잘라 넣는다
 - 켜고 끄는 설정 `EXPO_PUBLIC_DEVICE_MODEL=tflite`. 비우면 지금처럼 가짜 모델이라 Expo Go 링크는 그대로 돈다
 - `eas.json` `development` 프로필 (개발용 빌드, tflite 켜짐), `expo-dev-client`
+- 서버(예비)에도 같은 모델: `server/vision/ordinal_hairmix.py` (`.pt` 그대로, `ANALYZER=vision.ordinal_hairmix:OrdinalHairmix`). torch·timm은 `requirements-model.txt`로 따로 (가짜 분석기만 쓰면 설치 안 해도 됨), Docker는 `--build-arg WITH_MODEL=1`
+- 모델 구조·정규화를 서버와 변환 스크립트가 같이 쓰는 `server/vision/ordinal_hairmix_net.py`, 모델 입력 자르기 공용 케이스 `shared/test-cases/model_crop.json` (앱 Jest·서버 pytest가 함께 검증)
+
+- 앱은 비전팀이 양자화한 `ordinal_hairmix_int8dyn.tflite`(4MB, dynamic int8)를 쓴다. 입력·출력은 FP32와 같아 코드는 그대로, FP32 대비 기대값 차이 ≤ 0.018단계(합성 입력). 결과 버전 `ordinal-hairmix-pvtv2b0-e11-int8dyn` (서버 원본은 `…-e11`)
 
 ### 주의
-- 모델 파일(14MB)이 번들에 들어가 Expo Update 크기도 그만큼 커진다 (한 번 받으면 캐시)
+- 모델 파일(4MB)이 번들에 들어가 Expo Update 크기도 그만큼 커진다 (한 번 받으면 캐시). FP32 파일은 참조하지 않아 번들에 안 들어간다
 - 원본 `.pt`는 Git에 올리지 않는다 (`.gitignore`)
 
 ## 2026-11-19 (5) — 앨범에서 사진 올리기

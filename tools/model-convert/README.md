@@ -2,6 +2,8 @@
 
 비전 팀 체크포인트(`.pt`)를 폰에서 도는 `.tflite`로 바꾸고, 결과가 같은지 확인한다. ONNX를 거치지 않는다(litert-torch, 옛 이름 ai-edge-torch).
 
+모델 구조·정규화·출력 순서는 서버 분석기와 같은 파일 [server/vision/ordinal_hairmix_net.py](../../server/vision/ordinal_hairmix_net.py)에서 가져온다. 바꿀 땐 그 파일만 고친다.
+
 ## 모델 약속
 
 | | 값 |

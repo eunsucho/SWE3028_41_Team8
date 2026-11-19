@@ -10,53 +10,30 @@ ONNX를 거치지 않고 litert-torch(옛 이름 ai-edge-torch)로 바로 변환
                   출력 [1, 6, 4] 항목별 [정상, 경미, 중등도, 중증] 확률 (softmax 포함)
 - <이름>.json   : 모델 버전, 입력 크기, 출력 항목 순서 (앱이 이 순서로 짝지어야 한다)
 
+모델 구조·정규화·출력 순서는 서버 분석기와 같은 파일(server/vision/ordinal_hairmix_net.py)에서 가져온다.
 모델 안에 넣은 것: NHWC→NCHW, ImageNet mean/std 정규화, 6×4 softmax.
 앱은 렌즈 안 4:3 영역을 640×480으로 잘라 RGB 0~255 값만 넣으면 된다.
 """
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 
 # timm의 합쳐진 attention(scaled_dot_product_attention)은 TFLite로 깔끔히 안 바뀔 수 있어 끈다.
 # timm을 import하기 전에 설정해야 한다.
 os.environ.setdefault("TIMM_FUSED_ATTN", "0")
 
-import argparse
-import json
-from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server"))
 
-import numpy as np
-import timm
-import torch
-from torch import nn
+import argparse  # noqa: E402
+import json  # noqa: E402
 
-H, W = 480, 640
-MEAN = (0.485, 0.456, 0.406)  # ImageNet
-STD = (0.229, 0.224, 0.225)
-# 체크포인트의 tasks 순서 = 모델 출력 순서. server/app/schemas.py ITEM_KEYS와 같다.
-# (앱 app/src/domain/items.ts ITEM_ORDER는 화면 순서라 다르다. 그걸로 짝지으면 안 된다)
-TASKS_KO = ["미세각질", "피지과다", "모낭사이홍반", "모낭홍반농포", "비듬", "탈모"]
-ITEM_KEYS = [
-    "micro_keratin",
-    "excess_sebum",
-    "inter_follicular_erythema",
-    "follicular_pustule",
-    "dandruff",
-    "hair_loss",
-]
-LEVELS = 4
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from torch import nn  # noqa: E402
 
-
-class ScalpNet(nn.Module):
-    """학습 때 구조: timm 백본(분류 head 없음) + Linear(특징 → 6×4)"""
-
-    def __init__(self, model_name: str):
-        super().__init__()
-        self.backbone = timm.create_model(model_name, pretrained=False, num_classes=0)
-        self.head = nn.Linear(self.backbone.num_features, len(ITEM_KEYS) * LEVELS)
-
-    def forward(self, x):
-        return self.head(self.backbone(x))
+from vision.ordinal_hairmix_net import H, LEVELS, OUTPUT_ORDER, W, ScalpNet, load_checkpoint, normalize  # noqa: E402
 
 
 class Deployable(nn.Module):
@@ -65,29 +42,11 @@ class Deployable(nn.Module):
     def __init__(self, net: ScalpNet):
         super().__init__()
         self.net = net
-        self.register_buffer("mean", torch.tensor(MEAN).view(1, 3, 1, 1) * 255)
-        self.register_buffer("std", torch.tensor(STD).view(1, 3, 1, 1) * 255)
 
     def forward(self, x):
-        x = x.permute(0, 3, 1, 2)
-        x = (x - self.mean) / self.std
-        logits = self.net(x).view(-1, len(ITEM_KEYS), LEVELS)
+        x = normalize(x.permute(0, 3, 1, 2))
+        logits = self.net(x).view(-1, len(OUTPUT_ORDER), LEVELS)
         return torch.softmax(logits, dim=-1)
-
-
-def load_checkpoint(path: Path) -> tuple[ScalpNet, dict]:
-    # weights_only=True: 텐서·기본 자료형만 읽는다 (임의 코드 실행 없음)
-    ckpt = torch.load(path, map_location="cpu", weights_only=True)
-    tasks = list(ckpt.get("tasks", []))
-    if tasks and tasks != TASKS_KO:
-        raise SystemExit(f"체크포인트 tasks 순서가 예상과 다르다: {tasks}")
-    net = ScalpNet(ckpt["model_name"])
-    net.load_state_dict(ckpt["model"], strict=True)  # 빠지거나 남는 가중치가 있으면 여기서 멈춘다
-    net.eval()
-    args = ckpt.get("args", {})
-    if list(args.get("img_size", [H, W])) != [H, W]:
-        raise SystemExit(f"학습 입력 크기가 {args.get('img_size')}다. H, W를 맞출 것")
-    return net, ckpt
 
 
 def load_images(folder: Path, limit: int = 8) -> list[np.ndarray]:
@@ -154,8 +113,8 @@ def main():
         "file": tfl.name,
         "input": {"shape": [1, H, W, 3], "dtype": "float32", "layout": "NHWC", "range": "RGB 0-255",
                   "normalization": "ImageNet mean/std (모델 안에 포함)"},
-        "output": {"shape": [1, len(ITEM_KEYS), LEVELS], "meaning": "softmax 확률 [정상, 경미, 중등도, 중증]",
-                   "item_order": ITEM_KEYS},
+        "output": {"shape": [1, len(OUTPUT_ORDER), LEVELS], "meaning": "softmax 확률 [정상, 경미, 중등도, 중증]",
+                   "item_order": OUTPUT_ORDER},
         "source": {"checkpoint": args.checkpoint.name, "model_name": ckpt["model_name"], "epoch": ckpt.get("epoch"),
                    "train_name": ckpt.get("args", {}).get("name")},
         "check": {"max_abs_diff": worst, "grade_mismatch": grade_mismatch, "inputs": len(inputs), "ops": ops},
