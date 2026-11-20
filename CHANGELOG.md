@@ -2,6 +2,16 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-20 (3) — USB 현미경 실시간 화면
+
+### 추가
+- 로컬 Expo 모듈 `app/modules/usb-camera` (안드로이드 전용, UVCAndroid 1.0.13): USB(UVC) 카메라를 USB Host API로 직접 열어 실시간 화면·촬영. 폰이 USB 카메라를 일반 카메라로 인식하지 않아도 된다
+- 촬영 화면: USB 카메라가 꽂혀 있으면 자동으로 USB 화면, 위쪽 버튼으로 폰 카메라와 바꾸기. 찍은 뒤 흐름은 같다 (`photo_taken`에 `source: usb|phone`)
+- 개발 빌드·APK에서만 동작. Expo Go·iOS·웹은 지금처럼 폰 카메라만
+
+### 변경
+- `app.json` `android.blockedPermissions`: 라이브러리가 붙이는 `MANAGE_EXTERNAL_STORAGE`·`WRITE_EXTERNAL_STORAGE`·`FOREGROUND_SERVICE` 제거
+
 ## 2026-11-20 — 비전팀 실제 모델(TFLite) 연결
 
 ### 추가

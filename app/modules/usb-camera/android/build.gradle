@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.dupilog'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.usbcamera"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // UVC(USB Video Class) 카메라를 USB Host API로 직접 연다. Apache-2.0, Maven Central
+  // https://github.com/shiyinghan/UVCAndroid
+  implementation 'com.herohan:UVCAndroid:1.0.13'
+}

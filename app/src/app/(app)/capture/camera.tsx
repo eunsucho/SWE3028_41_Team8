@@ -8,11 +8,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { Button, Screen, Text } from '@/components/ui';
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
+import { USB_STATUS_TEXT, UsbCameraView, useUsbDevices, type UsbCameraHandle, type UsbStatus } from '@/capture/usbCamera';
 import { backend } from '@/data';
 import { pickLargestPictureSize } from '@/domain/camera';
 import { color, palette, space } from '@/theme/tokens';
 
-// 지금은 Expo Go에서 돌아가는 expo-camera. 수동 초점·노출 고정이 필요해지면 dev build + VisionCamera로 바꾼다 (docs/adr/0004).
+// 폰 카메라는 expo-camera. USB 현미경(UVC)이 꽂혀 있으면 자동으로 USB 화면으로 바꾼다 (안드로이드 개발·APK 빌드만, src/capture/usbCamera.tsx).
 export default function Camera() {
   const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
@@ -22,6 +23,14 @@ export default function Camera() {
   const [torch, setTorch] = useState(false);
   const [pictureSize, setPictureSize] = useState<string | undefined>();
   const web = Platform.OS === 'web';
+
+  // USB 카메라: 꽂혀 있으면 기본으로 USB 화면, 사용자가 '폰 카메라'를 고르면 폰 카메라
+  const usbDevices = useUsbDevices();
+  const usbRef = useRef<UsbCameraHandle>(null);
+  const [usbStatus, setUsbStatus] = useState<UsbStatus>('searching');
+  const [preferPhone, setPreferPhone] = useState(false);
+  const useUsb = usbDevices.length > 0 && !preferPhone;
+  const canShoot = useUsb ? usbStatus === 'streaming' : ready;
 
   // 가장 선명한 사진 크기로 찍는다 (기본값은 기기에 따라 낮을 수 있음)
   async function onReady() {
@@ -64,13 +73,19 @@ export default function Camera() {
   }
 
   async function shoot() {
-    if (!ref.current || !ready || busy) return;
+    if (!canShoot || busy) return;
     setBusy(true);
+    setPickError(null);
     try {
-      const photo = await ref.current.takePictureAsync({ quality: 1 });
+      const photo = useUsb
+        ? await usbRef.current?.takePicture()
+        : await ref.current?.takePictureAsync({ quality: 1 });
+      if (!photo) return;
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-      backend.track('photo_taken');
+      backend.track('photo_taken', { source: useUsb ? 'usb' : 'phone' });
       router.replace({ pathname: '/capture/tags', params: { ...params, uri: photo.uri } });
+    } catch {
+      setPickError('사진을 찍지 못했어요. 다시 눌러 주세요');
     } finally {
       setBusy(false);
     }
@@ -78,22 +93,42 @@ export default function Camera() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} pictureSize={pictureSize} onCameraReady={onReady} />
+      {useUsb ? (
+        <UsbCameraView ref={usbRef} style={StyleSheet.absoluteFill}
+          onStatus={setUsbStatus} onError={() => setUsbStatus('closed')} />
+      ) : (
+        <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} pictureSize={pictureSize} onCameraReady={onReady} />
+      )}
       <SafeAreaView style={s.overlay} edges={['top', 'bottom']}>
         <View style={s.top}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.round}>
             <Icon name="close" color="#fff" size={20} />
           </Pressable>
-          <Pressable onPress={() => setTorch(!torch)} hitSlop={12} accessibilityRole="button"
-            style={[s.pill, torch && { backgroundColor: palette.yellow }]}>
-            <Text variant="label" color={torch ? palette.ink : '#fff'} style={{ fontWeight: '700' }}>{torch ? '조명 켜짐' : '조명 켜기'}</Text>
-          </Pressable>
+          <View style={s.topRight}>
+            {usbDevices.length > 0 && (
+              <Pressable onPress={() => setPreferPhone(!preferPhone)} hitSlop={12} accessibilityRole="button" style={s.pill}>
+                <Text variant="label" color="#fff" style={{ fontWeight: '700' }}>{useUsb ? '폰 카메라로' : 'USB 카메라로'}</Text>
+              </Pressable>
+            )}
+            {!useUsb && (
+              <Pressable onPress={() => setTorch(!torch)} hitSlop={12} accessibilityRole="button"
+                style={[s.pill, torch && { backgroundColor: palette.yellow }]}>
+                <Text variant="label" color={torch ? palette.ink : '#fff'} style={{ fontWeight: '700' }}>{torch ? '조명 켜짐' : '조명 켜기'}</Text>
+              </Pressable>
+            )}
+          </View>
         </View>
         <View style={{ alignItems: 'center', gap: space.md }}>
           <View style={s.frame} pointerEvents="none" />
           <View style={s.hint}>
-            <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>렌즈를 두피에 살짝 대 주세요</Text>
-            <Text variant="caption" color="rgba(255,255,255,0.75)" style={{ textAlign: 'center' }}>털이 또렷해지면 눌러요. 떨어지면 흐려져요</Text>
+            {useUsb && usbStatus !== 'streaming' ? (
+              <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>{USB_STATUS_TEXT[usbStatus]}</Text>
+            ) : (
+              <>
+                <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>렌즈를 두피에 살짝 대 주세요</Text>
+                <Text variant="caption" color="rgba(255,255,255,0.75)" style={{ textAlign: 'center' }}>털이 또렷해지면 눌러요. 떨어지면 흐려져요</Text>
+              </>
+            )}
           </View>
         </View>
         <View style={s.bottom}>
@@ -113,8 +148,8 @@ export default function Camera() {
               </Pressable>
               <Text variant="micro" color="rgba(255,255,255,0.8)">앨범</Text>
             </View>
-            <Pressable onPress={shoot} disabled={!ready || busy} accessibilityRole="button" accessibilityLabel="촬영"
-              style={[s.shutter, (!ready || busy) && { opacity: 0.5 }]}>
+            <Pressable onPress={shoot} disabled={!canShoot || busy} accessibilityRole="button" accessibilityLabel="촬영"
+              style={[s.shutter, (!canShoot || busy) && { opacity: 0.5 }]}>
               <View style={s.shutterInner} />
             </Pressable>
             <View style={s.side} />
@@ -128,6 +163,7 @@ export default function Camera() {
 const s = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'space-between' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
+  topRight: { flexDirection: 'row', gap: space.xs },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.15)' },
   frame: { width: '72%', aspectRatio: 1, borderRadius: 999, borderWidth: 3, borderColor: palette.violetSoft },
