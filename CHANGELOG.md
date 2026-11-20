@@ -2,6 +2,14 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-20 (2) — 앱 아이콘
+
+### 변경
+- Expo 기본 아이콘 → Figma 12페이지 "Character · 앱 아이콘 · 세 올이 각각 한 색" (흰 배경, 검은 캐릭터, 머리카락 보라·노랑·분홍)
+- `icon.png` 1024(iOS·기본, 알파 없음), `android-icon-foreground/background.png` 512(적응형, 캐릭터는 가운데 72dp 안·몸통은 아래 끝까지), `android-icon-monochrome.png`(Android 13 테마 아이콘, 얼굴 선은 구멍), `favicon.png` 48
+- Android 적응형 배경색 `#E6F4FE` → `#FFFFFF`
+- 아이콘은 Expo Go·Expo Update로는 안 바뀌고, APK(개발 빌드 포함)를 새로 빌드해야 보인다
+
 ## 2026-11-20 — 비전팀 실제 모델(TFLite) 연결
 
 ### 추가
