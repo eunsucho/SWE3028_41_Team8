@@ -91,7 +91,14 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       update: (patch) => updateResult(obs.id, patch),
     }).catch(async (e) => {
       // 결과 쓰기 권한이 아직 없으면 예비 서버로 넘긴다
-      if (isPermissionDenied(e)) await requestAnalysis({ observation_id: obs.id, image_path: obs.image_path }, await token()).catch(() => {});
+      if (isPermissionDenied(e)) {
+        await requestAnalysis({ observation_id: obs.id, image_path: obs.image_path }, await token()).catch(() => {});
+        return;
+      }
+      // 폰 안 분석 실패 이유를 남긴다 (기록은 server_error가 됨). 원인을 기기 없이 events 표에서 볼 수 있게
+      const message = e instanceof Error ? e.message : String(e);
+      await sb.from('events').insert({ name: 'analysis_failed', props: { observation_id: obs.id, message: message.slice(0, 300) } })
+        .then(() => {}, () => {});
     });
   }
 

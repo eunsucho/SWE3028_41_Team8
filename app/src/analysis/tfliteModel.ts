@@ -22,7 +22,12 @@ export class TfliteScalpModel implements DeviceModel {
           // 맨 위 import로 두면 Expo Go(네이티브 모듈 없음)와 Jest(.tflite 못 읽음)에서 바로 깨진다
           /* eslint-disable @typescript-eslint/no-require-imports */
           const { loadTensorflowModel } = require('react-native-fast-tflite') as typeof import('react-native-fast-tflite');
-          return await loadTensorflowModel(require('../../assets/models/ordinal_hairmix_int8dyn.tflite'), []);
+          // fast-tflite 3.0.1(안드로이드)은 모델을 URL(path)로만 읽는다. 개발 빌드는 Metro의 http 주소라 되지만,
+          // 혼자 도는 APK에서는 require가 스킴 없는 리소스 이름이라 실패한다 → expo-asset으로 폰 캐시에 꺼내 file:// 주소로 넘긴다
+          const { Asset } = require('expo-asset') as typeof import('expo-asset');
+          const asset = await Asset.fromModule(require('../../assets/models/ordinal_hairmix_int8dyn.tflite')).downloadAsync();
+          const url = asset.localUri ?? asset.uri;
+          return await loadTensorflowModel({ url }, []);
           /* eslint-enable @typescript-eslint/no-require-imports */
         } catch (e) {
           this.loading = null; // 다음 분석 때 다시 시도
