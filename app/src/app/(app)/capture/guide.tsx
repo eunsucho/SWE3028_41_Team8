@@ -8,7 +8,7 @@ import { backend } from '@/data';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 // Figma 촬영 가이드 v2 (K·G 화면): 한 장에 하나씩, 그림 + 짧은 말. 넘기면서 본다.
-// 촬영은 USB 현미경으로만 한다 (2026-11-22). 3단계 그림은 팀 현미경 사진에 배율 조절 부분 화살표로 바꿀 예정
+// 촬영은 USB 현미경으로만 한다 (2026-11-22). 3단계 그림 = 팀 현미경 사진 + 배율 조절 링(은색 홈 부분) 회전 화살표
 const GUIDE = [
   {
     img: require('../../../../assets/guide/spot.png'),
