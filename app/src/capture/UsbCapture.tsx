@@ -11,8 +11,11 @@ import { Icon } from '@/components/Icon';
 import { Text } from '@/components/ui';
 import { backend } from '@/data';
 import { palette, space } from '@/theme/tokens';
-import { autoCaptureState, FOCUS_TEXT, trimSamples, type AutoState, type FrameSample } from './autoCapture';
+import { AUTO_CAPTURE, autoCaptureState, FOCUS_TEXT, trimSamples, type AutoState, type FrameSample } from './autoCapture';
 import { USB_STATUS_TEXT, UsbCameraView, type UsbCameraHandle, type UsbStatus } from './usbCamera';
+
+/** 테스트 빌드(eas.json usb-test)에서만 선명도 숫자를 보여 준다. 자동 촬영 기준값을 실제 현미경에 맞추는 용도 */
+const SHOW_NUMBERS = process.env.EXPO_PUBLIC_USB_DEBUG === '1';
 
 type Props = {
   /** 찍은 사진 → 다음 단계(감은 시간·태그) */
@@ -33,6 +36,7 @@ export function UsbCapture({ onCaptured, onSwitchToPhone, onPickFromLibrary, mes
   const [autoOn, setAutoOn] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [numbers, setNumbers] = useState<{ sharpness: number; peak: number; brightness: string } | null>(null);
   const streaming = status === 'streaming';
 
   const shoot = useCallback(async (how: 'auto' | 'shutter' | 'snap') => {
@@ -60,6 +64,10 @@ export function UsbCapture({ onCaptured, onSwitchToPhone, onPickFromLibrary, mes
     samples.current = trimSamples([...samples.current, { t: now, sharpness, brightness }], now);
     const state = autoCaptureState(samples.current);
     setAuto(state);
+    if (SHOW_NUMBERS) {
+      const peak = samples.current.reduce((m, x) => Math.max(m, x.sharpness), 0);
+      setNumbers({ sharpness: Math.round(sharpness), peak: Math.round(peak), brightness: brightness.toFixed(2) });
+    }
     if (autoOn && state.ready && !busyRef.current) shoot('auto');
   }, [autoOn, shoot]);
 
@@ -107,6 +115,11 @@ export function UsbCapture({ onCaptured, onSwitchToPhone, onPickFromLibrary, mes
                 <View style={s.meterMark} />
               </View>
             </View>
+          )}
+          {streaming && numbers && (
+            <Text variant="micro" color={palette.yellow} style={{ textAlign: 'center' }}>
+              {`[테스트] 선명도 ${numbers.sharpness} · 이번 최고 ${numbers.peak} · 밝기 ${numbers.brightness} · 기준 ${AUTO_CAPTURE.SHARP_MIN}`}
+            </Text>
           )}
           <View style={s.hint}>
             <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>{hint}</Text>
