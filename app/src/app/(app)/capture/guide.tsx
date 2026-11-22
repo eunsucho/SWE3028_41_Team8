@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
-import { usbCameraSupported } from '@/capture/usbCamera';
 import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 // Figma 촬영 가이드 v2 (K·G 화면): 한 장에 하나씩, 그림 + 짧은 말. 넘기면서 본다.
-const STEPS = [
+// 촬영은 USB 현미경으로만 한다 (2026-11-22). 3단계 그림은 팀 현미경 사진에 배율 조절 부분 화살표로 바꿀 예정
+const GUIDE = [
   {
     img: require('../../../../assets/guide/spot.png'),
     title: '양쪽 귀를 이은 선의\n한가운데',
@@ -23,37 +23,18 @@ const STEPS = [
     tags: ['가르마'],
   },
   {
-    img: require('../../../../assets/guide/lens.png'),
-    title: '렌즈를 두피에\n살짝 붙여요',
-    body: '렌즈가 떠 있으면 흐리게 찍혀요. 두피에 닿게 대고, 흔들리지 않게 잡아요.',
-    tags: ['밀착'],
+    img: require('../../../../assets/guide/usb-focus.png'),
+    title: '두피에 대고\n배율을 조절해요',
+    body: '현미경 끝을 두피에 대고 배율을 천천히 돌려요. 털과 모공이 또렷해지면 멈춰요. 촬영 화면에 "선명해요"가 보이면 맞은 거예요.',
+    tags: ['밀착', '배율 조절'],
   },
   {
     img: require('../../../../assets/guide/hold.png'),
-    title: '털이 또렷해지면\n버튼을 눌러요',
-    body: '감은 지 비슷한 시간에 찍어야 비교가 정확해요. 흐리거나 어두우면 다시 찍어 달라고 알려드려요.',
+    title: '또렷할 때\n촬영 버튼을 눌러요',
+    body: '흔들리지 않게 잡고 화면의 촬영 버튼을 눌러요. 감은 지 비슷한 시간에 찍어야 비교가 정확해요.',
     tags: ['같은 조건'],
   },
 ];
-
-// USB 현미경을 쓰는 앱(안드로이드 개발·APK 빌드)은 3·4단계를 현미경 기준으로 바꾼다
-const USB_STEPS = [
-  STEPS[0],
-  STEPS[1],
-  {
-    img: require('../../../../assets/guide/usb-focus.png'),
-    title: '은색 링을 돌려\n초점을 맞춰요',
-    body: '현미경 끝을 두피에 대고, 몸통의 은색 링을 천천히 돌려요. 털과 모공이 가장 또렷해지는 지점이 있어요. 촬영 화면의 선명도 막대가 가장 길 때예요.',
-    tags: ['밀착', '은색 링'],
-  },
-  {
-    img: require('../../../../assets/guide/hold.png'),
-    title: '선명할 때 멈추면\n자동으로 찍혀요',
-    body: '또렷해진 상태로 1초쯤 가만히 있으면 알아서 찍어요. 셔터를 직접 눌러도 돼요. 감은 지 비슷한 시간에 찍어야 비교가 정확해요.',
-    tags: ['자동 촬영', '같은 조건'],
-  },
-];
-const GUIDE = usbCameraSupported ? USB_STEPS : STEPS;
 
 export default function Guide() {
   const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();

@@ -52,7 +52,8 @@
           "microphonePermission": false
         }
       ],
-      "react-native-fast-tflite"
+      "react-native-fast-tflite",
+      "./modules/usb-camera/app.plugin.js"
     ],
     "scheme": "dupilog",
     "experiments": {

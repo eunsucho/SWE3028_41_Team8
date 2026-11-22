@@ -1,54 +1,47 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Haptics from 'expo-haptics';
+import { useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { Linking, View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
 import { Button, Screen, Text } from '@/components/ui';
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
 import { UsbCapture } from '@/capture/UsbCapture';
-import { useUsbDevices } from '@/capture/usbCamera';
-import { backend } from '@/data';
-import { pickLargestPictureSize } from '@/domain/camera';
-import { color, palette, space } from '@/theme/tokens';
+import { usbCameraSupported, useUsbDevices } from '@/capture/usbCamera';
+import { color, space } from '@/theme/tokens';
 
-// 폰 카메라는 expo-camera. USB 현미경(UVC)이 꽂혀 있으면 USB 촬영 화면(src/capture/UsbCapture.tsx)으로 바꾼다 (안드로이드 개발·APK 빌드만).
+// 촬영은 USB 현미경으로만 한다 (폰 카메라 촬영은 2026-11-22에 뺐다). 현미경 화면은 src/capture/UsbCapture.tsx.
+// USB 기능은 안드로이드 개발·APK 빌드에만 있다. Expo Go·iOS·웹에서는 찍어 둔 사진 올리기만 된다.
+// 카메라 권한: 안드로이드는 USB 카메라를 열 때도 카메라 권한이 있어야 한다.
 export default function Camera() {
   const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
-  const ref = useRef<CameraView>(null);
-  const [ready, setReady] = useState(false);
+  const devices = useUsbDevices(usbCameraSupported);
   const [busy, setBusy] = useState(false);
-  const [torch, setTorch] = useState(false);
-  const [pictureSize, setPictureSize] = useState<string | undefined>();
-  const web = Platform.OS === 'web';
-
-  // USB 현미경이 꽂혀 있으면 기본으로 USB 화면. '폰 카메라로'를 누르면 폰 카메라
-  const usbDevices = useUsbDevices();
-  const [preferPhone, setPreferPhone] = useState(false);
-  const useUsb = usbDevices.length > 0 && !preferPhone;
-
-  // 가장 선명한 사진 크기로 찍는다 (기본값은 기기에 따라 낮을 수 있음)
-  async function onReady() {
-    setReady(true);
-    if (web || !ref.current) return;
-    const sizes = await ref.current.getAvailablePictureSizesAsync().catch(() => [] as string[]);
-    setPictureSize(pickLargestPictureSize(sizes));
-  }
-
   const [pickError, setPickError] = useState<string | null>(null);
 
-  /** 앨범에서 사진 한 장 고르기 (현미경 앱·USB 카메라로 찍어 둔 사진 등). 고르면 촬영과 같은 다음 단계로 */
+  const next = (uri: string) => router.replace({ pathname: '/capture/tags', params: { ...params, uri } });
+
+  /** 앨범에서 사진 한 장 고르기 (현미경 전용 앱으로 찍어 둔 사진 등). 고르면 촬영과 같은 다음 단계로 */
   async function pickFromLibrary() {
     if (busy) return;
     setBusy(true);
     setPickError(null);
     const r = await pickPhoto();
     setBusy(false);
-    if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { ...params, uri: r.uri } });
+    if (r.kind === 'picked') next(r.uri);
     else if (r.kind === 'denied' || r.kind === 'error') setPickError(PICK_MESSAGE[r.kind]);
+  }
+
+  if (!usbCameraSupported) {
+    return (
+      <Screen footer={<Button label="찍어 둔 사진 올리기" icon="image" onPress={pickFromLibrary} loading={busy} />}>
+        <View style={{ height: space.xxxl }} />
+        <Text variant="title1">{'현미경 촬영은\n안드로이드 앱에서 돼요'}</Text>
+        <Text color={color.text.secondary}>이 앱에서는 USB 현미경을 연결할 수 없어요. 현미경으로 찍어 둔 사진을 올려 주세요.</Text>
+        {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
+        <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
+      </Screen>
+    );
   }
 
   if (!permission) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
@@ -61,103 +54,14 @@ export default function Camera() {
           : <Button label="설정에서 허용하기" onPress={() => Linking.openSettings()} />
       }>
         <View style={{ height: space.xxxl }} />
-        <Text variant="title1">{'두피를 찍으려면\n카메라가 필요해요'}</Text>
-        <Text color={color.text.secondary}>사진은 분석과 내 기록에만 쓰여요.</Text>
-        <Button variant="secondary" label="앨범에서 사진 올리기" icon="image" onPress={pickFromLibrary} />
+        <Text variant="title1">{'현미경 화면을 보려면\n카메라 권한이 필요해요'}</Text>
+        <Text color={color.text.secondary}>안드로이드는 USB 현미경도 카메라로 다뤄요. 사진은 분석과 내 기록에만 쓰여요.</Text>
+        <Button variant="secondary" label="찍어 둔 사진 올리기" icon="image" onPress={pickFromLibrary} />
         {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
         <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
       </Screen>
     );
   }
 
-  if (useUsb) {
-    return (
-      <UsbCapture message={pickError} onSwitchToPhone={() => setPreferPhone(true)} onPickFromLibrary={pickFromLibrary}
-        onCaptured={(uri) => router.replace({ pathname: '/capture/tags', params: { ...params, uri } })} />
-    );
-  }
-
-  async function shoot() {
-    if (!ref.current || !ready || busy) return;
-    setBusy(true);
-    try {
-      const photo = await ref.current.takePictureAsync({ quality: 1 });
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-      backend.track('photo_taken', { source: 'phone' });
-      router.replace({ pathname: '/capture/tags', params: { ...params, uri: photo.uri } });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <CameraView ref={ref} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} pictureSize={pictureSize} onCameraReady={onReady} />
-      <SafeAreaView style={s.overlay} edges={['top', 'bottom']}>
-        <View style={s.top}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.round}>
-            <Icon name="close" color="#fff" size={20} />
-          </Pressable>
-          <View style={s.topRight}>
-            {usbDevices.length > 0 && (
-              <Pressable onPress={() => setPreferPhone(false)} hitSlop={12} accessibilityRole="button" style={s.pill}>
-                <Text variant="label" color="#fff" style={{ fontWeight: '700' }}>USB 카메라로</Text>
-              </Pressable>
-            )}
-            <Pressable onPress={() => setTorch(!torch)} hitSlop={12} accessibilityRole="button"
-              style={[s.pill, torch && { backgroundColor: palette.yellow }]}>
-              <Text variant="label" color={torch ? palette.ink : '#fff'} style={{ fontWeight: '700' }}>{torch ? '조명 켜짐' : '조명 켜기'}</Text>
-            </Pressable>
-          </View>
-        </View>
-        <View style={{ alignItems: 'center', gap: space.md }}>
-          <View style={s.frame} pointerEvents="none" />
-          <View style={s.hint}>
-            <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>렌즈를 두피에 살짝 대 주세요</Text>
-            <Text variant="caption" color="rgba(255,255,255,0.75)" style={{ textAlign: 'center' }}>털이 또렷해지면 눌러요. 떨어지면 흐려져요</Text>
-          </View>
-        </View>
-        <View style={s.bottom}>
-          {pickError && (
-            <Text variant="caption" color="#fff" style={{ textAlign: 'center', paddingHorizontal: space.lg }}>{pickError}</Text>
-          )}
-          {web && (
-            <Text variant="micro" color="rgba(255,255,255,0.7)" style={{ textAlign: 'center' }}>
-              웹에서는 화질이 낮아요. 앱(Expo Go)에서 찍으면 더 선명해요
-            </Text>
-          )}
-          <View style={s.shutterRow}>
-            <View style={s.side}>
-              <Pressable onPress={pickFromLibrary} disabled={busy} hitSlop={12} accessibilityRole="button" accessibilityLabel="앨범에서 사진 올리기"
-                style={s.album}>
-                <Icon name="image" color="#fff" size={24} />
-              </Pressable>
-              <Text variant="micro" color="rgba(255,255,255,0.8)">앨범</Text>
-            </View>
-            <Pressable onPress={shoot} disabled={!ready || busy} accessibilityRole="button" accessibilityLabel="촬영"
-              style={[s.shutter, (!ready || busy) && { opacity: 0.5 }]}>
-              <View style={s.shutterInner} />
-            </Pressable>
-            <View style={s.side} />
-          </View>
-        </View>
-      </SafeAreaView>
-    </View>
-  );
+  return <UsbCapture connected={devices.length > 0} message={pickError} onPickFromLibrary={pickFromLibrary} onCaptured={next} />;
 }
-
-const s = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'space-between' },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
-  topRight: { flexDirection: 'row', gap: space.xs },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.15)' },
-  frame: { width: '72%', aspectRatio: 1, borderRadius: 999, borderWidth: 3, borderColor: palette.violetSoft },
-  hint: { backgroundColor: 'rgba(23,21,28,0.7)', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, gap: 2 },
-  bottom: { alignItems: 'center', gap: space.md, paddingBottom: space.lg },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  shutterRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center' },
-  side: { flex: 1, alignItems: 'center', gap: 4 },
-  album: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff' },
-});

@@ -38,8 +38,7 @@
       },
       "channel": "usb-test",
       "env": {
-        "EXPO_PUBLIC_DEVICE_MODEL": "tflite",
-        "EXPO_PUBLIC_USB_DEBUG": "1"
+        "EXPO_PUBLIC_DEVICE_MODEL": "tflite"
       }
     }
   }
