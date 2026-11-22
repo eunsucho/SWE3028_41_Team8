@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- USB 비디오 클래스(UVC, 클래스 14) 기기. 안드로이드는 기기 클래스가 다르면 인터페이스 클래스까지 비교한다 -->
+<resources>
+    <usb-device class="14" />
+</resources>
