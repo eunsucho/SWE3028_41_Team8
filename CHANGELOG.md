@@ -9,6 +9,9 @@
 - 촬영 화면: USB 카메라가 꽂혀 있으면 자동으로 USB 화면, 위쪽 버튼으로 폰 카메라와 바꾸기. 찍은 뒤 흐름은 같다 (`photo_taken`에 `source: usb|phone`)
 - 개발 빌드·APK에서만 동작. Expo Go·iOS·웹은 지금처럼 폰 카메라만
 
+- USB 촬영 화면(`src/capture/UsbCapture.tsx`): 원형 가이드 대신 카메라 비율(4:3) 그대로, 선명도 막대, **자동 촬영**(선명한 채 0.8초 멈추면, `autoCapture.ts` + 테스트 10개), 현미경 Snap 버튼
+- 촬영 가이드 3·4단계 현미경용: 은색 링을 돌려 초점 맞추기(새 그림 `assets/guide/usb-focus.png`), 멈추면 자동 촬영
+
 ### 변경
 - `app.json` `android.blockedPermissions`: 라이브러리가 붙이는 `MANAGE_EXTERNAL_STORAGE`·`WRITE_EXTERNAL_STORAGE`·`FOREGROUND_SERVICE` 제거
 

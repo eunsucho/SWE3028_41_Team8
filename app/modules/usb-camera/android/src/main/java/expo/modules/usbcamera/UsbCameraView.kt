@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.SurfaceTexture
 import android.hardware.usb.UsbDevice
 import android.net.Uri
+import android.os.SystemClock
 import android.view.TextureView
 import com.herohan.uvcapp.CameraHelper
 import com.herohan.uvcapp.ICameraHelper
@@ -15,15 +16,22 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
 import java.io.File
+import java.nio.ByteBuffer
 import java.util.UUID
 
 /**
  * USB(UVC) 카메라 실시간 화면. 화면에 붙으면 꽂혀 있는 카메라를 찾아 USB 권한을 묻고 연다.
  * 상태는 onStatus로 알린다: searching → permission → streaming / denied / detached / closed
+ * 화면이 나오는 동안 0.15초마다 onFrameStats(선명도·밝기), 현미경의 Snap 버튼을 누르면 onSnapButton
  */
 class UsbCameraView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val onStatus by EventDispatcher()
   private val onError by EventDispatcher()
+  private val onFrameStats by EventDispatcher()
+  private val onSnapButton by EventDispatcher()
+
+  @Volatile private var lastStatsAt = 0L
+  private var luma: ByteArray? = null
 
   private val textureView = TextureView(context)
   private var helper: ICameraHelper? = null
@@ -111,6 +119,11 @@ class UsbCameraView(context: Context, appContext: AppContext) : ExpoView(context
       cameraOpen = true
       attachSurface()
       layoutPreview(width, height)
+      h.setFrameCallback({ frame -> onFrame(frame) }, UVCCamera.PIXEL_FORMAT_NV21)
+      // 현미경 몸통의 Snap 버튼 (UVC 버튼 신호를 보내는 기기만. 안 보내는 기기도 많다)
+      h.setButtonCallback { button, state ->
+        if (state == 1) post { onSnapButton(mapOf<String, Any>("button" to button)) }
+      }
       emitStatus("streaming", device)
     }
 
@@ -130,6 +143,26 @@ class UsbCameraView(context: Context, appContext: AppContext) : ExpoView(context
 
     override fun onCancel(device: UsbDevice) {
       emitStatus("denied", device)
+    }
+  }
+
+  /** 카메라 스레드에서 프레임마다 불린다. 0.15초에 한 번만 선명도를 재서 JS로 보낸다 */
+  private fun onFrame(frame: ByteBuffer) {
+    val now = SystemClock.uptimeMillis()
+    if (now - lastStatsAt < STATS_INTERVAL_MS) return
+    lastStatsAt = now
+    val w = previewWidth
+    val h = previewHeight
+    val n = w * h
+    if (n <= 0) return
+    val buf = frame.duplicate()
+    buf.position(0)
+    if (buf.remaining() < n) return
+    val y = luma?.takeIf { it.size == n } ?: ByteArray(n).also { luma = it }
+    buf.get(y, 0, n)
+    val stats = FrameStats.measure(y, w, h)
+    post {
+      onFrameStats(mapOf<String, Any>("sharpness" to stats.sharpness, "brightness" to stats.brightness))
     }
   }
 
@@ -215,5 +248,9 @@ class UsbCameraView(context: Context, appContext: AppContext) : ExpoView(context
         "height" to previewHeight,
       )
     )
+  }
+
+  companion object {
+    private const val STATS_INTERVAL_MS = 150L
   }
 }

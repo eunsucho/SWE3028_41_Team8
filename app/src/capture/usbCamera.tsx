@@ -47,6 +47,8 @@ function sameDevices(a: UsbDevice[], b: UsbDevice[]) {
 type NativeProps = ViewProps & {
   onStatus?: (e: StatusEvent) => void;
   onError?: (e: ErrorEvent) => void;
+  onFrameStats?: (e: { nativeEvent: { sharpness: number; brightness: number } }) => void;
+  onSnapButton?: () => void;
 };
 type NativeRef = { takePicture(): Promise<UsbPhoto> };
 
@@ -54,13 +56,18 @@ const NativeView: React.ComponentType<NativeProps & { ref?: React.Ref<NativeRef>
   usbCameraSupported ? requireNativeView('UsbCamera') : null;
 
 export type UsbCameraHandle = { takePicture(): Promise<UsbPhoto> };
+export type UsbStreamInfo = { deviceName: string | null; width: number; height: number };
 type Props = ViewProps & {
-  onStatus?: (status: UsbStatus, deviceName: string | null) => void;
+  onStatus?: (status: UsbStatus, info: UsbStreamInfo) => void;
   onError?: (message: string) => void;
+  /** 0.15초마다 미리보기 선명도(라플라시안 분산)·밝기(0~1) */
+  onFrameStats?: (sharpness: number, brightness: number) => void;
+  /** 현미경 몸통의 Snap 버튼 (버튼 신호를 보내는 기기만) */
+  onSnapButton?: () => void;
 };
 
 /** USB 카메라 실시간 화면. 붙으면 카메라를 찾아 USB 사용 허락을 묻고 화면을 띄운다 */
-export const UsbCameraView = forwardRef<UsbCameraHandle, Props>(function UsbCameraView({ onStatus, onError, ...rest }, ref) {
+export const UsbCameraView = forwardRef<UsbCameraHandle, Props>(function UsbCameraView({ onStatus, onError, onFrameStats, onSnapButton, ...rest }, ref) {
   const inner = useRef<NativeRef>(null);
   useImperativeHandle(ref, () => ({
     takePicture: () => {
@@ -73,8 +80,12 @@ export const UsbCameraView = forwardRef<UsbCameraHandle, Props>(function UsbCame
     <NativeView
       ref={inner}
       {...rest}
-      onStatus={(e) => onStatus?.(e.nativeEvent.status, e.nativeEvent.name)}
+      onStatus={(e) => onStatus?.(e.nativeEvent.status, {
+        deviceName: e.nativeEvent.name || null, width: e.nativeEvent.width, height: e.nativeEvent.height,
+      })}
       onError={(e) => onError?.(e.nativeEvent.message)}
+      onFrameStats={(e) => onFrameStats?.(e.nativeEvent.sharpness, e.nativeEvent.brightness)}
+      onSnapButton={() => onSnapButton?.()}
     />
   );
 });

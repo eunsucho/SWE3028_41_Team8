@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
+import { usbCameraSupported } from '@/capture/usbCamera';
 import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { color, palette, radius, space } from '@/theme/tokens';
@@ -35,6 +36,25 @@ const STEPS = [
   },
 ];
 
+// USB 현미경을 쓰는 앱(안드로이드 개발·APK 빌드)은 3·4단계를 현미경 기준으로 바꾼다
+const USB_STEPS = [
+  STEPS[0],
+  STEPS[1],
+  {
+    img: require('../../../../assets/guide/usb-focus.png'),
+    title: '은색 링을 돌려\n초점을 맞춰요',
+    body: '현미경 끝을 두피에 대고, 몸통의 은색 링을 천천히 돌려요. 털과 모공이 가장 또렷해지는 지점이 있어요. 촬영 화면의 선명도 막대가 가장 길 때예요.',
+    tags: ['밀착', '은색 링'],
+  },
+  {
+    img: require('../../../../assets/guide/hold.png'),
+    title: '선명할 때 멈추면\n자동으로 찍혀요',
+    body: '또렷해진 상태로 1초쯤 가만히 있으면 알아서 찍어요. 셔터를 직접 눌러도 돼요. 감은 지 비슷한 시간에 찍어야 비교가 정확해요.',
+    tags: ['자동 촬영', '같은 조건'],
+  },
+];
+const GUIDE = usbCameraSupported ? USB_STEPS : STEPS;
+
 export default function Guide() {
   const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
   const baseline = params.baseline === '1';
@@ -51,8 +71,8 @@ export default function Guide() {
     if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { ...params, uri: r.uri } });
     else if (r.kind === 'denied' || r.kind === 'error') setPickError(PICK_MESSAGE[r.kind]);
   }
-  const step = STEPS[i];
-  const last = i === STEPS.length - 1;
+  const step = GUIDE[i];
+  const last = i === GUIDE.length - 1;
 
   return (
     <Screen
@@ -75,7 +95,7 @@ export default function Guide() {
       )}
       <Image source={step.img} style={s.img} resizeMode="cover" accessibilityIgnoresInvertColors />
       <View style={s.dots}>
-        {STEPS.map((_, n) => <View key={n} style={[s.dot, n === i && s.dotOn]} />)}
+        {GUIDE.map((_, n) => <View key={n} style={[s.dot, n === i && s.dotOn]} />)}
       </View>
       <Text variant="title1">{step.title}</Text>
       <Text color={color.text.secondary}>{step.body}</Text>
