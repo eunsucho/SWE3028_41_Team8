@@ -29,6 +29,18 @@
         "buildType": "app-bundle"
       },
       "channel": "production"
+    },
+    "usb-test": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "usb-test",
+      "env": {
+        "EXPO_PUBLIC_DEVICE_MODEL": "tflite",
+        "EXPO_PUBLIC_USB_DEBUG": "1"
+      }
     }
   }
 }
