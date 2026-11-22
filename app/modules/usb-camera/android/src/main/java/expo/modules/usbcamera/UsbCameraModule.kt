@@ -27,7 +27,7 @@ class UsbCameraModule : Module() {
     }
 
     View(UsbCameraView::class) {
-      Events("onStatus", "onError")
+      Events("onStatus", "onError", "onFrameStats", "onSnapButton")
 
       AsyncFunction("takePicture") { view: UsbCameraView, promise: Promise ->
         view.takePicture(promise)
