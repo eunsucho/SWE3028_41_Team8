@@ -30,15 +30,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
     // 로그인 직후: 프로필(동의 여부)을 먼저 읽고 나서 세션을 바꾼다.
     // 순서가 반대면 "로그인은 됐는데 프로필은 아직 없음"인 순간에 동의 화면으로 잘못 보내진다.
-    const off = backend.onAuthChange(async (s) => {
-      if (s) {
-        const p = await backend.getProfile().catch(() => null);
-        setProfile(p);
-        setSession(s);
-      } else {
-        setSession(null);
-        setProfile(null);
-      }
+    // ⚠ 이 콜백 안에서 Supabase 호출을 바로 await하면 안 된다. supabase-js가 로그인 처리 중 잠금을 쥔 채 콜백을 부르므로,
+    // 그 안에서 DB를 읽으면 서로 기다리다 멈춘다(로그인 버튼이 계속 도는 증상). setTimeout으로 콜백이 끝난 뒤에 읽는다.
+    const off = backend.onAuthChange((s) => {
+      setTimeout(async () => {
+        if (!alive) return;
+        if (s) {
+          const p = await backend.getProfile().catch(() => null);
+          if (!alive) return;
+          setProfile(p);
+          setSession(s);
+        } else {
+          setSession(null);
+          setProfile(null);
+        }
+      }, 0);
     });
     return () => {
       alive = false;

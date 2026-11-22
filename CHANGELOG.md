@@ -2,6 +2,13 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-22 — APK에서 분석 실패·로그인 멈춤 고침
+
+### 고침
+- **APK(혼자 도는 빌드)에서 분석이 늘 server_error**: `react-native-fast-tflite` 3.0.1이 안드로이드에서 모델을 `URL(path)`로만 읽는데, APK에서는 `require(.tflite)`가 스킴 없는 리소스 이름이라 실패했다(개발 빌드는 Metro http 주소라 됐음). `expo-asset`으로 캐시에 꺼내 `file://` 주소로 넘긴다 (`analysis/tfliteModel.ts`)
+- **로그인 버튼이 계속 도는 문제**: `onAuthStateChange` 콜백 안에서 Supabase 조회를 바로 await해 supabase-js 잠금과 서로 기다렸다. `setTimeout`으로 콜백이 끝난 뒤 프로필을 읽는다 (`state/session.tsx`)
+- 폰 안 분석이 실패하면 이유를 `events`에 `analysis_failed`로 남긴다 (기기 없이 원인 확인)
+
 ## 2026-11-20 (3) — USB 현미경 실시간 화면
 
 ### 추가
