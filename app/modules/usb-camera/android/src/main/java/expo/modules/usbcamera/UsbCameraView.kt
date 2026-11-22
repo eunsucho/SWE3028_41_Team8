@@ -208,9 +208,9 @@ class UsbCameraView(context: Context, appContext: AppContext) : ExpoView(context
 
   private fun emitStatus(status: String, device: UsbDevice? = null) {
     onStatus(
-      mapOf(
+      mapOf<String, Any>(
         "status" to status,
-        "name" to device?.let { it.productName ?: it.deviceName },
+        "name" to (device?.let { it.productName ?: it.deviceName } ?: ""),
         "width" to previewWidth,
         "height" to previewHeight,
       )
