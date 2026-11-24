@@ -30,6 +30,32 @@ keep &= ~(edge & (rgb.max(-1) >= 170))  # 머리카락 색이 진한 경계 픽�
 body[~keep] = 0
 edge &= keep
 body[edge, :3] = 23  # 경계는 몸통 색(#17151C 근처)으로
+
+# 머리 윗선 다시 긋기: 머리카락이 덮고 있던 구간은 윗선이 들쭉날쭉하고 머리카락 색이 섞여 있다.
+# 머리카락이 닿지 않은 양옆 기둥에서 윗선 높이(소수점까지)를 재고, 곡선으로 맞춰 가운데 구간을 매끈하게 다시 칠한다
+BODY_RGB = (18, 16, 22)  # #121016, 앱의 BODY_COLOR와 같게
+H, W = alpha.shape
+cover = np.where(dark, alpha, 0) / 255.0
+
+
+def top_edge(x):
+    col = np.where(dark[:, x] & (alpha[:, x] > 250))[0]
+    y = col.min()
+    return y - cover[max(y - 4, 0):y, x].sum()
+
+
+hair = (alpha > 0) & ~dark & (rgb.max(-1) >= 90)
+solid = [x for x in range(W) if (dark[:, x] & (alpha[:, x] > 250)).any()]
+touched = [x for x in solid if hair[max(int(top_edge(x)) - 4, 0):int(top_edge(x)) + 1, x].any()]
+t0, t1 = min(touched) - 3, max(touched) + 3
+fit_x = [x for x in range(t0 - 45, t1 + 46) if (x < t0 or x > t1) and x in solid]
+coef = np.polyfit(fit_x, [top_edge(x) for x in fit_x], 4)
+for x in range(t0, t1 + 1):
+    e = np.polyval(coef, x)
+    yy = np.arange(0, int(e) + 4)
+    a = np.clip(yy + 1 - e, 0, 1) * 255
+    body[yy, x, :3] = BODY_RGB
+    body[yy, x, 3] = a
 Image.fromarray(body.astype(np.uint8)).save(CHAR / "body.png")
 
 # 가운데 머리카락: 노란 픽셀(가운데 가닥 색), 몸통에 가려지는 아래쪽은 몸통 위로 조금 더 이어 준다
@@ -39,7 +65,9 @@ tuft_a = np.where(yellow, alpha, 0)
 cols = np.where(yellow.any(0))[0]
 x0, x1 = cols.min(), cols.max()
 low = np.where(yellow.any(1))[0].max()
-tuft_a[low: low + 40, x0 + 2: x1 - 1] = 255  # 몸통 뒤로 들어가는 뿌리
+# 몸통 뒤로 들어가는 뿌리: 가닥 목 폭 그대로 아래로 잇는다 (가닥 전체 폭으로 네모나게 이으면 돌렸을 때 모서리가 머리 밖으로 삐져나온다)
+neck = np.where(yellow[low - 3])[0]
+tuft_a[low - 3: low + 40, neck.min() + 1: neck.max()] = 255
 tuft = np.zeros_like(src)
 tuft[..., :3] = 255
 tuft[..., 3] = tuft_a

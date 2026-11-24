@@ -82,18 +82,17 @@ export default function Login() {
     return (
       <SafeAreaView style={s.stage} edges={['top', 'bottom']}>
         <View style={s.stageHead}>
-          <Text variant="title1" style={{ textAlign: 'center' }}>{'두피를 찍고,\n달라진 걸 확인해요'}</Text>
-          <Text color={color.text.secondary} style={{ textAlign: 'center' }}>같은 자리를 꾸준히 찍으면, 샴푸나 습관을 바꾼 뒤 무엇이 달라졌는지 보여드려요.</Text>
+          <Text variant="title1" style={{ textAlign: 'center' }}>{'샴푸를 바꾼 효과,\n내 두피로 확인'}</Text>
         </View>
-        <CharacterStage filled={hair} total={3} colors={ORIGINAL_TUFTS}>
+        <CharacterStage filled={hair} total={3} colors={ORIGINAL_TUFTS} flex={1.3} scale={1.35} maxSize={560}>
           <View style={s.onBody}>
             {KAKAO_ENABLED && backend.signInWithKakao && (
               <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
                 {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
               </Pressable>
             )}
-            <Pressable onPress={() => setShowEmail(true)} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: space.sm }}>
-              <Text variant="bodyStrong" color="#FFFFFF" style={{ fontWeight: '700' }}>이메일로 시작하기</Text>
+            <Pressable onPress={() => setShowEmail(true)} accessibilityRole="button" style={s.emailOnBody}>
+              <Text variant="bodyStrong" color={palette.ink} style={{ fontWeight: '700' }}>이메일로 시작하기</Text>
             </Pressable>
             {error && <Text variant="caption" color={palette.pink} style={{ textAlign: 'center' }}>{error}</Text>}
             <Text variant="micro" color="rgba(255,255,255,0.55)" style={{ textAlign: 'center' }}>두피로그는 의료 진단이 아니에요. 사진으로 살펴본 참고 기록이에요.</Text>
@@ -144,10 +143,11 @@ export default function Login() {
 const s = StyleSheet.create({
   // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
   stage: { flex: 1, backgroundColor: palette.lavender },
-  // 위 글씨 영역 : 캐릭터 영역 = 0.9 : 1.1, 글씨는 위 영역 가운데
-  stageHead: { flex: 0.9, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.xxxl },
-  onBody: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs },
+  // 위 글씨 영역 : 캐릭터 영역 = 0.7 : 1.3 (첫 화면은 캐릭터를 더 크게, 더 위로). 글씨는 위 영역 가운데
+  stageHead: { flex: 0.7, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.xl },
+  onBody: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm },
   hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
+  emailOnBody: { height: 54, borderRadius: radius.full, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   kakao: { height: 54, borderRadius: radius.full, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },
   input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
 });
