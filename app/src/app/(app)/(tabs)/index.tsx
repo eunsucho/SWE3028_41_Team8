@@ -3,11 +3,12 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LivelyCharacter } from '@/components/Art';
+import { WeekStrip } from '@/components/Stamps';
 import { LineChart, type ChartBand } from '@/components/LineChart';
 import { ScalpThumb } from '@/components/ScalpImage';
 import { Button, Pill, Screen, SectionGap, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
-import { experimentProgress, formatShortDate, parseLocalDate, toLocalDateString } from '@/domain/experiment';
+import { experimentProgress, parseLocalDate, toLocalDateString } from '@/domain/experiment';
 import { daysSince, formatDate } from '@/domain/format';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { recommendFor, useCatalogVersion } from '@/data/catalog';
@@ -15,6 +16,8 @@ import { changeWord, isNoticeable, score100, SYMPTOM, SYMPTOMS, symptomDegrees, 
 import { color, palette, radius, space } from '@/theme/tokens';
 
 const SHOW = 8;
+// 눈에 띄는 것 카드 바탕색 (증상 색의 옅은 판)
+const SUBTLE: Record<string, string> = { oil: palette.yellowSubtle, redness: palette.pinkSubtle, flake: color.bg.muted, dandruff: palette.lavender, bump: palette.lavender };
 
 /** 홈 = 내 두피: 오늘 상태 → 지금까지(긴 추이) → 지난 촬영. 기록 탭을 합쳤다 */
 export default function Home() {
@@ -51,6 +54,9 @@ export default function Home() {
   const deg = symptomDegrees(latest.result);
   const today = todayHeadline(deg);
   const todayLine = `오늘은 ${today.title.replace('\n', ' ')}. ${today.rest}`;
+  // 가장 두드러진 증상 하나 (없으면 null)
+  const topSym = SYMPTOMS.filter((sy) => isNoticeable(deg[sy.key])).sort((x, y) => (deg[y.key] ?? 0) - (deg[x.key] ?? 0))[0];
+  const top = topSym ? { ...topSym, subtle: SUBTLE[topSym.key] } : null;
 
   // 지금까지: 최근 기록 SHOW개 (오래된 순), 주목 두 가지
   const series = done.slice(0, SHOW).reverse();
@@ -73,35 +79,40 @@ export default function Home() {
       <Text variant="title1" style={{ fontSize: 30, lineHeight: 38, marginTop: -space.sm }}>{TYPE_NAME[type]}</Text>
       <Text color={color.text.secondary}>{todayLine}</Text>
 
-      <View style={s.bars}>
-        {SYMPTOMS.map((sy) => {
-          const v = deg[sy.key] ?? 0;
-          const h = 28 + Math.min(1, v / 3) * 60;
-          return (
-            <View key={sy.key} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-              <View style={{ height: 92, justifyContent: 'flex-end' }}>
-                <View style={{ width: 30, height: h, borderRadius: 15, backgroundColor: sy.color, opacity: isNoticeable(v) ? 1 : 0.95 }} />
-              </View>
-              <Text variant="label" style={{ fontWeight: '700' }}>{sy.label}</Text>
-              <Text variant="micro" color={color.text.secondary}>{verdictOf(v)}</Text>
-            </View>
-          );
-        })}
-      </View>
+      <WeekStrip observations={done} />
 
-      {running && progress && (
-        <Pressable onPress={() => router.navigate('/experiment')} accessibilityRole="button" style={s.chip}>
-          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: palette.ink }} />
-          <Text variant="label" style={{ fontWeight: '700' }} numberOfLines={1}>{`해보기 · ${running.product_name || running.title} ${progress.day}일째  ›`}</Text>
+      {/* 카드: 해보기(크게) · 다음 촬영 · 눈에 띄는 것 */}
+      <View style={s.bento}>
+        <Pressable onPress={() => (running ? router.navigate('/experiment') : router.push('/experiments/new'))} accessibilityRole="button"
+          style={[s.card, s.cardBig]}>
+          <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>해보기</Text>
+          <Text variant="headline" numberOfLines={2}>{running ? running.product_name || running.title : '샴푸·습관 바꿔 보기'}</Text>
+          {running && progress ? (
+            <>
+              <View style={s.weeks}>
+                {Array.from({ length: Math.max(1, Math.ceil(progress.totalDays / 7)) }, (_, i) => (
+                  <View key={i} style={[s.weekBar, i < Math.ceil(progress.day / 7) && { backgroundColor: palette.violet }]} />
+                ))}
+              </View>
+              <Text variant="caption" color={color.text.secondary}>{`${Math.ceil(progress.day / 7)}주째`}</Text>
+            </>
+          ) : (
+            <Text variant="caption" color={color.text.secondary}>4주 동안 같은 조건으로 비교</Text>
+          )}
         </Pressable>
-      )}
-      {running && progress && (progress.isShootDay && !shotToday ? (
-        <View style={s.next}><Text variant="label" style={{ fontWeight: '700' }}>오늘은 찍는 날이에요</Text></View>
-      ) : progress.nextShootDate ? (
-        <View style={s.next}>
-          <Text variant="label" style={{ fontWeight: '700' }}>{`다음 촬영 ${formatShortDate(progress.nextShootDate)} · ${daysUntil(progress.nextShootDate)}`}</Text>
+        <View style={{ flex: 1, gap: space.xs }}>
+          <Pressable onPress={() => router.push('/capture/guide')} accessibilityRole="button" style={[s.card, { backgroundColor: palette.ink }]}>
+            <Text variant="caption" color={palette.violetPale}>다음 촬영</Text>
+            <Text variant="bodyStrong" color="#FFFFFF" style={{ fontWeight: '700' }}>
+              {running && progress ? (progress.isShootDay && !shotToday ? '오늘' : progress.nextShootDate ? daysUntil(progress.nextShootDate) : '해보기 끝') : '언제든'}
+            </Text>
+          </Pressable>
+          <View style={[s.card, { backgroundColor: top ? top.subtle : color.bg.subtle }]}>
+            <Text variant="caption" color={top ? top.text : color.text.secondary}>눈에 띄는 것</Text>
+            <Text variant="bodyStrong" color={top ? top.text : color.text.primary} style={{ fontWeight: '700' }}>{top ? `${top.label} ${verdictOf(deg[top.key] ?? 0)}` : '없음'}</Text>
+          </View>
         </View>
-      ) : null)}
+      </View>
 
       {series.length >= 2 && (
         <>
@@ -176,8 +187,10 @@ function daysUntil(d: Date) {
 const s = StyleSheet.create({
   hero: { backgroundColor: palette.lavender, marginHorizontal: -space.lg, marginTop: -space.xs, height: 250, alignItems: 'center', justifyContent: 'flex-end',
     borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, overflow: 'hidden' },
-  bars: { flexDirection: 'row', backgroundColor: color.bg.subtle, borderRadius: radius.lg, paddingVertical: space.md, paddingHorizontal: space.xs },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: color.bg.muted, borderRadius: radius.full, paddingHorizontal: 14, paddingVertical: 8, maxWidth: '100%' },
-  next: { backgroundColor: palette.lavender, borderRadius: radius.md, padding: space.md },
+  bento: { flexDirection: 'row', gap: space.xs },
+  card: { borderRadius: radius.lg, padding: space.md, gap: 2 },
+  cardBig: { flex: 1.15, backgroundColor: palette.lavender, minHeight: 150 },
+  weeks: { flexDirection: 'row', gap: 3, marginTop: 'auto', marginBottom: 4 },
+  weekBar: { flex: 1, height: 6, borderRadius: 3, backgroundColor: palette.lavenderStrong },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs, borderBottomWidth: 1, borderBottomColor: color.border.default },
 });

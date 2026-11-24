@@ -1,10 +1,11 @@
 import { useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
+import { MULTI_SPOT, SPOTS, spotShots } from '@/capture/spots';
 import { UsbCapture } from '@/capture/UsbCapture';
 import { usbCameraSupported, useUsbDevices } from '@/capture/usbCamera';
 import { color, space } from '@/theme/tokens';
@@ -13,13 +14,22 @@ import { color, space } from '@/theme/tokens';
 // USB 기능은 안드로이드 개발·APK 빌드에만 있다. Expo Go·iOS·웹에서는 찍어 둔 사진 올리기만 된다.
 // 카메라 권한: 안드로이드는 USB 카메라를 열 때도 카메라 권한이 있어야 한다.
 export default function Camera() {
-  const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
+  const { spot: spotParam, ...params } = useLocalSearchParams<{ experimentId?: string; baseline?: string; spot?: string }>();
+  // 여러 자리 촬영: 지금 찍는 자리 순서 (0 = 정수리). 처음 들어오면 이전 촬영 사진을 비운다
+  const spot = Math.max(0, Math.min(SPOTS.length - 1, Number(spotParam) || 0));
+  useEffect(() => {
+    if (MULTI_SPOT && spot === 0) spotShots.reset();
+  }, [spot]);
   const [permission, requestPermission] = useCameraPermissions();
   const devices = useUsbDevices(usbCameraSupported);
   const [busy, setBusy] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
 
-  const next = (uri: string) => router.replace({ pathname: '/capture/tags', params: { ...params, uri } });
+  const next = (uri: string) => {
+    if (!MULTI_SPOT) return router.replace({ pathname: '/capture/tags', params: { ...params, uri } });
+    spotShots.set(spot, uri);
+    router.replace({ pathname: '/capture/spot', params: { ...params, done: String(spot + 1) } });
+  };
 
   /** 앨범에서 사진 한 장 고르기 (현미경 전용 앱으로 찍어 둔 사진 등). 고르면 촬영과 같은 다음 단계로 */
   async function pickFromLibrary() {
@@ -63,5 +73,6 @@ export default function Camera() {
     );
   }
 
-  return <UsbCapture connected={devices.length > 0} message={pickError} onPickFromLibrary={pickFromLibrary} onCaptured={next} />;
+  return <UsbCapture connected={devices.length > 0} message={pickError} onPickFromLibrary={pickFromLibrary} onCaptured={next}
+    spot={MULTI_SPOT ? { name: SPOTS[spot].name, hint: SPOTS[spot].hint, index: spot, total: SPOTS.length } : undefined} />;
 }

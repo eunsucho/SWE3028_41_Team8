@@ -22,9 +22,11 @@ type Props = {
   onPickFromLibrary: () => void;
   /** 앨범 고르기 실패 등 위에서 내려오는 안내 */
   message?: string | null;
+  /** 여러 자리 촬영일 때 지금 찍는 자리 (capture/spots.ts) */
+  spot?: { name: string; hint: string; index: number; total: number };
 };
 
-export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message }: Props) {
+export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, spot }: Props) {
   const camera = useRef<UsbCameraHandle>(null);
   const tracker = useRef(newFocusTracker());
   const busyRef = useRef(false);
@@ -71,6 +73,18 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message }
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.round}>
             <Icon name="close" color="#fff" size={20} />
           </Pressable>
+          {spot && (
+            <View style={s.spot}>
+              <Text variant="bodyStrong" color="#fff" style={{ fontWeight: '700' }}>{spot.name}</Text>
+              <Text variant="caption" color="rgba(255,255,255,0.7)">{spot.hint}</Text>
+              <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+                {Array.from({ length: spot.total }, (_, i) => (
+                  <View key={i} style={[s.spotDot, i < spot.index && { backgroundColor: palette.violetSoft }, i === spot.index && { backgroundColor: '#fff', width: 16 }]} />
+                ))}
+              </View>
+            </View>
+          )}
+          <View style={{ width: 40 }} />
         </View>
 
         <View style={s.middle}>
@@ -130,6 +144,8 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message }
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
+  spot: { alignItems: 'center', gap: 1 },
+  spotDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, justifyContent: 'center', gap: space.md },
   preview: { width: '100%', backgroundColor: '#111', borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },

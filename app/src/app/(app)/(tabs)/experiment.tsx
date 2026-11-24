@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Illustration, ILLUS_OF, type ILLUS } from '@/components/Art';
 import { ExperimentFlipCard } from '@/components/ExperimentCard';
+import { StampCalendar } from '@/components/Stamps';
 import { Button, Pill, Screen, SectionGap, Text } from '@/components/ui';
 import { backend, type ChangeType, type Experiment, type ExperimentDetail } from '@/data';
 import { findProduct, recommendFor, STEP_KEYS, useCatalogVersion, type StepKey } from '@/data/catalog';
@@ -63,7 +64,15 @@ export default function ExperimentTab() {
       <Text variant="title1">해보기</Text>
 
       {running ? (
-        <ExperimentFlipCard exp={running} detail={detail} product={findProduct(running.product_name)} focus={focus} />
+        <>
+          <ExperimentFlipCard exp={running} detail={detail} product={findProduct(running.product_name)} focus={focus} />
+          {detail && (
+            <>
+              <Text variant="headline" style={{ marginTop: space.xs }}>찍은 날</Text>
+              <StampCalendar start={running.start_at} end={running.end_at} observations={detail.observations} />
+            </>
+          )}
+        </>
       ) : list ? (
         <View style={s.empty}>
           <Illustration name="shampoo" size={180} />
