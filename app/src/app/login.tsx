@@ -145,7 +145,7 @@ const s = StyleSheet.create({
   // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
   stage: { flex: 1, backgroundColor: palette.lavender },
   // 위 글씨 영역 : 캐릭터 영역 = 0.9 : 1.1, 글씨는 위 영역 가운데
-  stageHead: { flex: 0.9, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg },
+  stageHead: { flex: 0.9, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.xxxl },
   onBody: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs },
   hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
   kakao: { height: 54, borderRadius: radius.full, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },

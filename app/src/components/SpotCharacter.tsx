@@ -73,7 +73,7 @@ export function SpotCharacter({ filled, total = 5, size = 260, fill = palette.vi
 export function CharacterStage({ children, flex = 1.1, ...char }: Parameters<typeof SpotCharacter>[0] & { children?: ReactNode; flex?: number }) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [overlayH, setOverlayH] = useState(0);
-  const size = Math.min(box.w * 1.05, 440);
+  const size = Math.min(box.w * 1.15, 470);
   const top = Math.min(box.h * 0.03 - size * 0.2, box.h - overlayH - space.sm - size * 0.72);
   return (
     <View style={{ flex, overflow: 'hidden' }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
