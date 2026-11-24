@@ -36,3 +36,23 @@ python convert_tflite.py ../../ordinal_hairmix.pt --out ../../app/assets/models 
 - 결과: `ordinal_hairmix.tflite`와 `ordinal_hairmix.json`(버전·입력·항목 순서·검증값).
 
 원본 `.pt`는 Git에 올리지 않는다.
+
+## 비전팀 int8 모델 → 앱용 두 형식 (2026-11-24)
+
+비전팀이 dynamic int8로 양자화한 `ordinal_hairmix_int8dyn.tflite`는 폰(LiteRT 1.4.0)에서 실행이 실패했고, PC에서도 XNNPACK 없이 돌리면 결과가 틀렸다(hybrid `FULLY_CONNECTED`, 합성 입력 단계 불일치 26/60). `.pt` 없이 `.tflite`만 고쳐 hybrid 커널을 피한다. 가중치 값은 그대로다.
+
+| 파일 | 방식 | 크기 |
+| --- | --- | --- |
+| `ordinal_hairmix_w8.tflite` | 가중치 int8 + DEQUANTIZE로 float 계산 (앱이 먼저 쓴다) | 4.0MB |
+| `ordinal_hairmix_fp32.tflite` | 가중치를 float32로 되돌림 (w8가 실패하면 쓴다) | 14.0MB |
+
+Windows에서 된다 (WSL 필요 없음). Python 3.12 + TensorFlow 2.20, 경로가 길면 pip가 실패하니 짧은 곳에 venv:
+
+```bash
+py install 3.12
+py -V:3.12 -m venv C:/Users/<사용자>/tfenv
+C:/Users/<사용자>/tfenv/Scripts/python.exe -m pip install "tensorflow==2.20.*"
+C:/Users/<사용자>/tfenv/Scripts/python.exe rewrite_int8dyn.py <int8dyn.tflite> --out ../../app/assets/models
+```
+
+비전팀이 새 모델을 주면: dynamic int8이면 이 스크립트를 한 번 거치고, 아니면 `convert_tflite.py` 결과(FP32)를 `ordinal_hairmix_fp32.tflite`로 넣는다. 새로 양자화할 때는 hybrid가 아닌 방식(가중치만 int8, 또는 전체 int8)을 쓰거나, 끝나면 이 스크립트의 비교에서 `builtin` 줄이 0/60인지 확인한다.

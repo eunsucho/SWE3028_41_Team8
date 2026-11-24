@@ -2,6 +2,23 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-23 — USB 2차 실기기 테스트 반영
+
+로그(Supabase auth 로그·`events`)로 보면 로그인은 서버에서 1초 안에 끝났고, DB 쓰기·권한도 정상이었다. 멈춤은 모두 앱 화면 쪽 문제였다.
+
+### 고침
+- **로그인 무한 로딩**: 안드로이드에서 카카오 로그인 뒤 앱 주소(`dupilog://auth/callback`)가 로그인 창과 라우터 둘 다에 전달돼 `/auth/callback` 화면이 열리는데, 이 화면의 `useURL()`이 null이라 계속 돌았다. 이미 로그인됐으면 바로 홈으로, 8초 안에 안 되면 "로그인 화면으로" 버튼 (`app/auth/callback.tsx`)
+- **분석 무한 로딩**: 폰 안 분석이 화면의 실시간 구독보다 먼저 끝나(실패해) 알림을 놓쳤다. 3초마다 상태를 직접 읽는다 (`analyzing/[id].tsx`)
+- **초점 안내가 자리마다 다름**: 선명도는 그 자리 무늬(모발·맨 두피)에도 달라서 앞 자리 최고값과 비교하면 초점이 맞았는데도 "조절하세요"가 떴다. 최고값은 최근 4초만, 비율 70%로 낮추고, 3000 이상이면 무조건 "선명" (`capture/focus.ts`, 테스트 9개)
+
+### 고침 (11/24)
+- **모델 실행 실패** `TFLite: Failed to run TFLite Model!`: 버전 차이가 아니라 비전팀 dynamic int8 모델의 hybrid 커널 문제였다. PC(TF 2.20)에서 재현: XNNPACK 없이 돌리면 hybrid `FULLY_CONNECTED`(41개) 결과가 틀린다 (합성 입력 단계 불일치 26/60, 확률 차이 최대 0.9999). `.pt` 없이 `.tflite`만 고쳐 두 형식을 넣었다
+  - `ordinal_hairmix_w8.tflite` (4MB): 가중치 int8 + DEQUANTIZE로 float 계산. 앱이 먼저 쓴다
+  - `ordinal_hairmix_fp32.tflite` (14MB): 가중치를 float32로 되돌림. w8가 실패하면 쓰고, `events`에 `model_fallback`(실패 이유)이 남는다
+  - 둘 다 가중치 값은 int8dyn과 같아 결과도 같다 (XNNPACK int8dyn 대비 차이 ≤ 0.0095, 단계 불일치 0/60). 결과 버전 `…-e11-w8` / `…-e11-fp32`
+  - 만드는 법 `tools/model-convert/rewrite_int8dyn.py` (Windows에서 됨). `analysis/tfliteModel.ts`, 테스트 4개
+- TFLite 오류 문구를 실패 메시지에 붙이는 패치는 그대로 둔다 (`patches/react-native-fast-tflite+3.0.1.patch`, `postinstall: patch-package`). 둘 다 실패하면 `analysis_failed`에 두 이유가 같이 찍힌다
+
 ## 2026-11-22 (2) — USB 현미경 실기기 테스트 반영
 
 ### 변경

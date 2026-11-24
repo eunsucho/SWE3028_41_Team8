@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, NavBar, Screen, Text } from '@/components/ui';
@@ -11,6 +11,9 @@ import { color, palette, radius, space } from '@/theme/tokens';
 const TIMEOUT_MS = 60_000;
 // 서버가 요청을 아예 못 받았으면(상태가 계속 uploaded) 더 빨리 알려준다
 const NOT_STARTED_MS = 15_000;
+// 실시간 알림을 놓쳐도 멈춰 있지 않게 몇 초마다 직접 읽는다.
+// 폰 안 분석은 화면이 구독을 마치기 전에 끝나(실패해) 버릴 수 있다 (11/23 실기기: 실패했는데 계속 도는 화면)
+const POLL_MS = 3_000;
 
 const ERROR_COPY = {
   quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착하고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
@@ -23,6 +26,8 @@ export default function Analyzing() {
   const [obs, setObs] = useState<Observation | null>(null);
   const [timedOut, setTimedOut] = useState(false);
   const [startedAt] = useState(() => Date.now());
+  // 다시 시도 직후엔 저장된 옛 'error'를 읽을 수 있어 잠깐 직접 읽기 결과를 무시한다
+  const pollPausedUntil = useRef(0);
 
   useEffect(() => {
     if (!id) return;
@@ -30,9 +35,17 @@ export default function Analyzing() {
     // 구독을 건 뒤에 현재 상태를 읽어야 그 사이 끝난 분석을 놓치지 않는다
     backend.getObservation(id).then((o) => o && setObs(o));
     const t = setTimeout(() => setTimedOut(true), TIMEOUT_MS);
+    const poll = setInterval(() => {
+      if (Date.now() < pollPausedUntil.current) return;
+      backend.getObservation(id).then((o) => {
+        // 끝난 상태만 반영한다 (같은 상태면 그대로 둬서 다시 그리지 않음)
+        if (o && (o.status === 'done' || o.status === 'error')) setObs((cur) => (cur?.status === o.status ? cur : o));
+      }, () => {});
+    }, POLL_MS);
     return () => {
       off();
       clearTimeout(t);
+      clearInterval(poll);
     };
   }, [id]);
 
@@ -62,6 +75,7 @@ export default function Analyzing() {
   async function retry() {
     if (!id) return;
     setTimedOut(false);
+    pollPausedUntil.current = Date.now() + 5_000;
     setObs((o) => (o ? { ...o, status: 'processing' } : o));
     await backend.retryAnalysis(id).catch(() => setTimedOut(true));
   }

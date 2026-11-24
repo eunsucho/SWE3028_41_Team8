@@ -1,5 +1,5 @@
 import cropCases from '../../../../shared/test-cases/model_crop.json';
-import meta from '../../../assets/models/ordinal_hairmix_int8dyn.json';
+import meta from '../../../assets/models/ordinal_hairmix.json';
 import { ITEM_ORDER } from '@/domain/items';
 import { validateProbs } from '../result';
 import { CIRCLE_FILL_MAX, LENS_INSET, litFill, MODEL_H, MODEL_W, modelCrop, outputToProbs, rgbaToModelInput } from '../tfliteIO';
@@ -79,7 +79,7 @@ describe('outputToProbs', () => {
   });
 });
 
-describe('모델 약속 (ordinal_hairmix_int8dyn.json)', () => {
+describe('모델 약속 (ordinal_hairmix.json)', () => {
   it('입력 크기와 항목이 앱과 맞다', () => {
     expect(meta.input.shape).toEqual([1, MODEL_H, MODEL_W, 3]);
     expect([...meta.output.item_order].sort()).toEqual([...ITEM_ORDER].sort());

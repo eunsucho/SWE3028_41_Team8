@@ -5,6 +5,13 @@
 //  - 값이 빨리 흔들리므로 지수 평균으로 부드럽게 만든다 (SMOOTH)
 //  - "이번 촬영에서 본 가장 선명한 값" 대비 비율로 막대를 채운다
 //  - 상태 문구는 한 번 바뀌면 조금 더 떨어져야 돌아간다 (깜빡임 방지)
+//
+// 11/23 2차 실기기: 같은 배율인데 두피 자리에 따라 '선명'과 '조절하세요'가 갈렸다.
+// 선명도는 초점뿐 아니라 그 자리의 무늬(모발이 많은지, 맨 두피인지)에도 달라서,
+// 앞 자리에서 본 높은 최고점과 비교하면 초점이 맞았는데도 '흐림'이 됐다. 그래서
+//  - 최고점은 최근 4초만 본다 (자리를 옮기면 금방 그 자리 기준으로)
+//  - 비율 기준을 낮춘다 (안내는 거들 뿐, 찍는 건 사용자가 판단)
+//  - 팀 현미경에서 초점이 맞을 때 나오는 값(SHARP_ABS) 이상이면 최고점과 상관없이 '선명'
 
 export type FrameSample = { t: number; sharpness: number; brightness: number };
 export type FocusLevel = 'dark' | 'bright' | 'blurry' | 'close' | 'sharp';
@@ -14,16 +21,18 @@ export const FOCUS = {
   SMOOTH: 0.3,
   /** 이 값 아래는 최고점과 상관없이 '선명'으로 보지 않는다. 팀 현미경 실측(선명 3000~5000)의 절반쯤 */
   SHARP_FLOOR: 1500,
+  /** 이 값 이상이면 최고점과 상관없이 '선명'. 팀 현미경 실측(선명 3000~5000)의 아래쪽 */
+  SHARP_ABS: 3000,
   /** 최고점 대비 이 비율 이상이면 '선명해요' */
-  SHARP_RATIO: 0.85,
+  SHARP_RATIO: 0.7,
   /** '선명해요'에서 이 비율 아래로 떨어져야 다시 '조금 더' (깜빡임 방지) */
-  SHARP_EXIT_RATIO: 0.75,
+  SHARP_EXIT_RATIO: 0.6,
   /** 최고점 대비 이 비율 이상이면 '조금만 더' */
-  CLOSE_RATIO: 0.55,
+  CLOSE_RATIO: 0.45,
   MIN_BRIGHTNESS: 0.15,
   MAX_BRIGHTNESS: 0.92,
   /** 최고점은 최근 이 시간 안에서만 본다 (자리를 옮기면 다시 맞추도록) */
-  WINDOW_MS: 20000,
+  WINDOW_MS: 4000,
 } as const;
 
 export type FocusState = {
@@ -60,7 +69,7 @@ export function pushSample(tr: FocusTracker, s: FrameSample): FocusState {
   let level: FocusLevel;
   if (tr.brightness < F.MIN_BRIGHTNESS) level = 'dark';
   else if (tr.brightness > F.MAX_BRIGHTNESS) level = 'bright';
-  else if (v >= F.SHARP_FLOOR && v >= peak * (tr.level === 'sharp' ? F.SHARP_EXIT_RATIO : F.SHARP_RATIO)) level = 'sharp';
+  else if (v >= F.SHARP_ABS || (v >= F.SHARP_FLOOR && v >= peak * (tr.level === 'sharp' ? F.SHARP_EXIT_RATIO : F.SHARP_RATIO))) level = 'sharp';
   else if (v >= F.SHARP_FLOOR * 0.5 && v >= peak * F.CLOSE_RATIO) level = 'close';
   else level = 'blurry';
   tr.level = level;

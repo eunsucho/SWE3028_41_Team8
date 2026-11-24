@@ -125,8 +125,8 @@ docker run -p 8000:8000 --env-file server/.env dupilog-server
 
 | | 내용 |
 | --- | --- |
-| 파일 (앱이 쓰는 것) | `app/assets/models/ordinal_hairmix_int8dyn.tflite` (4MB, dynamic int8, 입력·출력은 float32) + `ordinal_hairmix_int8dyn.json`(버전 `…-e11-int8dyn`·입력·항목 순서·검증값). FP32와 비교: 기대값 차이 ≤ 0.018단계 (합성 입력, 실제 사진 검증 전) |
-| FP32 원본 | 저장소에 두지 않는다 (14MB). 양자화 비교가 필요하면 `tools/model-convert/convert_tflite.py`로 다시 만든다 |
+| 파일 (앱이 쓰는 것) | `app/assets/models/ordinal_hairmix_w8.tflite` (4MB, 가중치 int8 + DEQUANTIZE) → 실패하면 `ordinal_hairmix_fp32.tflite` (14MB). 메타는 `ordinal_hairmix.json`(버전 `…-e11-w8` / `…-e11-fp32`·입력·항목 순서·검증값). 둘 다 비전팀 int8dyn에서 만든 것이라 가중치 값이 같다 (2026-11-24, [tools/model-convert/README.md](../tools/model-convert/README.md)) |
+| int8dyn을 안 쓰는 이유 | 폰(LiteRT 1.4.0)에서 실행 실패, PC에서도 XNNPACK 없이는 hybrid `FULLY_CONNECTED` 결과가 틀림 (합성 입력 단계 불일치 26/60). 형식이 바뀌어 넘어가면 `events`에 `model_fallback`이 남는다 |
 | 모델 | timm `pvt_v2_b0` + Linear(256→24), 체크포인트 `ordinal_hairmix.pt` epoch 11 |
 | 입력 | `[1, 480, 640, 3]` float32 RGB 0~255. ImageNet 정규화·softmax는 모델 안에 포함 |
 | 자르기 | 렌즈 원 안에 들어가는 가장 큰 4:3 직사각형(대각선 = 지름×0.95) → 640×480. 렌즈 테두리가 없는 사진은 가운데 4:3 (`app/src/analysis/tfliteIO.ts`) |
