@@ -39,9 +39,8 @@ export type NewObservation = {
   imageUri: string;
   washedHoursAgo: number;
   tags: string[];
+  /** 넣지 않으면 오늘이 기간 안에 드는 진행 중 해보기에 자동으로 들어간다. null이면 어디에도 안 넣는다 */
   experimentId?: string | null;
-  /** 실험 시작 때 찍는 기준 사진이면 true */
-  baseline?: boolean;
 };
 
 export type ChangeType = 'shampoo' | 'habit' | 'add_product' | 'custom';
@@ -72,8 +71,9 @@ export type NewExperiment = {
 
 export type ExperimentDetail = {
   experiment: Experiment;
-  /** 이 실험에 연결된 촬영 기록 (기준 사진 포함, 오래된 순) */
+  /** 이 실험의 촬영 기록 (기준 기록 포함, 오래된 순). 기준이 시작 전 기록이면 맨 앞에 붙는다 */
   observations: Observation[];
+  /** 기준 기록 (보통 1개, pickBaseline). 예전 방식으로 시작한 해보기는 같은 날 찍은 2개 */
   baselineIds: string[];
 };
 

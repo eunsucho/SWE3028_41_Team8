@@ -11,7 +11,7 @@ import { ScalpImage } from '@/components/ScalpImage';
 import { Button, NavBar, Notice, Screen, SectionGap, Text } from '@/components/ui';
 import { backend, type ExperimentDetail, type Observation } from '@/data';
 import { recommendFor, useCatalogVersion } from '@/data/catalog';
-import { BASELINE_TARGET, experimentProgress } from '@/domain/experiment';
+import { experimentProgress } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { ITEM_LABEL, type ItemKey } from '@/domain/items';
 import { describeTrust } from '@/domain/report';
@@ -66,7 +66,6 @@ export default function Report() {
   const heatKey = Object.keys(r.heatmaps ?? {})[0] as ItemKey | undefined;
   const trust = describeTrust(r.quality, r.confidence);
   const isBaseline = Boolean(exp?.baselineIds.includes(obs.id));
-  const needAnotherBaseline = isBaseline && exp!.experiment.status === 'running' && exp!.baselineIds.length < BASELINE_TARGET;
   const expName = exp ? exp.experiment.product_name || exp.experiment.title : '';
 
   // 자리별: 지금은 정수리 한 장만 저장된다 (feature/multi-spot). 나머지 자리는 안 찍은 자리로
@@ -77,15 +76,7 @@ export default function Report() {
 
   return (
     <Screen
-      footer={
-        <>
-          {needAnotherBaseline && (
-            <Button label="기준 사진 한 장 더 찍기" icon="camera"
-              onPress={() => router.replace({ pathname: '/capture/camera', params: { experimentId: exp!.experiment.id, baseline: '1' } })} />
-          )}
-          <Button variant={needAnotherBaseline ? 'secondary' : 'primary'} label="확인" onPress={() => router.replace('/')} />
-        </>
-      }>
+      footer={<Button label="확인" onPress={() => router.replace('/')} />}>
       {/* 맨 위 (시안 A2): 결론 한 문장 + 지난번 → 오늘 캐릭터 */}
       <View style={s.hero}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -148,7 +139,7 @@ export default function Report() {
         <Pressable onPress={() => router.replace(`/experiments/${exp.experiment.id}`)} style={[s.next, { backgroundColor: palette.lavender }]} accessibilityRole="button">
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>
-              {isBaseline ? `해보기 기준 사진 ${exp.baselineIds.length}/${BASELINE_TARGET}` : '해보기에 반영됨'}
+              {isBaseline ? '해보기 기준 기록' : '해보기에 반영됨'}
             </Text>
             <Text variant="bodyStrong" numberOfLines={1}>{`${expName} · ${experimentProgress(exp.experiment).day}일째`}</Text>
           </View>

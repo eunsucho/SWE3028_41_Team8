@@ -9,6 +9,7 @@ import { analyzeOnDevice, setModelFallbackListener } from '@/analysis';
 import { processOnDevice, type ResultPatch } from '@/analysis/pipeline';
 import { requestAnalysis } from '@/api/modelServer';
 import { parseAuthUrl } from '@/domain/authUrl';
+import { addDays, BASELINE_LOOKBACK_DAYS, parseLocalDate, pickBaseline, toLocalDateString } from '@/domain/experiment';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
 import type { CatalogRows } from './catalog';
 import type { Backend, Experiment, NewObservation, Observation, Profile, Session } from './types';
@@ -61,6 +62,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     const { data, error } = await sb.from('observations').select('*').eq('id', id).maybeSingle();
     if (error) throw error;
     return data as Observation | null;
+  }
+
+  /** 오늘이 기간 안에 드는 진행 중 해보기 (없거나 못 읽으면 null: 기록 저장은 막지 않는다) */
+  async function runningExperimentId(): Promise<string | null> {
+    const today = toLocalDateString(new Date());
+    const { data, error } = await sb.from('experiments').select('id')
+      .eq('status', 'running').lte('start_at', today).gte('end_at', today)
+      .order('created_at', { ascending: false }).limit(1);
+    return error ? null : ((data?.[0]?.id as string | undefined) ?? null);
   }
 
   async function updateResult(id: string, patch: ResultPatch) {
@@ -177,18 +187,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const up = await sb.storage.from(BUCKET).upload(path, base64ToArrayBuffer(img.base64), { contentType: 'image/jpeg' });
       if (up.error) throw up.error;
 
+      // 해보기 기간에 찍은 기록은 자동으로 그 해보기에 들어간다 (ADR 0011: 고르는 체크박스 없음)
+      const experimentId = input.experimentId !== undefined ? input.experimentId : await runningExperimentId();
       const { data: row, error } = await sb
         .from('observations')
         .insert({ id, image_path: path, washed_hours_ago: input.washedHoursAgo, tags: input.tags,
-                  experiment_id: input.experimentId ?? null })
+                  experiment_id: experimentId })
         .select('*')
         .single();
       if (error) throw error;
-
-      if (input.baseline && input.experimentId) {
-        const link = await sb.from('experiment_baselines').insert({ experiment_id: input.experimentId, observation_id: id });
-        if (link.error) throw link.error;
-      }
 
       if (ANALYSIS === 'device') {
         runOnDevice(row as Observation, input.imageUri);
@@ -308,16 +315,30 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         .eq('id', id).maybeSingle();
       if (exp.error) throw exp.error;
       if (!exp.data) return null;
-      const [obs, base] = await Promise.all([
+      const experiment = exp.data as Experiment;
+      const start = parseLocalDate(experiment.start_at);
+      const [obs, pre, legacy] = await Promise.all([
         sb.from('observations').select('*').eq('experiment_id', id).order('created_at', { ascending: true }),
+        // 기준 후보: 시작일 포함 이전 7일 안의 기록 (다른 해보기에 들어간 기록도 된다)
+        sb.from('observations').select('*')
+          .gte('created_at', addDays(start, -BASELINE_LOOKBACK_DAYS).toISOString())
+          .lt('created_at', addDays(start, 1).toISOString()),
+        // 예전 방식(같은 날 두 장 찍은 기준 사진)으로 시작한 해보기는 그대로 둔다
         sb.from('experiment_baselines').select('observation_id').eq('experiment_id', id),
       ]);
       if (obs.error) throw obs.error;
-      if (base.error) throw base.error;
+      if (pre.error) throw pre.error;
+      if (legacy.error) throw legacy.error;
+      const during = (obs.data ?? []) as Observation[];
+      const legacyIds = (legacy.data ?? []).map((b) => b.observation_id as string);
+      if (legacyIds.length) return { experiment, observations: during, baselineIds: legacyIds };
+
+      const before = ((pre.data ?? []) as Observation[]).filter((o) => o.experiment_id !== id);
+      const base = pickBaseline(experiment.start_at, before, during);
       return {
-        experiment: exp.data as Experiment,
-        observations: (obs.data ?? []) as Observation[],
-        baselineIds: (base.data ?? []).map((b) => b.observation_id as string),
+        experiment,
+        observations: base && base.experiment_id !== id ? [base, ...during] : during,
+        baselineIds: base ? [base.id] : [],
       };
     },
   };

@@ -1,21 +1,32 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
+import { MULTI_SPOT, SPOTS } from '@/capture/spots';
 import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { color, palette, radius } from '@/theme/tokens';
 
 // Figma 촬영 가이드 v2 (K·G 화면): 한 장에 하나씩, 그림 + 짧은 말. 넘기면서 본다.
 // 촬영은 USB 현미경으로만 한다 (2026-11-22). 3단계 그림 = 팀 현미경 사진 + 배율 조절 링(은색 홈 부분) 회전 화살표
-const GUIDE = [
-  {
+// 처음 촬영할 때만 나온다 (capture/openCapture.ts). 다시 보기는 마이 탭.
+const SPOT_PAGE = MULTI_SPOT
+  ? {
+    img: require('../../../../assets/guide/spot.png'),
+    title: '머리 다섯 곳을\n차례로 찍어요',
+    body: `${SPOTS.map((s) => s.name).join('·')} 순서예요. 촬영 화면에서 자리마다 위치를 알려 드려요. 몇 곳만 찍고 멈춰도 돼요.`,
+    tags: ['다섯 곳', '매번 같은 자리'],
+  }
+  : {
     img: require('../../../../assets/guide/spot.png'),
     title: '양쪽 귀를 이은 선의\n한가운데',
     body: '양쪽 귀 꼭대기에서 머리 위로 선을 그었을 때 만나는 곳이에요. 매번 이 자리를 찍어요.',
     tags: ['정수리', '같은 자리'],
-  },
+  };
+
+const GUIDE = [
+  SPOT_PAGE,
   {
     img: require('../../../../assets/guide/part.png'),
     title: '가르마를 타서\n두피를 드러내요',
@@ -37,19 +48,17 @@ const GUIDE = [
 ];
 
 export default function Guide() {
-  const params = useLocalSearchParams<{ experimentId?: string; baseline?: string }>();
-  const baseline = params.baseline === '1';
   const [i, setI] = useState(0);
   useEffect(() => {
-    backend.track('capture_guide', { experiment: Boolean(params.experimentId), baseline });
-  }, [params.experimentId, baseline]);
+    backend.track('capture_guide');
+  }, []);
 
-  const start = () => router.replace({ pathname: '/capture/camera', params });
+  const start = () => router.replace('/capture/camera');
   const [pickError, setPickError] = useState<string | null>(null);
   async function upload() {
     setPickError(null);
     const r = await pickPhoto();
-    if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { ...params, uri: r.uri } });
+    if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { uri: r.uri } });
     else if (r.kind === 'denied' || r.kind === 'error') setPickError(PICK_MESSAGE[r.kind]);
   }
   const step = GUIDE[i];
@@ -68,12 +77,6 @@ export default function Guide() {
           <Button variant="ghost" label="찍어 둔 사진 올리기" icon="image" onPress={upload} />
         </>
       }>
-      {baseline && i === 0 && (
-        <View style={s.baseline}>
-          <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>해보기 시작 전 기준 사진</Text>
-          <Text variant="caption" color={color.text.secondary}>오늘 같은 자리를 두 번 찍어 주세요. 두 장의 차이만큼은 흔들림으로 보고, 그보다 큰 변화만 알려드려요.</Text>
-        </View>
-      )}
       <Image source={step.img} style={s.img} resizeMode="cover" accessibilityIgnoresInvertColors />
       <View style={s.dots}>
         {GUIDE.map((_, n) => <View key={n} style={[s.dot, n === i && s.dotOn]} />)}
@@ -92,5 +95,4 @@ const s = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.border.default },
   dotOn: { width: 22, backgroundColor: palette.ink },
-  baseline: { backgroundColor: palette.lavender, borderRadius: radius.md, padding: space.md, gap: 4 },
 });

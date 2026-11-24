@@ -79,7 +79,8 @@ export default function NewExperiment() {
         }
       }
       await syncReminders().catch(() => {});
-      router.replace({ pathname: '/capture/guide', params: { experimentId: exp.id, baseline: '1' } });
+      // 기준 사진을 따로 찍지 않는다: 시작 전 일주일 안 기록이나 기간 첫 기록이 기준 (ADR 0011)
+      router.replace(`/experiments/${exp.id}`);
     } catch {
       setError('해보기를 만들지 못했어요. 다시 시도해 주세요.');
       setBusy(false);
@@ -92,7 +93,7 @@ export default function NewExperiment() {
       footer={
         <>
           {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
-          <Button label="시작하고 기준 사진 찍기" icon="camera" onPress={submit} disabled={!valid} loading={busy} />
+          <Button label="시작하기" onPress={submit} disabled={!valid} loading={busy} />
         </>
       }>
       {running && (
@@ -157,7 +158,7 @@ export default function NewExperiment() {
       {days.length > 0 && (
         <Notice>
           <Text variant="caption" color={color.text.secondary}>
-            {`${formatShortDate(start)}부터 ${formatShortDate(end)}까지, 매주 ${formatSchedule(days)}에 찍어요 (총 ${sessions}번). 시작하면 기준 사진을 먼저 찍어요.`}
+            {`${formatShortDate(start)}부터 ${formatShortDate(end)}까지, 매주 ${formatSchedule(days)}에 찍어요 (총 ${sessions}번). 이 기간에 찍은 기록은 모두 이 해보기에 들어가고, 시작 전 일주일 안의 기록과 비교해요.`}
           </Text>
         </Notice>
       )}

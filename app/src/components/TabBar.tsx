@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { backend } from '@/data';
+import { openCapture } from '@/capture/openCapture';
 import { color, palette } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './ui';
@@ -15,11 +15,6 @@ const TABS: { name: string; href: '/' | '/experiment' | '/ingredients' | '/my'; 
   { name: 'my', href: '/my', label: '마이', icon: 'my' },
 ];
 
-/** 진행 중인 해보기가 있으면 그 기록으로 찍는다 */
-async function startCapture() {
-  const running = await backend.listExperiments().then((l) => l.find((e) => e.status === 'running')).catch(() => undefined);
-  router.push(running ? { pathname: '/capture/guide', params: { experimentId: running.id } } : '/capture/guide');
-}
 
 export function TabBar({ state }: { state: { index: number; routes: { name: string }[] } }) {
   const insets = useSafeAreaInsets();
@@ -40,7 +35,7 @@ export function TabBar({ state }: { state: { index: number; routes: { name: stri
       {item(TABS[0])}
       {item(TABS[1])}
       <View style={s.item}>
-        <Pressable onPress={startCapture} style={({ pressed }) => [s.camera, pressed && { opacity: 0.85 }]}
+        <Pressable onPress={openCapture}style={({ pressed }) => [s.camera, pressed && { opacity: 0.85 }]}
           accessibilityRole="button" accessibilityLabel="두피 찍기">
           <Icon name="camera" color="#FFFFFF" size={26} />
         </Pressable>

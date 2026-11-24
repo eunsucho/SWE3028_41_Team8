@@ -7,7 +7,7 @@ import { buildHeadline } from './report';
 import { COMPARE_TYPES, DEGREE_LABEL, degreeLevel, TYPE_NAME, typeDegrees, type TypeScores } from './scalpDegree';
 import type { ScalpType } from './scalpType';
 
-/** 기본 흔들림 기준 (기준 사진 2장의 차이가 이보다 작아도 이 값) */
+/** 기본 흔들림 기준. 기준 기록이 한 장이면 이 값 (비전팀 재현성 수치가 오면 바꾼다, ADR 0011) */
 export const DEFAULT_THRESHOLD = CHANGE_THRESHOLD;
 /** 같은 날 두 장의 차이가 이보다 크면 흔들림이 아니라 사진 문제로 본다 */
 export const MAX_THRESHOLD = 1;
@@ -15,8 +15,28 @@ export const MAX_THRESHOLD = 1;
 export const MIN_COMPARABLE = 3;
 /** 현재 상태 = 최근 같은 조건 기록 몇 번의 평균인지 */
 export const RECENT_WINDOW = 2;
-/** 기준 사진 권장 장수 (같은 날 두 번 → 흔들림 측정) */
-export const BASELINE_TARGET = 2;
+/** 기준 기록을 찾는 범위: 시작일을 포함해 그 전 며칠 (ADR 0011) */
+export const BASELINE_LOOKBACK_DAYS = 7;
+
+const analyzed = (o: Observation) => o.status === 'done' && o.result != null;
+
+/**
+ * 해보기 기준 기록 (ADR 0011). 해보기를 위해 따로 찍는 기준 사진은 없다.
+ * 1) 시작일 포함 이전 7일 안에서 분석이 끝난 가장 최근 기록
+ * 2) 없으면 해보기 기간 안의 첫 기록
+ * 3) 둘 다 없으면 null: 다음에 찍는 기록이 기준이 된다
+ * 기준이 한 장이라 흔들림은 기본값(DEFAULT_THRESHOLD)을 쓴다.
+ */
+export function pickBaseline(startAt: string, before: Observation[], during: Observation[]): Observation | null {
+  const start = parseLocalDate(startAt);
+  const from = addDays(start, -BASELINE_LOOKBACK_DAYS).getTime();
+  const to = addDays(start, 1).getTime();
+  const pre = before
+    .filter((o) => analyzed(o) && new Date(o.created_at).getTime() >= from && new Date(o.created_at).getTime() < to)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  if (pre[0]) return pre[0];
+  return [...during].filter(analyzed).sort((a, b) => a.created_at.localeCompare(b.created_at))[0] ?? null;
+}
 
 /** 비교 점수: 두피 타입별 정도(0~3). 양호·탈모성(참고)은 비교하지 않는다 */
 export type ItemScores = TypeScores;

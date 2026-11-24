@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 
+import { openCapture } from '@/capture/openCapture';
 import { Icon } from '@/components/Icon';
 import { Illustration, ILLUS_OF } from '@/components/Art';
 import { LineChart } from '@/components/LineChart';
@@ -11,7 +12,6 @@ import { findProduct, ingredient, recommendFor, useCatalogVersion } from '@/data
 import { changeWord, deltaLabel, score100, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, verdictOf, type SymptomKey } from '@/domain/symptoms';
 import { backend, type ExperimentDetail, type Observation } from '@/data';
 import {
-  BASELINE_TARGET,
   CHANGE_TYPE_LABEL,
   countShootDays,
   experimentProgress,
@@ -63,14 +63,11 @@ export default function ExperimentScreen() {
   const isBaseline = new Set(baselineIds);
   const records = observations.filter((o) => !isBaseline.has(o.id));
   const shotToday = records.some((o) => toLocalDateString(new Date(o.created_at)) === toLocalDateString(new Date()));
-  const baselinePending = observations.filter((o) => isBaseline.has(o.id) && (o.status === 'uploaded' || o.status === 'processing')).length;
-  const needMoreBaseline = running && summary.baselineDone + baselinePending < BASELINE_TARGET;
+  // 기준 기록이 없으면 이 기간에 처음 찍는 기록이 기준이 된다 (ADR 0011)
+  const noBaseline = summary.status === 'need_baseline';
   const firstBaseline = observations.find((o) => isBaseline.has(o.id) && o.status === 'done');
   const latest = summary.comparable[summary.comparable.length - 1];
   const showResult = summary.status === 'ok' || summary.status === 'too_few';
-
-  const capture = (baseline: boolean) =>
-    router.push({ pathname: '/capture/guide', params: baseline ? { experimentId: exp.id, baseline: '1' } : { experimentId: exp.id } });
 
   async function end() {
     if (!confirmEnd) return setConfirmEnd(true);
@@ -120,7 +117,7 @@ export default function ExperimentScreen() {
       footer={running ? (
         <>
           {!wrapUp && (
-            <Button label={needMoreBaseline ? '기준 사진 찍기' : '오늘 기록하기'} icon="camera" onPress={() => capture(needMoreBaseline)} />
+            <Button label="오늘 기록하기" icon="camera" onPress={openCapture} />
           )}
           <Button variant={wrapUp ? 'primary' : 'ghost'} onPress={end}
             label={confirmEnd ? '한 번 더 누르면 해보기가 끝나요' : wrapUp ? '결과 확정하기' : '그만두기'} />
@@ -211,17 +208,16 @@ export default function ExperimentScreen() {
               <Button label={next.label} style={{ marginTop: space.xs }} onPress={next.go} />
             </View>
           ))}
-          {needMoreBaseline && (
+          {noBaseline && (
             <Card tone="accent">
-              <Text variant="caption" color={color.text.accent}>{`기준 사진 ${summary.baselineDone + baselinePending} / ${BASELINE_TARGET}`}</Text>
-              <Text variant="headline">오늘 같은 자리를 두 번 찍어 주세요</Text>
-              <Text variant="caption" color={color.text.secondary}>두 장의 차이만큼은 촬영 흔들림으로 보고, 그보다 큰 변화만 알려드려요.</Text>
+              <Text variant="headline">기준 기록이 아직 없어요</Text>
+              <Text variant="caption" color={color.text.secondary}>시작 전 일주일 안에 찍은 기록이 없어요. 이 기간에 처음 찍는 기록을 기준으로 비교해요.</Text>
             </Card>
           )}
           {summary.status === 'no_records' && (
             <Card tone="subtle">
               <Text variant="headline">아직 비교할 기록이 없어요</Text>
-              <Text variant="caption" color={color.text.secondary}>{`기준 사진과 같은 조건(${washedLabel(summary.baselineWashed)} 무렵)에서 찍은 기록부터 비교돼요.`}</Text>
+              <Text variant="caption" color={color.text.secondary}>{`기준 기록(${firstBaseline ? shortDate(firstBaseline.created_at) : '시작'})과 같은 조건(${washedLabel(summary.baselineWashed)} 무렵)에서 찍은 기록부터 비교돼요.`}</Text>
             </Card>
           )}
           {showResult && (
@@ -265,7 +261,7 @@ export default function ExperimentScreen() {
                 );
               })}
               <Text variant="micro" color={color.text.tertiary}>
-                {`점수는 0~100, 낮을수록 좋아요. 시작 기준 사진과 최근 같은 조건 기록 2번의 평균을 비교하고, 흔들림(±${score100(summary.threshold)}점)보다 크게 바뀐 것만 표시해요.`}
+                {`점수는 0~100, 낮을수록 좋아요. 기준 기록과 최근 같은 조건 기록 2번의 평균을 비교하고, 흔들림(±${score100(summary.threshold)}점)보다 크게 바뀐 것만 표시해요.`}
               </Text>
               <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
                 onPress={() => {

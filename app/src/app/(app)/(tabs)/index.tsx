@@ -2,6 +2,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { MULTI_SPOT } from '@/capture/spots';
+import { openCapture } from '@/capture/openCapture';
 import { LivelyCharacter } from '@/components/Art';
 import { WeekStrip } from '@/components/Stamps';
 import { LineChart, type ChartBand } from '@/components/LineChart';
@@ -43,8 +45,8 @@ export default function Home() {
       <Screen>
         <View style={s.hero}><LivelyCharacter type="normal" size={200} /></View>
         <Text variant="title1">{'첫 두피 기록을\n남겨볼까요?'}</Text>
-        <Text color={color.text.secondary}>현미경을 연결하고 정수리 한 곳을 찍으면 돼요. 1분이면 끝나요.</Text>
-        <Button label="두피 찍기" icon="camera" onPress={() => router.push('/capture/guide')} />
+        <Text color={color.text.secondary}>{MULTI_SPOT ? '현미경을 연결하고 머리 다섯 곳을 차례로 찍어요. 몇 곳만 찍고 멈춰도 돼요.' : '현미경을 연결하고 정수리 한 곳을 찍으면 돼요. 1분이면 끝나요.'}</Text>
+        <Button label="두피 찍기" icon="camera" onPress={openCapture} />
       </Screen>
     );
   }
@@ -101,7 +103,7 @@ export default function Home() {
           )}
         </Pressable>
         <View style={{ flex: 1, gap: space.xs }}>
-          <Pressable onPress={() => router.push('/capture/guide')} accessibilityRole="button" style={[s.card, { backgroundColor: palette.ink }]}>
+          <Pressable onPress={openCapture} accessibilityRole="button" style={[s.card, { backgroundColor: palette.ink }]}>
             <Text variant="caption" color={palette.violetPale}>다음 촬영</Text>
             <Text variant="bodyStrong" color="#FFFFFF" style={{ fontWeight: '700' }}>
               {running && progress ? (progress.isShootDay && !shotToday ? '오늘' : progress.nextShootDate ? daysUntil(progress.nextShootDate) : '해보기 끝') : '언제든'}

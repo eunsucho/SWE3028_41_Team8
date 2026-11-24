@@ -8,6 +8,7 @@ import {
   levelOf,
   noiseThreshold,
   parseLocalDate,
+  pickBaseline,
   reminderPlan,
   scoresOf,
   summarizeExperiment,
@@ -127,6 +128,34 @@ describe('summarizeExperiment', () => {
     const s = summarizeExperiment([b, failed], [b.id]);
     expect(s.comparable).toHaveLength(0);
     expect(s.excluded).toHaveLength(0);
+  });
+});
+
+describe('pickBaseline (따로 찍는 기준 사진 없음, ADR 0011)', () => {
+  // 지역 시각으로 만든 기록 (날짜 경계를 기기 시간대와 맞추려고)
+  const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).toISOString();
+  const rec = (created_at: string, opts: Partial<Observation> = {}) => obs({ excess_sebum: 1 }, { created_at, ...opts });
+
+  it('시작 전 7일 안의 가장 최근 기록을 기준으로', () => {
+    const old = rec(at(2026, 11, 12));
+    const recent = rec(at(2026, 11, 18));
+    const during = rec(at(2026, 11, 21));
+    expect(pickBaseline('2026-11-20', [old, recent], [during])?.id).toBe(recent.id);
+  });
+  it('시작일에 찍은 기록도 시작 전 기록으로 본다', () => {
+    const sameDay = rec(at(2026, 11, 20, 23));
+    expect(pickBaseline('2026-11-20', [sameDay], [])?.id).toBe(sameDay.id);
+  });
+  it('7일보다 오래된 기록뿐이면 기간 안 첫 기록', () => {
+    const tooOld = rec(at(2026, 11, 12));
+    const first = rec(at(2026, 11, 21));
+    const second = rec(at(2026, 11, 24));
+    expect(pickBaseline('2026-11-20', [tooOld], [second, first])?.id).toBe(first.id);
+  });
+  it('분석이 안 끝난 기록은 기준이 될 수 없다', () => {
+    const failed = obs(null, { created_at: at(2026, 11, 19), status: 'error' });
+    const pending = obs(null, { created_at: at(2026, 11, 21) });
+    expect(pickBaseline('2026-11-20', [failed], [pending])).toBeNull();
   });
 });
 

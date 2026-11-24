@@ -10,7 +10,8 @@
 | [0004](0004-camera-expo-camera-first.md) | 카메라는 expo-camera로 시작, 필요하면 VisionCamera | 채택 |
 | [0005](0005-demo-backend-mock-analyzer.md) | 데모 백엔드 + 가짜 분석기로 먼저 만든다 | 데모 백엔드 폐기 (11-17) |
 | [0006](0006-shared-judge-cases.md) | 판정 규칙은 공유 테스트 케이스로 고정 | 채택 |
-| [0007](0007-experiment-comparison.md) | 실험 결과 = 기준 2장 평균 vs 최근 같은 조건 2번 평균 | 채택 |
+| [0007](0007-experiment-comparison.md) | 실험 결과 = 기준 2장 평균 vs 최근 같은 조건 2번 평균 | 일부 대체(0011): 기준 사진 2장 → 기준 기록 1개 |
 | [0008](0008-on-device-analysis.md) | AI 분석은 폰 안에서, 서버 분석은 예비 | 채택 |
 | [0009](0009-presence-by-expected-value.md) | 증상 '있음'은 기대값 0.5 이상 (grade 대신) | 채택 |
 | 0010 | 한 번 촬영에 3장, 항목마다 중앙값 | 보류. 초기엔 부위별 1장. 코드·기록은 브랜치 `feature/three-shot-median` |
+| [0011](0011-one-capture-experiment-as-period.md) | 촬영은 하나, 해보기는 기간 표시 (기준 사진 모드 없앰) | 채택 |

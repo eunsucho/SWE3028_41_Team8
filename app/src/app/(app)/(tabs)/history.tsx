@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { openCapture } from '@/capture/openCapture';
 import { Icon } from '@/components/Icon';
 import { ScalpThumb } from '@/components/ScalpImage';
 import { Button, Card, Divider, NavBar, Screen, Text } from '@/components/ui';
@@ -68,7 +69,7 @@ export default function History() {
       {list && list.length === 0 && (
         <>
           <Text color={color.text.secondary}>아직 기록이 없어요. 첫 사진을 찍으면 여기에 쌓여요.</Text>
-          <Button label="두피 찍기" icon="camera" onPress={() => router.push('/capture/guide')} />
+          <Button label="두피 찍기" icon="camera" onPress={openCapture} />
         </>
       )}
       {list?.map((o, i) => (

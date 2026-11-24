@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image, View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
 import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
 import { backend, type Experiment } from '@/data';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { toLocalDateString } from '@/domain/experiment';
+import { color, palette, space } from '@/theme/tokens';
 
 const WASHED = [
   { hours: 3, label: '3시간 이내' },
@@ -18,23 +18,20 @@ const TAGS = ['음주', '수면 부족', '스트레스', '운동', '염색·펌'
 const NONE = '해당 없음';
 
 export default function Tags() {
-  const params = useLocalSearchParams<{ uri: string; experimentId?: string; baseline?: string }>();
-  const { uri } = params;
-  const baseline = params.baseline === '1';
+  const { uri } = useLocalSearchParams<{ uri: string }>();
   const [washed, setWashed] = useState<number | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // 진행 중인 실험이 있으면 이 기록을 실험에 넣을지 고른다 (기본: 넣음)
+  // 해보기 기간이면 이 기록은 저장할 때 자동으로 그 해보기에 들어간다 (ADR 0011). 여기서는 알려 주기만 한다
   const [running, setRunning] = useState<Experiment | null>(null);
-  const [attach, setAttach] = useState(true);
 
   useEffect(() => {
+    const today = toLocalDateString(new Date());
     backend.listExperiments().then((list) => {
-      const exp = params.experimentId ? list.find((e) => e.id === params.experimentId) : list.find((e) => e.status === 'running');
-      setRunning(exp ?? null);
+      setRunning(list.find((e) => e.status === 'running' && e.start_at <= today && today <= e.end_at) ?? null);
     }).catch(() => {});
-  }, [params.experimentId]);
+  }, []);
 
   function toggle(t: string) {
     if (t === NONE) return setTags(tags.includes(NONE) ? [] : [NONE]);
@@ -47,11 +44,8 @@ export default function Tags() {
     setBusy(true);
     setError(null);
     try {
-      const experimentId = baseline ? params.experimentId : attach && running ? running.id : null;
-      const obs = await backend.createObservation({
-        imageUri: uri, washedHoursAgo: washed, tags: tags.filter((t) => t !== NONE), experimentId, baseline,
-      });
-      backend.track('analysis_requested', { washed, tags: tags.length, experiment: Boolean(experimentId), baseline });
+      const obs = await backend.createObservation({ imageUri: uri, washedHoursAgo: washed, tags: tags.filter((t) => t !== NONE) });
+      backend.track('analysis_requested', { washed, tags: tags.length, experiment: Boolean(obs.experiment_id) });
       router.replace(`/analyzing/${obs.id}`);
     } catch {
       setError('사진을 올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
@@ -62,7 +56,7 @@ export default function Tags() {
   return (
     <Screen
       header={<NavBar title="" leading="back"
-        onLeading={() => router.replace({ pathname: '/capture/camera', params: { experimentId: params.experimentId, baseline: params.baseline } })} />}
+        onLeading={() => router.replace('/capture/camera')} />}
       footer={
         <>
           {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
@@ -79,26 +73,14 @@ export default function Tags() {
         </View>
       )}
 
-      {baseline && running && (
+      {running && (
         <Notice>
-          <Text variant="caption" color={color.text.secondary}>{`'${running.product_name || running.title}' 해보기의 기준 사진으로 저장돼요.`}</Text>
+          <Text variant="caption" color={color.text.secondary}>{`'${running.product_name || running.title}' 해보기에 함께 저장돼요.`}</Text>
         </Notice>
-      )}
-      {!baseline && running && running.status === 'running' && (
-        <Pressable onPress={() => setAttach(!attach)} accessibilityRole="checkbox" accessibilityState={{ checked: attach }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: palette.lavender }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: attach ? palette.violet : '#FFFFFF', borderWidth: 1.5, borderColor: attach ? palette.violet : color.border.default }}>
-            {attach && <Icon name="check" size={14} color={color.text.inverse} />}
-          </View>
-          <Text variant="label" style={{ flex: 1 }}>{`'${running.product_name || running.title}' 해보기 기록으로 남기기`}</Text>
-        </Pressable>
       )}
 
       <Text variant="title2">머리 감은 지 얼마나 됐나요?</Text>
-      <Text variant="caption" color={color.text.secondary}>
-        {baseline ? '해보는 동안에도 이 시간과 비슷할 때 찍어야 비교돼요.' : '감은 시간이 비슷한 기록끼리 비교해야 정확해요.'}
-      </Text>
+      <Text variant="caption" color={color.text.secondary}>감은 시간이 비슷한 기록끼리 비교해야 정확해요.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {WASHED.map((w) => <Chip key={w.hours} label={w.label} selected={washed === w.hours} onPress={() => setWashed(w.hours)} />)}
       </View>

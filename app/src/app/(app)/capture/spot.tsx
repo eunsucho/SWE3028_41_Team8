@@ -15,16 +15,15 @@ import { color, palette, radius, space } from '@/theme/tokens';
  * 위에는 자리 순서(반원), 아래에는 머리카락이 한 가닥씩 채워지는 캐릭터. 다 찍으면 감은 시간 단계로.
  */
 export default function SpotDone() {
-  const params = useLocalSearchParams<{ done: string; experimentId?: string; baseline?: string }>();
+  const params = useLocalSearchParams<{ done: string }>();
   const done = Math.max(1, Math.min(SPOTS.length, Number(params.done) || 1));
   const { width } = useWindowDimensions();
   const finished = done >= SPOTS.length;
   const next = SPOTS[done];
-  const keep = { experimentId: params.experimentId, baseline: params.baseline };
 
-  const shoot = (spot: number) => router.replace({ pathname: '/capture/camera', params: { ...keep, spot: String(spot) } });
+  const shoot = (spot: number) => router.replace({ pathname: '/capture/camera', params: { spot: String(spot) } });
   // 분석·저장은 아직 첫 자리 사진 한 장만 (spots.ts)
-  const finish = () => router.replace({ pathname: '/capture/tags', params: { ...keep, uri: spotShots.list()[0] } });
+  const finish = () => router.replace({ pathname: '/capture/tags', params: { uri: spotShots.list()[0] } });
   const quit = () => {
     spotShots.reset();
     router.replace('/');

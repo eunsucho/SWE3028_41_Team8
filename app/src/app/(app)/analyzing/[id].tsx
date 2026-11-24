@@ -80,14 +80,8 @@ export default function Analyzing() {
   }, [failed, finished]);
   const copy = obs?.status === 'error' ? ERROR_COPY[obs.error_code ?? 'server_error'] : timedOut ? ERROR_COPY.server_error : null;
 
-  // 다시 찍을 때 실험·기준 사진 정보를 잃지 않도록
-  async function reshoot() {
-    const experimentId = obs?.experiment_id;
-    if (!experimentId) return router.replace('/capture/camera');
-    const detail = await backend.getExperimentDetail(experimentId).catch(() => null);
-    const baseline = detail?.baselineIds.includes(obs!.id) ? '1' : undefined;
-    router.replace({ pathname: '/capture/camera', params: baseline ? { experimentId, baseline } : { experimentId } });
-  }
+  // 다시 찍은 기록도 해보기 기간이면 자동으로 그 해보기에 들어간다 (ADR 0011)
+  const reshoot = () => router.replace('/capture/camera');
 
   async function retry() {
     if (!id) return;
