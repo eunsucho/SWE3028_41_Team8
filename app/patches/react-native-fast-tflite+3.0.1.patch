@@ -1,0 +1,115 @@
+diff --git a/node_modules/react-native-fast-tflite/cpp/HybridTfliteModel.cpp b/node_modules/react-native-fast-tflite/cpp/HybridTfliteModel.cpp
+index 1a7a3c4..93a15a7 100644
+--- a/node_modules/react-native-fast-tflite/cpp/HybridTfliteModel.cpp
++++ b/node_modules/react-native-fast-tflite/cpp/HybridTfliteModel.cpp
+@@ -24,7 +24,7 @@ HybridTfliteModel::HybridTfliteModel(TfLiteInterpreter* interpreter,
+   if (status != kTfLiteOk) {
+     throw std::runtime_error(
+         "TFLite: Failed to allocate memory for input/output tensors! Status: " +
+-        tfLiteStatusToString(status));
++        tfLiteStatusToString(status) + " " + takeTfliteErrors());
+   }
+ }
+ 
+@@ -95,7 +95,11 @@ void HybridTfliteModel::copyInputBuffers(const std::vector<std::shared_ptr<Array
+   for (int32_t i = 0; i < inputCount; i++) {
+     TfLiteTensor* tensor = TfLiteInterpreterGetInputTensor(_interpreter, i);
+     const std::shared_ptr<ArrayBuffer>& buffer = input[i];
+-    TfLiteTensorCopyFromBuffer(tensor, buffer->data(), buffer->size());
++    // dupilog patch: 크기가 안 맞으면 조용히 넘어가지 않고 알린다
++    if (TfLiteTensorCopyFromBuffer(tensor, buffer->data(), buffer->size()) != kTfLiteOk) {
++      throw std::runtime_error("TFLite: input " + std::to_string(i) + " is " + std::to_string(buffer->size()) +
++                               " bytes, tensor wants " + std::to_string(TfLiteTensorByteSize(tensor)));
++    }
+   }
+ }
+ 
+@@ -140,7 +144,7 @@ void HybridTfliteModel::invoke() {
+   TfLiteStatus status = TfLiteInterpreterInvoke(_interpreter);
+   if (status != kTfLiteOk) {
+     throw std::runtime_error("TFLite: Failed to run TFLite Model! Status: " +
+-                             tfLiteStatusToString(status));
++                             tfLiteStatusToString(status) + " " + takeTfliteErrors());
+   }
+ }
+ 
+diff --git a/node_modules/react-native-fast-tflite/cpp/HybridTfliteModule.cpp b/node_modules/react-native-fast-tflite/cpp/HybridTfliteModule.cpp
+index 38c82d1..7583808 100644
+--- a/node_modules/react-native-fast-tflite/cpp/HybridTfliteModule.cpp
++++ b/node_modules/react-native-fast-tflite/cpp/HybridTfliteModule.cpp
+@@ -40,6 +40,9 @@ HybridTfliteModule::createModel(const std::shared_ptr<ArrayBuffer>& modelData,
+ 
+   // Configure interpreter via options
+   TfLiteInterpreterOptions* options = TfLiteInterpreterOptionsCreate();
++  // dupilog patch: 실패 이유를 버리지 않고 모은다
++  TfLiteInterpreterOptionsSetErrorReporter(options, tfliteErrorReporter, nullptr);
++  takeTfliteErrors();
+ 
+   // Add all hardware accelerated delegates (e.g. GPU, NPU, ...)
+   // if any. The default CPU delegate will always be available.
+@@ -57,7 +60,7 @@ HybridTfliteModule::createModel(const std::shared_ptr<ArrayBuffer>& modelData,
+   TfLiteModelDelete(model);
+ 
+   if (interpreter == nullptr) {
+-    throw std::runtime_error("Failed to create TFLite interpreter!");
++    throw std::runtime_error("Failed to create TFLite interpreter! " + takeTfliteErrors());
+   }
+ 
+   // Wrap in HybridTfliteModel — stores shared_ptr<ArrayBuffer> to keep model data bytes alive
+diff --git a/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.cpp b/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.cpp
+index 9f931f9..5aa90af 100644
+--- a/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.cpp
++++ b/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.cpp
+@@ -13,8 +13,31 @@
+ #error "Invalid Platform!"
+ #endif
+ 
++#include <cstdio>
++#include <mutex>
++
+ namespace margelo::nitro::tflite {
+ 
++// dupilog patch: TFLite 오류 문구 모으기 (최근 600자)
++static std::mutex gTfliteErrorsMutex;
++static std::string gTfliteErrors;
++
++void tfliteErrorReporter(void* /* userData */, const char* format, va_list args) {
++  char buf[512];
++  vsnprintf(buf, sizeof(buf), format, args);
++  std::lock_guard<std::mutex> lock(gTfliteErrorsMutex);
++  if (!gTfliteErrors.empty()) gTfliteErrors += " | ";
++  gTfliteErrors += buf;
++  if (gTfliteErrors.size() > 600) gTfliteErrors = gTfliteErrors.substr(gTfliteErrors.size() - 600);
++}
++
++std::string takeTfliteErrors() {
++  std::lock_guard<std::mutex> lock(gTfliteErrorsMutex);
++  std::string out;
++  out.swap(gTfliteErrors);
++  return out;
++}
++
+ // TODO: Remove this, this doesn't seem like a good idea at all.
+ typedef float float32_t;
+ typedef double float64_t;
+diff --git a/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.hpp b/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.hpp
+index c6458e5..d42aced 100644
+--- a/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.hpp
++++ b/node_modules/react-native-fast-tflite/cpp/TfliteHelpers.hpp
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "TensorDataType.hpp"
++#include <cstdarg>
+ #include <string>
+ 
+ #if defined(ANDROID)
+@@ -23,4 +24,8 @@ TfLiteDelegate* getMetalDelegate();
+ TfLiteDelegate* getNNAPIDelegate();
+ TfLiteDelegate* getAndroidGPUDelegate();
+ 
++// dupilog patch: TFLite가 남기는 오류 문구를 모아 두었다가 실패 메시지에 붙인다
++void tfliteErrorReporter(void* userData, const char* format, va_list args);
++std::string takeTfliteErrors();
++
+ } // namespace margelo::nitro::tflite

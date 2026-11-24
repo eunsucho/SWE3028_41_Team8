@@ -26,9 +26,22 @@ describe('초점 안내 (팀 현미경 실측: 선명 3000~5000)', () => {
   });
 
   test('최고점을 지나쳐 흐려지면 "조금만 더" 또는 "흐림"', () => {
-    const st = run([500, 2000, ...hold(4500, 8), ...hold(2600)]);
+    const st = run([500, 2000, ...hold(4500, 8), ...hold(2200)]);
     expect(st.level).toBe('close');
     expect(run([500, 2000, ...hold(4500, 8), ...hold(600)]).level).toBe('blurry');
+  });
+
+  test('초점이 맞을 때 나오는 값(3000) 이상이면 최고점이 더 높았어도 "선명"', () => {
+    expect(run([...hold(6000, 8), ...hold(3300)]).level).toBe('sharp');
+  });
+
+  test('같은 배율로 무늬가 적은 자리로 옮기면 몇 초 안에 그 자리 기준으로 "선명"', () => {
+    const tr = newFocusTracker();
+    let t = 0;
+    for (let i = 0; i < 20; i++) pushSample(tr, { t: (t += 150), sharpness: 4500, brightness: 0.5 });
+    let st!: FocusState;
+    for (let i = 0; i < 40; i++) st = pushSample(tr, { t: (t += 150), sharpness: 2000, brightness: 0.5 }); // 6초
+    expect(st.level).toBe('sharp');
   });
 
   test('값이 빨리 흔들려도 평균을 내서 상태가 깜빡이지 않는다', () => {
@@ -47,12 +60,12 @@ describe('초점 안내 (팀 현미경 실측: 선명 3000~5000)', () => {
     expect(run(hold(4000), 0.97).level).toBe('bright');
   });
 
-  test('20초보다 오래된 최고점은 잊는다 (자리를 옮기면 다시 맞춤)', () => {
+  test('오래된 최고점은 잊는다 (자리를 옮기면 다시 맞춤)', () => {
     const tr = newFocusTracker();
     pushSample(tr, { t: 0, sharpness: 9000, brightness: 0.5 });
     let st!: FocusState;
-    for (let t = 150; t <= FOCUS.WINDOW_MS + 3000; t += 150) st = pushSample(tr, { t, sharpness: 3000, brightness: 0.5 });
-    expect(st.peak).toBeLessThan(3100);
+    for (let t = 150; t <= FOCUS.WINDOW_MS + 3000; t += 150) st = pushSample(tr, { t, sharpness: 2000, brightness: 0.5 });
+    expect(st.peak).toBeLessThan(2100);
     expect(st.level).toBe('sharp');
   });
 });

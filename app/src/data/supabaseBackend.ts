@@ -5,7 +5,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { AppState, Platform } from 'react-native';
 
-import { analyzeOnDevice } from '@/analysis';
+import { analyzeOnDevice, setModelFallbackListener } from '@/analysis';
 import { processOnDevice, type ResultPatch } from '@/analysis/pipeline';
 import { requestAnalysis } from '@/api/modelServer';
 import { parseAuthUrl } from '@/domain/authUrl';
@@ -29,6 +29,11 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
   AppState.addEventListener('change', (state) => {
     if (state === 'active') sb.auth.startAutoRefresh();
     else sb.auth.stopAutoRefresh();
+  });
+
+  // 폰 모델 한 형식이 실패해 다른 형식으로 넘어가면 그 이유를 남긴다 (assets/models/ordinal_hairmix.json)
+  setModelFallbackListener(({ from, to, message }) => {
+    sb.from('events').insert({ name: 'model_fallback', props: { from, to, message: message.slice(0, 900) } }).then(() => {}, () => {});
   });
 
   const toSession = (s: { user: { id: string; email?: string }; access_token: string } | null): Session | null =>
@@ -97,7 +102,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       }
       // 폰 안 분석 실패 이유를 남긴다 (기록은 server_error가 됨). 원인을 기기 없이 events 표에서 볼 수 있게
       const message = e instanceof Error ? e.message : String(e);
-      await sb.from('events').insert({ name: 'analysis_failed', props: { observation_id: obs.id, message: message.slice(0, 300) } })
+      await sb.from('events').insert({ name: 'analysis_failed', props: { observation_id: obs.id, message: message.slice(0, 900) } })
         .then(() => {}, () => {});
     });
   }
