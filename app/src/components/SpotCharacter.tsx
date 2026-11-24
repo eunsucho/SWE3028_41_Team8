@@ -67,15 +67,16 @@ export function SpotCharacter({ filled, total = 5, size = 260, fill = palette.vi
 
 /**
  * 큰 캐릭터가 화면 아래에서 올라온 구도 (로그인, 분석 중). 몸통은 화면 끝까지 이어지고, children은 몸통 위 아래쪽에 얹힌다.
- * 머리카락 끝이 영역 위쪽(8%)에 오도록 올리되, 눈(그림 높이 72%)이 children에 가리지 않게 한다. 캐릭터는 화면보다 조금 넓게.
+ * 머리카락 끝이 영역 맨 위 근처에 오게 두되, 눈(그림 높이 72%)이 children에 가리지 않게 한다.
+ * 영역 높이는 화면에서 정한다 (로그인·분석 중: 위 글씨 영역과 0.9 : 1.1). 영역이 크면 몸통이 길어지니 너무 크게 잡지 않는다.
  */
-export function CharacterStage({ children, ...char }: Parameters<typeof SpotCharacter>[0] & { children?: ReactNode }) {
+export function CharacterStage({ children, flex = 1.1, ...char }: Parameters<typeof SpotCharacter>[0] & { children?: ReactNode; flex?: number }) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [overlayH, setOverlayH] = useState(0);
-  const size = Math.min(box.w * 1.15, 480);
-  const top = Math.min(box.h * 0.08 - size * 0.2, box.h - overlayH - space.sm - size * 0.72);
+  const size = Math.min(box.w * 1.05, 440);
+  const top = Math.min(box.h * 0.03 - size * 0.2, box.h - overlayH - space.sm - size * 0.72);
   return (
-    <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+    <View style={{ flex, overflow: 'hidden' }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {size > 0 && (
         <>
           <View style={{ position: 'absolute', top, left: (box.w - size) / 2 }}>

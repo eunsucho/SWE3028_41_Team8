@@ -148,7 +148,8 @@ export default function Analyzing() {
 const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.lavender },
   top: { padding: space.md },
-  head: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg },
+  // 위 글씨 영역 : 캐릭터 영역 = 0.9 : 1.1, 글씨는 위 영역 가운데 (닫기 버튼 높이만큼 위로 덜 쏠리게)
+  head: { flex: 0.9, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingBottom: space.xl },
   onBody: { paddingHorizontal: space.lg, paddingBottom: space.lg },
   card: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: radius.md, padding: space.md, gap: 2 },
 });
