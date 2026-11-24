@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { Icon } from '@/components/Icon';
-import { SpotCharacter } from '@/components/SpotCharacter';
+import { BODY_COLOR, SpotCharacter } from '@/components/SpotCharacter';
 import { Button, Text } from '@/components/ui';
 import { placesWord, SPOTS, spotShots } from '@/capture/spots';
 import { color, palette, radius, space } from '@/theme/tokens';
@@ -48,7 +48,7 @@ export default function SpotDone() {
       <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setBoxH(e.nativeEvent.layout.height)}>
         <SpotArc width={width} done={done} />
         <View style={{ position: 'absolute', top: charTop, left: (width - size) / 2 }}>
-          <SpotCharacter filled={done} total={SPOTS.length} size={size} />
+          <SpotCharacter filled={done} total={SPOTS.length} size={size} label={`${SPOTS.length}곳 중 ${done}곳 찍음`} />
         </View>
         {boxH > charTop + size && (
           <View style={{ position: 'absolute', top: charTop + size - 1, height: boxH - charTop - size + 1,
@@ -95,8 +95,6 @@ function arcGeometry(width: number) {
   return { r, cx: width / 2, cy: r + 34 + ARC_TOP };
 }
 const ARC_TOP = space.md;
-// 캐릭터 그림(body.png) 몸통 색. 토큰 ink(#17151C)와 살짝 달라 이어 붙인 부분이 보이지 않게 그림 값을 쓴다
-const BODY_COLOR = '#121016';
 
 function SpotArc({ width, done }: { width: number; done: number }) {
   const { r, cx, cy } = arcGeometry(width);

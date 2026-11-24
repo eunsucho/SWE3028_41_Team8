@@ -1,8 +1,10 @@
 import { Redirect } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Character } from '@/components/Art';
+import { CharacterStage, ORIGINAL_TUFTS } from '@/components/SpotCharacter';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { useSession } from '@/state/session';
@@ -32,6 +34,12 @@ export default function Login() {
   const [info, setInfo] = useState<string | null>(null);
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [showEmail, setShowEmail] = useState(!KAKAO_ENABLED);
+  // 첫 화면: 머리카락 세 가닥이 하나씩 자라난다
+  const [hair, setHair] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setHair((h) => (h >= 3 ? h : h + 1)), 450);
+    return () => clearInterval(t);
+  }, []);
 
   if (session) return <Redirect href="/" />;
 
@@ -67,6 +75,32 @@ export default function Login() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // 첫 화면 (카카오): 큰 캐릭터가 아래에서 올라온 구도, 버튼은 몸통 위
+  if (!showEmail) {
+    return (
+      <SafeAreaView style={s.stage} edges={['top', 'bottom']}>
+        <View style={s.stageHead}>
+          <Text variant="title1" style={{ textAlign: 'center' }}>{'두피를 찍고,\n달라진 걸 확인해요'}</Text>
+          <Text color={color.text.secondary} style={{ textAlign: 'center' }}>같은 자리를 꾸준히 찍으면, 샴푸나 습관을 바꾼 뒤 무엇이 달라졌는지 보여드려요.</Text>
+        </View>
+        <CharacterStage filled={hair} total={3} colors={ORIGINAL_TUFTS}>
+          <View style={s.onBody}>
+            {KAKAO_ENABLED && backend.signInWithKakao && (
+              <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
+                {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
+              </Pressable>
+            )}
+            <Pressable onPress={() => setShowEmail(true)} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: space.sm }}>
+              <Text variant="bodyStrong" color="#FFFFFF" style={{ fontWeight: '700' }}>이메일로 시작하기</Text>
+            </Pressable>
+            {error && <Text variant="caption" color={palette.pink} style={{ textAlign: 'center' }}>{error}</Text>}
+            <Text variant="micro" color="rgba(255,255,255,0.55)" style={{ textAlign: 'center' }}>두피로그는 의료 진단이 아니에요. 사진으로 살펴본 참고 기록이에요.</Text>
+          </View>
+        </CharacterStage>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -109,6 +143,9 @@ export default function Login() {
 
 const s = StyleSheet.create({
   // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
+  stage: { flex: 1, backgroundColor: palette.lavender },
+  stageHead: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.xxl },
+  onBody: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs },
   hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
   kakao: { height: 54, borderRadius: radius.full, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },
   input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
