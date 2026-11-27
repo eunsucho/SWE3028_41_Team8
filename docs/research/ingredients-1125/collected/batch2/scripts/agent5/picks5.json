@@ -1,0 +1,524 @@
+[
+{
+"brand": "케라스타즈",
+"name": "방 크로마 압솔뤼",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/chroma-absolu/bain-riche-chroma-respect",
+"after": "전체 성분 리스트",
+"notes": "URL은 bain-riche-chroma-respect; 공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "방 크로놀로지스트",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/chronologiste/bain-revitalisant",
+"after": "전체 성분 리스트",
+"notes": "공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "방 덴시피크",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/densifique/bain-densite",
+"after": "전체 성분 리스트",
+"notes": "공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "방 덴시피크 옴므",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/densifique/bain-densite-homme",
+"after": "전체 성분 리스트",
+"notes": "원문에 '하이드록시시트로넬알'이 두 번 연달아 있음(그대로 둠)"
+},
+{
+"brand": "케라스타즈",
+"name": "방 디스플린",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/discipline/bain-fluidéaliste-sulfate-free",
+"after": "전체 성분 리스트",
+"notes": "URL은 sulfate-free지만 원문 목록 2번째가 소듐라우레스설페이트 — 페이지 목록 확인 필요"
+},
+{
+"brand": "케라스타즈",
+"name": "퓨지오 스크럽 수딩 스크럽",
+"volume": "500ml",
+"url": "https://www.kerastase.co.kr/제품/fusio-scrub/scrub-apaisant",
+"after": "주요 성분",
+"start": "정제수 소듐라우레스설페이트",
+"notes": "두피 스크럽(세정형, 살롱 전용). 목록 위 '전성분' 제목 없음 — 주요 성분 설명 아래 목록"
+},
+{
+"brand": "케라스타즈",
+"name": "퓨지오 스크럽 에너자이징 스크럽",
+"volume": "500ml",
+"url": "https://www.kerastase.co.kr/제품/fusio-scrub/scrub-energisant",
+"after": "주요 성분",
+"start": "소듐클로라이드 정제수",
+"notes": "두피 스크럽(세정형, 살롱 전용). 목록 위 '전성분' 제목 없음; 원문이 소듐클로라이드로 시작"
+},
+{
+"brand": "케라스타즈",
+"name": "방 제네시스",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/genesis/방-제네시스",
+"start": "정제수, 소듐라우레스설페이트",
+"notes": "목록 위 '전성분' 제목 없음. 이 제품만 쉼표 구분"
+},
+{
+"brand": "케라스타즈",
+"name": "방 제네시스 리치",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/genesis/방-제니시스-리치",
+"start": "정제수 소듐라우레스설페이트",
+"notes": "목록 위 '전성분' 제목 없음; 공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "제네시스 큐어 앰플",
+"volume": "6ml",
+"url": "https://www.kerastase.co.kr/제품/genesis/제니시스-큐어-앰플",
+"start": "정제수 변성알코올",
+"notes": "두피 앰플. 목록 위 '전성분' 제목 없음; 공백 구분 원문; 기능성 표기 페이지에서 못 봄"
+},
+{
+"brand": "케라스타즈",
+"name": "방 마지스트랄",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/nutritive/bain-magistral",
+"after": "전체 성분 리스트",
+"notes": "공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "방 올레오 릴렉스",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/oleo-relax/bain-oleo-relax",
+"after": "전체 성분 리스트",
+"notes": "공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "레지스턴스 노커트 샴푸",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/resistance/bain-extensioniste-no-cut-shampoo",
+"after": "전체 성분 리스트",
+"notes": "URL은 bain-extensioniste-no-cut-shampoo; 공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "레지스턴스 방 포스 아키텍트",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/resistance/bain-force-architecte",
+"after": "전체 성분 리스트",
+"notes": "공백 구분 원문. 목록 뒤쪽에 세틸알코올·베헨트라이모늄메토설페이트 등 컨디셔닝 성분이 있음(원문 그대로)"
+},
+{
+"brand": "케라스타즈",
+"name": "레지스턴스 방 테라피스테",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/resistance/bain-therapiste",
+"after": "타우린 :",
+"start": "정제수 소듐라우레스설페이트",
+"notes": "목록 위 '전성분' 제목 없음; 공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "방 프리벤션",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/specifique/bain-prevention",
+"after": "전체 성분 리스트",
+"notes": "공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "스페시픽 방 리쉬",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/specifique/bain-riche-dermo-calm",
+"after": "전체 성분 리스트",
+"notes": "URL은 bain-riche-dermo-calm; 공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "스페시픽 방 비탈",
+"volume": "250ml",
+"url": "https://www.kerastase.co.kr/제품/specifique/bain-vital-dermo-calm",
+"after": "전체 성분 리스트",
+"notes": "URL은 bain-vital-dermo-calm; 공백 구분 원문"
+},
+{
+"brand": "케라스타즈",
+"name": "아미넥실 포스 R 42",
+"volume": "6ml",
+"url": "https://www.kerastase.co.kr/제품/specifique/cure-anti-chute",
+"after": "전체 성분 리스트",
+"notes": "두피 앰플(큐어 앙티슈뜨). 공백 구분 원문; 기능성 표기 페이지에서 못 봄"
+},
+{
+"brand": "이솝",
+"name": "샴푸",
+"volume": "500mL",
+"url": "https://kr.aesop.com/kr/hair/shampoo-conditioner/shampoo/HR31.html",
+"after": "전성분",
+"start": "정제수,",
+"notes": "100mL도 있음. 페이지에 '성분 목록은 변경될 수 있음' 안내"
+},
+{
+"brand": "이솝",
+"name": "이퀄라이징 샴푸",
+"volume": "500mL",
+"url": "https://kr.aesop.com/kr/hair/shampoo-conditioner/equalising-shampoo/HR20.html",
+"after": "전성분",
+"start": "정제수,",
+"notes": "페이지에 '성분 목록은 변경될 수 있음' 안내"
+},
+{
+"brand": "이솝",
+"name": "볼류마이징 샴푸",
+"volume": "500mL",
+"url": "https://kr.aesop.com/kr/hair/shampoo-conditioner/volumising-shampoo/HR16.html",
+"after": "전성분",
+"start": "정제수,",
+"notes": "페이지에 '성분 목록은 변경될 수 있음' 안내"
+},
+{
+"brand": "로레알파리",
+"name": "엘세브 글라이콜릭 글로스 샴푸",
+"volume": "440ml",
+"url": "https://www.lorealparis.co.kr/elseve/glycolic-gloss/glycolic-gloss-shampoo",
+"after": " 성분 \\n",
+"start": "정제수",
+"notes": "원문 맨 앞 처방코드 '1243651 G'는 성분이 아니어서 뺌; 공백 구분 원문"
+},
+{
+"brand": "로레알파리",
+"name": "엘세브 히알루론산 두피 딥클린 샴푸",
+"volume": "700ml",
+"url": "https://www.lorealparis.co.kr/elseve/hyaluronic-acid/hyaluronic-plump-shampoo700",
+"after": " 성분 \\n",
+"start": "정제수",
+"notes": "원문 맨 앞 처방코드 '1243716 E'는 뺌; 공백 구분 원문"
+},
+{
+"brand": "로레알파리",
+"name": "엘세브 히알루로닉 플럼프 에어리 샴푸",
+"volume": "440ml",
+"url": "https://www.lorealparis.co.kr/elseve/hyaluronic-acid/hyaluronic-acidshampoo440",
+"after": " 성분 \\n",
+"start": "정제수",
+"notes": "h1은 '히알루론산 두피 샴푸', 제목은 '히알루로닉 플럼프 에어리 샴푸'. 660ml도 있음. 원문 맨 앞 처방코드 '1243523 P'는 뺌"
+},
+{
+"brand": "로레알파리",
+"name": "엘세브 토탈 리페어 5 샴푸",
+"volume": "400ml",
+"url": "https://www.lorealparis.co.kr/elseve/total-repair-5/shampoo-repairing",
+"after": " 성분 \\n",
+"start": "정제수",
+"notes": "620ml도 있음; 공백 구분 원문"
+},
+{
+"brand": "레오놀그렐",
+"name": "크렘 샴푸",
+"volume": "200ml",
+"url": "https://www.leonorgreyl.co.kr/product/크렘-샴푸/30/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음"
+},
+{
+"brand": "레오놀그렐",
+"name": "오잘그 샴푸",
+"volume": "200ml",
+"url": "https://www.leonorgreyl.co.kr/product/오잘그-샴푸/34/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음"
+},
+{
+"brand": "레오놀그렐",
+"name": "르비비쌍스 샴푸",
+"volume": "200ml",
+"url": "https://www.leonorgreyl.co.kr/product/르비비쌍스-샴푸/36/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음"
+},
+{
+"brand": "레오놀그렐",
+"name": "도랑제 샴푸",
+"volume": "150ml",
+"url": "https://www.leonorgreyl.co.kr/product/도랑제-샴푸/37/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음"
+},
+{
+"brand": "레오놀그렐",
+"name": "에네르지장 샴푸",
+"volume": "200ml",
+"url": "https://www.leonorgreyl.co.kr/product/나연픽-에네르지장-샴푸/38/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음"
+},
+{
+"brand": "레오놀그렐",
+"name": "오미엘 샴푸",
+"volume": "120ml",
+"url": "https://www.leonorgreyl.co.kr/product/오미엘-샴푸/44/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음"
+},
+{
+"brand": "레오놀그렐",
+"name": "프로폴리스 샴푸",
+"volume": "200ml",
+"url": "https://www.leonorgreyl.co.kr/product/프로폴리스-샴푸/45/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음; 원문 '메틸클로로이소치 아졸리논' 띄어쓰기 그대로"
+},
+{
+"brand": "레오놀그렐",
+"name": "에네르지장 토닉",
+"volume": "150ml",
+"url": "https://www.leonorgreyl.co.kr/product/에네르지장-토닉/31/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음; 두피 토닉"
+},
+{
+"brand": "레오놀그렐",
+"name": "에네르지장 세럼",
+"volume": "50ml",
+"url": "https://www.leonorgreyl.co.kr/product/에네르지장-세럼/40/",
+"after": "상품정보고시 안내",
+"start": "정제수, ",
+"end": "\\*천연 유래 성분",
+"notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음; 두피 세럼(가르마 따라 두피에 바름)"
+},
+{
+"brand": "그로운알케미스트",
+"name": "하이드라 리스토어 샴푸",
+"volume": "300ml",
+"url": "https://grownalchemist.co.kr/product/하이드라-리스토어-샴푸-300ml/49/",
+"after": "전성분",
+"start": "정제수,",
+"notes": "한국 공식몰(cafe24) 상세 '전성분' 항목"
+},
+{
+"brand": "로고나",
+"name": "주니퍼 두피 샴푸",
+"volume": "250ml",
+"url": "http://www.logona.co.kr/shop/shopdetail.html?branduid=126",
+"after": "모든 원료성분",
+"start": "정제수,",
+"end": "\\n\\s*\\|",
+"notes": "로고나코리아(수입원 남강무역) 상품정보고시 '모든 원료성분' 칸. 원문 앞 '[전성분]' 표시는 뺐고 끝의 '(* 유기농 재배 인증 원료)' 설명은 원문대로 둠"
+},
+{
+"brand": "로고나",
+"name": "허니비어 볼륨 샴푸",
+"volume": "250ml",
+"url": "http://www.logona.co.kr/shop/shopdetail.html?branduid=741",
+"after": "모든 원료성분",
+"start": "정제수,",
+"end": "\\n\\s*\\|",
+"notes": "상품정보고시 '모든 원료성분' 칸. 원문 앞 '[전성분]' 표시는 뺐고 끝의 독/영문 각주 '(*aus kontrolliert ...)'는 원문대로 둠. 일부 성분명이 띄어쓰기(디소듐 코코일 글루타메이트 등)"
+},
+{
+"brand": "니옥신",
+"name": "스칼프&헤어 샴푸 NO.1",
+"volume": "300ml",
+"url": "https://www.nioxin.co.kr/product/detail.html?product_no=87",
+"ing": "정제수, 소듐라우레스설페이트, 소듐라우릴설페이트, 코카미도프로필베타인, 코카마이드엠이에이, 소듐벤조에이트, 시트릭애씨드, 소듐클로라이드, 콘민트오일, 페퍼민트오일, 살리실릭애씨드, 테트라소듐이디티에이, 메틸파라벤, 프로필렌글라이콜, 글리세린, 소듐하이드록사이드, 리모넨, 녹차추출물, 시스틴비스-피지-프로필실란트라이올, 토코페릴아세테이트, 레시틴, 바이오틴, 판테놀, 나이아신아마이드, 쐐기풀잎추출물, 호프꽃추출물, 자몽껍질추출물, 청색1호, 설탕단풍추출물, 레몬껍질추출물, 사탕수수추출물, 빌베리잎추출물, 효모추출물, 프로필파라벤, 페녹시에탄올, 오렌지추출물, 포타슘솔베이트, 말토덱스트린, 소듐시트레이트, 에틸파라벤, 부틸파라벤, 소듐자일렌설포네이트",
+"notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.1 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로). 1000ml(product_no=88)도 있음"
+},
+{
+"brand": "니옥신",
+"name": "스칼프&헤어 샴푸 NO.2",
+"volume": "300ml",
+"url": "https://www.nioxin.co.kr/product/detail.html?product_no=87",
+"ing": "정제수, 소듐라우레스설페이트, 소듐라우릴설페이트, 코카미도프로필베타인, 코카마이드엠이에이, 소듐벤조에이트, 시트릭애씨드, 소듐클로라이드, 살리실릭애씨드, 콘민트오일, 페퍼민트오일, 테트라소듐이디티에이, 메틸파라벤, 프로필렌글라이콜, 글리세린, 소듐하이드록사이드, 리모넨, 녹차추출물, 시스틴비스-피지-프로필실란트라이올, 토코페릴아세테이트, 레시틴, 바이오틴, 판테놀, 나이아신아마이드, 쐐기풀잎추출물, 호프꽃추출물, 자몽껍질추출물, 황색4호, 레몬껍질추출물, 사탕수수추출물, 설탕단풍추출물, 빌베리잎추출물, 효모추출물, 프로필파라벤, 청색1호, 페녹시에탄올, 오렌지추출물, 적색227호, 포타슘솔베이트, 말토덱스트린, 소듐시트레이트, 에틸파라벤, 부틸파라벤, 소듐자일렌설포네이트",
+"notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.2 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로). 1000ml(product_no=88)도 있음"
+},
+{
+"brand": "니옥신",
+"name": "스칼프&헤어 샴푸 NO.3",
+"volume": "300ml",
+"url": "https://www.nioxin.co.kr/product/detail.html?product_no=87",
+"ing": "정제수, 소듐라우레스설페이트, 소듐라우릴설페이트, 소듐클로라이드, 피피지-2 하이드록시에틸코코/아이소스테아라마이드, 시트릭애씨드, 페퍼민트오일, 살리실릭애씨드, 콘민트오일, 테트라소듐이디티에이, 트라이소듐에틸렌다이아민다이석시네이트, 메틸파라벤, 폴리쿼터늄-10, 프로필렌글라이콜, 소듐벤조에이트, 소듐하이드록사이드, 리모넨, 녹차추출물, 시스틴비스-피지-프로필실란트라이올, 나이아신아마이드, 판테놀, 바이오틴, 레시틴, 토코페릴아세테이트, 회향열매추출물, 청색1호, 설탕단풍추출물, 레몬껍질추출물, 사탕수수추출물, 빌베리잎추출물, 효모추출물, 프로필파라벤, 페녹시에탄올, 오렌지추출물, 말토덱스트린, 포타슘솔베이트, 소듐시트레이트, 에틸파라벤, 부틸파라벤, 소듐자일렌설포네이트",
+"notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.3 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로). 1000ml(product_no=88)도 있음"
+},
+{
+"brand": "니옥신",
+"name": "스칼프&헤어 샴푸 NO.4",
+"volume": "300ml",
+"url": "https://www.nioxin.co.kr/product/detail.html?product_no=87",
+"ing": "정제수, 소듐라우레스설페이트, 소듐라우릴설페이트, 소듐클로라이드, 피피지-2 하이드록시에틸코코/아이소스테아라마이드, 소듐벤조에이트, 시트릭애씨드, 콘민트오일, 살리실릭애씨드, 페퍼민트오일, 테트라소듐이디티에이, 트라이소듐에틸렌다이아민다이석시네이트, 메틸파라벤, 폴리쿼터늄-10, 프로필렌글라이콜, 소듐하이드록사이드, 리모넨, 녹차추출물, 시스틴비스-피지-프로필실란트라이올, 나이아신아마이드, 판테놀, 바이오틴, 레시틴, 토코페릴아세테이트, 회향열매추출물, 황색4호, 빌베리잎추출물, 사탕수수추출물, 레몬껍질추출물, 설탕단풍추출물, 효모추출물, 프로필파라벤, 청색1 호, 페녹시에탄올, 오렌지추출물, 적색227호, 말토덱스트린, 포타슘솔베이트, 소듐시트레이트, 에틸파라벤, 부틸파라벤, 소듐자일렌설포네이트",
+"notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.4 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로); 원문 '청색1 호' 띄어쓰기 그대로. 1000ml(product_no=88)도 있음"
+},
+{
+"brand": "니옥신",
+"name": "프로 클리닉컬 나이트 덴시티 레스큐 세럼",
+"volume": "70ml",
+"url": "https://www.nioxin.co.kr/product/detail.html?product_no=93",
+"ing": "변성알코올, 정제수, 카페인,판테놀, 향료, 멘톨, 라우릭애씨드, 피이지-40 하이드로제네이티드캐스터오일, 토코페릴아세테이트, 피이지-35 캐스터오일, 부틸렌글라이콜, 프로필렌글라이콜, 리날룰, 폴리솔베이트20, 생강추출물, 헥실신남알, 리모넨, 시트로넬올, 패션프룻열매추출물, 제라니올, 포타슘솔베이트,소듐벤조에이트, 시트랄, 소르빅애씨드, 파네솔",
+"notes": "ocr; 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/night/6.jpg) '성분' 칸. 두피 세럼(씻어내지 않음). '카페인,판테놀'·'포타슘솔베이트,소듐벤조에이트' 쉼표 뒤 공백 없음은 원문대로; 줄바꿈으로 갈린 '하이드로제네이티드/캐스터오일','제라/니올'은 붙여 씀"
+},
+{
+"brand": "앤허니",
+"name": "멜티 모이스트 리페어 샴푸",
+"volume": "",
+"url": "https://www.andhoney.co.kr/product/앤허니-멜티-모이스트-리페어-샴푸/13/",
+"ing": "정제수 라우라미도프로필베타인 프로폴리스추출물 감마-도코사락톤 소듐라우로일메틸아미노프로피오네이트 티이에이-코코일글루타메이트 향료 글리세린 코카마이드메틸엠이에이 부틸렌글라이콜 글루코노박터/꿀발효여과물 피피지-7 페녹시에탄올 다이소듐이디티에이 하이드롤라이즈드케라틴 꿀추출물 황색4호 폴리쿼터늄-47 멘톨 에칠헥실메톡시신나메이트 폴리쿼터늄-10 소듐벤조에이트 디에칠아미노하이드록시벤조일헥실벤조에이트 소듐C14-16올레핀설포네이트 시어버터글리세레스-8에스터 다이에틸세바케이트 시트릭애씨드 미리스틸베타인 코코-글루코사이드 하이드롤라이즈드꿀단백질 로얄젤리추출물 적색227호 케라틴 꿀 알지닌 다마스크장미꽃수 아르간커넬오일",
+"notes": "ocr; 앤허니 코리아 공식몰 상세 이미지(…/NNEditor/20231214/…melty…샴푸_03.png) 아래쪽 '[전성분]' 단락. 공백 구분 원문. 페이지에 용량 표기 없음"
+},
+{
+"brand": "앤허니",
+"name": "실키 스무스 모이스트 샴푸",
+"volume": "",
+"url": "https://www.andhoney.co.kr/product/앤허니-실키-스무스-모이스트-샴푸/19/",
+"ing": "정제수 라우라미도프로필베타인 소듐라우로일메틸아미노프로피오네이트 코카미도프로필베타인 소듐C14-16올레핀설포네이트 다이에틸세바케이트 아이소스테아릭애씨드 다이프로필렌글라이콜 멘톨 에칠헥실메톡시신나메이트 꿀 디에칠아미노하이드록시벤조일헥실벤조에이트 아이소스테아로일하이드롤라이즈드실크 소듐하이알루로네이트 황색5호 하이드롤라이즈드실크 세러브로사이드 감마-도코사락톤 제인 하이드롤라이즈드양모표피단백질 케라틴 펜틸렌글라이콜 부틸렌글라이콜 황색4호 소듐클로라이드 포타슘하이드록사이드 향료 시트릭애씨드 폴리쿼터늄-10 미리스틸베타인 잔탄검 하이드롤라이즈드꿀단백질 시어버터 판테놀 베르가모트오일 아르간커넬오일 시어버터글리세레스-8에스터 글리세린 코카마이드디이에이 티이에이-코코일글루타메이트 소듐벤조에이트 페녹시에탄올 피피지-7 다이소듐이디티에이 폴리쿼터늄-47 잔탄검 하이드롤라이즈드꿀단백질",
+"notes": "ocr; 상세 이미지(…/NNEditor/20231214/…Sliky…샴푸_03.png) '[전성분]' 단락. 이미지 글자 번짐이 심해 2배 확대로 재확인함. 2행 끝 '다이에틸세바케이트' 뒤에 흐릿하게 겹친 '료' 글자가 있으나 잔상으로 보고 뺌. '잔탄검 하이드롤라이즈드꿀단백질'이 원문에 두 번 나옴(그대로). 용량 표기 없음"
+},
+{
+"brand": "몰튼브라운",
+"name": "퓨리파잉 샴푸 위드 인디안 크레스",
+"volume": "300ml",
+"url": "http://www.moltonbrownkorea.com/shop/shopdetail.html?branduid=10225513",
+"after": "전성분|모든 원료성분",
+"start": "정제수,",
+"end": "\\n\\s*\\|",
+"notes": "몰튼 브라운 한국 공식몰(moltonbrownkorea.com) 상품정보고시 칸"
+},
+{
+"brand": "몰튼브라운",
+"name": "씨크닝 샴푸 위드 진저 익스트랙트",
+"volume": "300ml",
+"url": "http://www.moltonbrownkorea.com/shop/shopdetail.html?branduid=10225516",
+"after": "전성분|모든 원료성분",
+"start": "정제수,",
+"end": "\\n\\s*\\|",
+"notes": "한국 공식몰 상품정보고시 칸"
+},
+{
+"brand": "몰튼브라운",
+"name": "리바이빙 로즈마리 샴푸",
+"volume": "300ml",
+"url": "http://www.moltonbrownkorea.com/shop/shopdetail.html?branduid=10633932",
+"after": "전성분|모든 원료성분",
+"start": "정제수,",
+"end": "\\n\\s*\\|",
+"notes": "한국 공식몰 상품정보고시 칸; 식약처 심사 '해당없음'"
+},
+{
+"brand": "몰튼브라운",
+"name": "코스탈 사이프러스 & 씨 펜넬 샴푸",
+"volume": "300ml",
+"url": "http://www.moltonbrownkorea.com/shop/shopdetail.html?branduid=10641348",
+"after": "샴푸:\\s*",
+"start": "정제수,",
+"end": " / 컨디",
+"notes": "단품 페이지를 못 찾아 '헤어 듀오 기프트 세트' 페이지 상품정보고시의 '샴푸:' 부분만 씀(' / 컨디셔너:' 앞까지)"
+},
+{
+"brand": "로고나",
+"name": "카페인 에너지 샴푸",
+"volume": "250ml",
+"url": "http://www.logona.co.kr/shop/shopdetail.html?branduid=1375530",
+"ing": "정제수, 변성알코올, 코코-글루코사이드, 글리세린, 다이소듐코코일글루타메이트, 소듐코코일글루타메이트, 알로에베라잎즙*, 카페인*, 이눌린, 잔탄검, 시트릭애씨드, 베타인, 수크로오스라우레이트, 소듐피씨에이, 글리세릴올리에이트, 피씨에이글리세릴올리에이트, 실리카, 알지닌, 우엉씨오일*, 밤부사 불가리스잎/줄기추출물, 석류씨추출물*, 은행나무잎추출물, 밤부사 불가리스수액추출물, 영하구기자추출물*, 파이틱애씨드, 피씨에이에틸코코일알지네이트, 로즈마리잎추출물*, 토코페롤, 하이드로제네이티드팜글리세라이즈시트레이트, 향료**, 리모넨**, 리날룰**, 시트로넬올**, 제라니올** (*유기 재배 인증 원료, **자연 에센셜 오일)",
+"notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/caffeine.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠; 줄바꿈으로 갈린 '피씨에이에틸/코코일알지네이트'는 붙여 씀; '글리세라이즈' 표기 원문대로"
+},
+{
+"brand": "로고나",
+"name": "네틀 에센셜 케어 샴푸",
+"volume": "250ml",
+"url": "http://www.logona.co.kr/shop/shopdetail.html?branduid=1531834",
+"ing": "정제수, 변성알코올*, 코코-글루코사이드, 글리세린, 다이소듐코코일글루타메이트, 소듐코코일글루타메이트, 소듐피씨에이, 글리세릴올리에이트, 쐐기풀추출물*, 하이드롤라이즈드실크, 밀겨추출물, 밀배아오일, 잔탄검, 시트릭애씨드, 파이틱애씨드, 리놀레익애씨드, 토코페롤, 하이드로제네이티드팜글리세라이즈시트레이트, 향료**, 리날룰**, 리모넨** (*유기재배 인증 원료, **자연에센셜오일)",
+"notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/nettle.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠"
+},
+{
+"brand": "로고나",
+"name": "아르간 오일 샤인 샴푸",
+"volume": "250ml",
+"url": "http://www.logona.co.kr/shop/shopdetail.html?branduid=1531840",
+"ing": "정제수, 변성알코올, 코코-글루코사이드, 다이소듐코코일글루타메이트, 소듐코코일글루타메이트, 글리세린, 알로에베라잎즙*, 이눌린, 잉카피넛씨오일, 아르간커넬오일*, 베타인, 소듐피씨에이, 알지닌, 글리세릴올리에이트, 피씨에이글리세릴올리에이트, 수크로오스라우레이트, 살구씨오일*, 석류씨추출물*, 잔탄검, 소듐하이알루로네이트, 시트릭애씨드, 파이틱애씨드, 피씨에이에틸코코일알지네이트, 토코페롤, 하이드로제네이티드팜글리세라이즈시트레이트, 로즈마리잎추출물*, 향료**, 리모넨** (*유기재배 인증 원료, **자연에센셜오일)",
+"notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/argan_oil.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠; 줄바꿈으로 갈린 '…글리세라이즈/시트레이트'는 붙여 씀"
+},
+{
+"brand": "로고나",
+"name": "산자나무 샴푸",
+"volume": "250ml",
+"url": "http://www.logona.co.kr/shop/shopdetail.html?branduid=1567920",
+"ing": "정제수, 소듐코코-설페이트, 글리세린, 라우릴글루코사이드, 코코-글루코사이드, 베타인, 이눌린, 시트릭애씨드, 프룩토올리고사카라이드, 비타민나무열매오일*, 하이드롤라이즈드옥수수단백질, 하이드롤라이즈드밀단백질, 하이드롤라이즈드콩단백질, 사탕무뿌리추출물, 글리세릴올리에이트, 알지닌, 폴리글리세릴-10라우레이트, 씨솔트, 피씨에이글리세릴올리에이트, 류코노스톡/무발효여과물, 파이틱애씨드, 포타슘락테이트, 락틱애씨드, 토코페롤, 하이드로제네이티드팜글리세라이즈시트레이트, 포타슘솔베이트, 향료** (*유기재배 인증 원료, **자연에센셜 오일)",
+"notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/seabuckthorn.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠"
+},
+{
+"brand": "사봉",
+"name": "쿨링 로우 샴푸 민트",
+"volume": "200ml",
+"url": "https://sabon.co.kr/product/쿨링-로우-샴푸-민트/1222/",
+"after": "All Ingredients\\s*\\|",
+"start": "정제수,",
+"end": "\\n\\s*\\|",
+"notes": "사봉 한국 공식몰(비엔에프통상) 상품정보고시 'All Ingredients' 칸. 스테아릴·세틸알코올이 앞에 오는 크림형 저자극(로우) 샴푸"
+},
+{
+"brand": "사봉",
+"name": "스칼프 스크럽 릴랙싱 라벤더",
+"volume": "90g",
+"url": "https://sabon.co.kr/product/스칼프-스크럽-릴랙싱-라벤더/840/",
+"after": "All Ingredients\\s*\\|",
+"start": "씨솔트,",
+"end": "\\n\\s*\\|",
+"notes": "두피 스크럽(세정형). 상품정보고시 'All Ingredients' 칸. 기존 84개의 '스칼프 스크럽 쿨링 민트'와 다른 향 제품"
+},
+{
+"brand": "사봉",
+"name": "데드씨 스칼프 스크럽 클래리파잉 유칼립투스",
+"volume": "300g",
+"url": "https://sabon.co.kr/product/데드씨-스칼프-스크럽-클래리파잉-유칼립투스/1227/",
+"after": "All Ingredients\\s*\\|",
+"start": "씨솔트,",
+"end": "\\n\\s*\\|",
+"notes": "두피 스크럽(세정형). 상품정보고시 'All Ingredients' 칸. 원문 '씨실트' 표기 그대로. 1228번 페이지도 같은 제품명"
+},
+{
+"brand": "러쉬",
+"name": "스노우 페어리 트러클 샴푸 (샴푸 바)",
+"volume": "40g",
+"url": "https://www.lush.co.kr/m/products/view/G21000006887",
+"after": "전 성분 표기",
+"start": "소듐코코일이세티오네이트,",
+"notes": "러쉬코리아 공식몰 모바일 상세 '전 성분 표기' 줄(쉼표 뒤 공백 없음, 원문대로); 고체 샴푸 바; 한정 제품"
+},
+{
+"brand": "러쉬",
+"name": "진저 샴푸",
+"volume": "275g",
+"url": "https://www.lush.co.kr/m/products/view/G21000005229",
+"after": "전 성분 표기",
+"start": "씨솔트,",
+"notes": "러쉬코리아 공식몰 모바일 상세 '전 성분 표기' 줄(쉼표 뒤 공백 없음, 원문대로)"
+},
+{
+"brand": "러쉬",
+"name": "고디바 (샴푸 바)",
+"volume": "55g",
+"url": "https://www.lush.co.kr/m/products/view/G21000003319",
+"after": "전 성분 표기",
+"start": "소듐코코-설페이트,",
+"notes": "러쉬코리아 공식몰 모바일 상세 '전 성분 표기' 줄(쉼표 뒤 공백 없음, 원문대로); 고체 샴푸 바"
+}
+]

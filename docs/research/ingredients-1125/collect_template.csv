@@ -1,0 +1,2 @@
+brand,name,volume,full_ingredients_raw,source_url,source_type,collected_at,collector,product_class,functional_types,mfds_report_seq,active_ingredients,danawa_pcode,evidence_file,notes
+예시브랜드,예시 두피 샴푸,500ml,"정제수, 소듐라우레스설페이트, 1,2-헥산다이올, 향료",https://example.com/product/123,official_mall,2026-11-25,,functional_cosmetic,탈모증상완화,,덱스판테놀 0.2%; 살리실릭애씨드 0.25%,,,이 줄은 예시라 지우고 쓰기

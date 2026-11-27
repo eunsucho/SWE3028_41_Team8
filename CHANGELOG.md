@@ -2,6 +2,65 @@
 
 형식: 날짜별로 추가·변경·고침. 큰 결정은 [docs/adr](docs/adr)에 따로 남긴다.
 
+## 2026-11-26 — 제품 249개 추가, 총 333개 (`0010_products_batch2.sql`)
+
+### 추가
+- 브랜드 공식몰 전성분 249개 (id 85~333). 러쉬는 제품 제목 905건의 상세 분류(이름_분류)를 모두 확인해 샴푸·샴푸 바·두피 트리트먼트 24개를 넣음(id 313~333은 이때 추가한 21개). 수집원 5명이 나눠 모음(국내 대형사·중소·더마·살롱·수입 브랜드 한국몰). 규칙은 이전과 같음: 공식몰만, robots 허용(`*`·ClaudeBot·Claude-User·anthropic-ai), 3초 간격, 로그인·캡차·봇 차단 우회 없음
+- 상세 이미지에서 읽은 것 101개(notes가 `ocr;`로 시작). 사람이 원본 이미지와 한 번 더 대조 권장
+- 원본·로그: `docs/research/ingredients-1125/collected/batch2/`, 합친 결과 `batch2_merged_20261126.json`, 검수 표 `batch2_merged_20261126_review.md`
+
+### 뺌
+- 기존 84개 또는 수집원끼리 겹친 12개
+- 판매처 이미지 서버(G마켓 esmplus 등)에 올라간 이미지에서 읽은 28개. 공식몰 페이지라도 이미지가 판매처 서버에 있으면 뺌
+
+### 변경
+- 별칭 규칙을 앱과 같게: 메틸이소치아졸리논의 '아이소·싸이아·티아' 표기, 알레르기 향료의 '아이소/이소·아이오논/이오논' 변형. 1~84도 다시 태그
+- `products.ts` 예비본 333개(약 490KB)
+- Supabase에 적용함(SQL 편집기에서 실행, 마이그레이션 기록에는 안 남음). 확인: 제품 333 · 태그 1,822줄 · 태그 붙은 제품 329, 제품별 태그가 예비본과 같음
+
+## 2026-11-25 (4) — 성분 사전 v0.3 (근거·결정: [docs/research/ingredients-1125](docs/research/ingredients-1125/README.md))
+
+### 추가
+- **성분 9개**: 우레아(판정용, B) · 세라마이드 · 히알루론산 · 병풀 · 감초 · 로즈마리 오일 · 검정콩 · 인삼(정보용) · 코카미도프로필베타인(약한 주의)
+- **정보용 성분** (`ingredients.verdict = 'info'`): 들었다는 것만 보여 주고 판정·증상별 추천에는 쓰지 않음. 멘톨도 정보용으로
+- **주의 세기** (`ingredients.strength`): 강한 주의 SLS·ALS, MCI/MI만 자극 판정에 반영. 향료·알레르기 향·CAPB는 참고만
+- **두피 고민 19개** (`data/concerns.ts`, DB `concerns`·`concern_ingredients`): 유형별 고민과 도움·피할·정보 성분 연결. 냄새·통증·가늘어짐·빠짐은 성분으로 판정하지 않음
+- **고민 기준 궁합** `concernMatch` (잘 맞아요 · 맞는 성분이 없어요 · 자극이 될 수 있어요 · 걸리는 자극 성분은 없어요 · 판단하지 않아요) + 테스트 6개. 화면 연결은 Figma 첫 체험 v3 확인 후
+- **표기 규칙** (`data/aliases.ts`, DB `ingredient_aliases`, `norm_ingredient()`·`tag_product()`): 전성분 원문 → 사전 키. 새 제품은 `select public.tag_product(id);`
+- `products` 출처 칸: source_url · source_type · collected_at · product_class · functional_types · active_ingredients · danawa_pcode
+- 마이그레이션 `0007_dictionary_v03.sql`(구조) · `0008_dictionary_v03_seed.sql`(데이터, `WRITE_SEED=1 npx jest catalog`로 생성). Supabase에 적용함
+
+### 변경
+- 판테놀: 붉은기 + 각질(건조), 근거를 장벽 회복 시험(Proksch 2002)으로
+- 항진균 3종: 비듬 있을 때 가려움 감소 근거 추가 / SLS·향료·알레르기 향·MIT 근거 DOI 교체 / 멘톨 등급 — → C
+- 건성·민감성 추천 성분에 우레아
+
+### 고침
+- 태그 누락 3건: '바이오틴', '살리실산(살리실릭애씨드)', '피톤올아민' 오기
+
+### 제품 12개 추가 (`0009_products_official_mall.sql`, 총 84개)
+- 브랜드 공식몰 상품정보고시의 전성분 텍스트(robots 허용, 3초 간격, 로그인·우회 없음). 원본 CSV·로그: `docs/research/ingredients-1125/collected/`
+- 모다모다·과일나라·아로마티카 2·사봉·케라스타즈 2·시슬리·애터미·커리쉴·네쉬·비욘드. 영문 성분명만 있는 2개는 뺌, 이미지로만 있는 25개는 손으로 채울 목록(crawl_log 2-2)
+- 원문 정리 보강(앱 `normIngredient`·DB `norm_ingredient` 같게): 앞 '*' 떼기, '(4,000ppm)' 함량 표기·띄어쓰기 지우기, 판테놀 규칙에 '덱스판테놀(판테놀)' 병기 포함
+
+## 2026-11-25 (3) — 첫 체험 흐름 ([ADR 0013](docs/adr/0013-first-trial-flow.md))
+
+### 추가
+- **고민 고르기** (`onboarding/concern`): 처음 찍을 때(기록 0개, 고민 없음) 보라 배경 휠로 가장 큰 고민 하나 → 프로필 `concerns`
+- **첫 결과에서 고민 확인**: 직전 기록이 없는 첫 결과에 "고민하신 기름기 · 사진에서도 꽤 보여요" 카드 + "지금 쓰는 샴푸 알려 주기"
+- **지금 쓰는 샴푸 찾기** (`onboarding/shampoo`) → **성분 궁합** (`onboarding/match`): 잘 맞아요 · 보통이에요 · 잘 안 맞을 수 있어요 + 도움(✓)·주의(!) 성분 이유 → 4주 해보기로
+- 새로 해보기 `?title=`로 샴푸 이름 미리 채움
+- `domain/firstTrial.ts` (`concernCheck`, `mySymptoms`, `shampooMatch`, `itsA`) + 테스트 9개
+
+## 2026-11-25 (2) — 탭 개편: 홈 · 기록 · [찍기] · 성분 · 마이 ([ADR 0012](docs/adr/0012-tabs-home-record.md))
+
+### 변경
+- **해보기 탭 삭제**. 탭바는 홈 · 기록 · [찍기] · 성분 · 마이
+- **홈** (`components/home/`): 보라 구간(유형·오늘 상태, 증상 이름만 분홍 강조, 오른쪽 아래 캐릭터, 이번 주 7칸 알약 + 다음 촬영일 카메라 표시) → 오늘 두피 카드(증상 막대, 가장 눈에 띄는 증상 칸 강조, 지난번 대비 −1/+1) → 해보기 카드(낮게, 누르면 해보기 화면 / 없으면 바꾼 것 등록) → 단계 안내(작은 카드 가로 스크롤)
+- **기록 탭** (`history.tsx`): 한 달 도장 달력(달 넘기기, 바꾼 기간 칸 칠함 + 범례) → 바꾼 기간별 묶음(진행 중·끝남) → 그 밖의 기록 → 태그 경향
+- `symptomSteps`·`topSymptom` 추가 (+ 테스트 2개)
+- 홈에서 뺀 것: 4주 꺾은선 그래프, 지난 촬영 목록, 카드 셋
+
 ## 2026-11-25 — 촬영 하나로, 해보기는 기간 표시 (브랜치 `feature/multi-spot`, [ADR 0011](docs/adr/0011-one-capture-experiment-as-period.md))
 
 ### 변경

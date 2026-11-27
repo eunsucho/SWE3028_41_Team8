@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 
 import { FOCUS_PRESET, SYMPTOMS, type SymptomKey } from '@/domain/symptoms';
 import type { ScalpType } from '@/domain/scalpType';
+import { CONCERNS as BUNDLED_CONCERNS, concernsForType, type Concern, type ConcernFallback, type ConcernJudge, type ConcernRole } from './concerns';
 import { ICONS, INGREDIENTS as BUNDLED_INGREDIENTS, type Grade, type Ingredient, type IngredientKind } from './ingredients';
 import { PRODUCTS as BUNDLED_PRODUCTS, type Product } from './products';
 
@@ -46,8 +47,11 @@ const MESSAGE: Record<ScalpType, string> = {
   hair_loss: '머리카락이 갑자기 많이 빠진다면 피부과 상담을 먼저 권해요.',
 };
 
+/** 판정에 쓰는 성분인지 (정보용 'info'는 들었다는 것만 보여 준다) */
+export const usedInVerdict = (i: Ingredient) => (i.verdict ?? 'use') === 'use';
+
 function lookKeysFor(ingredients: Ingredient[], focus: SymptomKey[]): string[] {
-  return ingredients.filter((i) => i.kind === 'look' && i.symptoms.some((s) => focus.includes(s))).map((i) => i.key);
+  return ingredients.filter((i) => i.kind === 'look' && usedInVerdict(i) && i.symptoms.some((s) => focus.includes(s))).map((i) => i.key);
 }
 
 export const BUNDLED_RECOMMENDATIONS: Record<ScalpType, Recommendation> = Object.fromEntries(
@@ -65,6 +69,12 @@ export const BUNDLED_RECOMMENDATIONS: Record<ScalpType, Recommendation> = Object
 export type IngredientRow = {
   key: string; name: string; name_en: string; kind: string; symptoms: string[]; short: string; what: string;
   grade: string; evidence: string; caution: string | null; pharmacy: string | null; doi: string | null; sort: number;
+  /** 0007부터. 예전 저장본에는 없다 */
+  verdict?: string | null; strength?: string | null;
+};
+export type ConcernRow = {
+  key: string; label: string; scalp_types: string[]; judge: string; fallback: string | null; needs_dandruff: boolean; sort: number;
+  concern_ingredients: { ingredient_key: string; role: string }[];
 };
 export type ProductRow = {
   id: number; brand: string; name: string; full_ingredients: string[];
@@ -73,11 +83,19 @@ export type ProductRow = {
 export type RecommendationRow = {
   scalp_type: string; focus: string[]; ingredient_keys: string[]; start_step: string; message: string;
 };
-export type CatalogRows = { ingredients: IngredientRow[]; products: ProductRow[]; recommendations: RecommendationRow[] };
+export type CatalogRows = {
+  ingredients: IngredientRow[]; products: ProductRow[]; recommendations: RecommendationRow[];
+  /** 0007부터. 없거나 비면 예비본 고민 목록을 쓴다 */
+  concerns?: ConcernRow[];
+};
 
 const SYMPTOM_KEYS = new Set<string>(SYMPTOMS.map((s) => s.key));
 const KINDS = new Set<string>(['look', 'pharmacy', 'caution']);
 const GRADES = new Set<string>(['A', 'B', 'C', '—']);
+const JUDGES = new Set<string>(['help', 'avoid', 'none']);
+const FALLBACKS = new Set<string>(['habit', 'pharmacy', 'clinic', 'record']);
+const ROLES = new Set<string>(['help', 'avoid', 'info']);
+const BUNDLED_BY_KEY = new Map(BUNDLED_INGREDIENTS.map((i) => [i.key as string, i]));
 
 export function ingredientFromRow(r: IngredientRow): Ingredient | null {
   if (!r.key || !r.name || !KINDS.has(r.kind)) return null;
@@ -95,6 +113,25 @@ export function ingredientFromRow(r: IngredientRow): Ingredient | null {
     pharmacy: r.pharmacy ?? undefined,
     doi: r.doi ?? undefined,
     icon: ICONS[r.key], // 그림은 앱에 있다. 새 성분은 그림 없이 보인다
+    // 예전 저장본(칸 없음)은 예비본 값을 따른다
+    verdict: r.verdict === 'info' || r.verdict === 'use' ? r.verdict : (BUNDLED_BY_KEY.get(r.key)?.verdict ?? 'use'),
+    strength: r.kind !== 'caution' ? undefined
+      : r.strength === 'strong' || r.strength === 'weak' ? r.strength : (BUNDLED_BY_KEY.get(r.key)?.strength ?? 'weak'),
+  };
+}
+
+export function concernFromRow(r: ConcernRow): Concern | null {
+  if (!r.key || !r.label || !JUDGES.has(r.judge)) return null;
+  const scalpTypes = (r.scalp_types ?? []).filter((t): t is ScalpType => (SCALP_TYPES as string[]).includes(t));
+  if (!scalpTypes.length) return null;
+  return {
+    key: r.key,
+    label: r.label,
+    scalpTypes,
+    judge: r.judge as ConcernJudge,
+    fallback: r.fallback && FALLBACKS.has(r.fallback) ? (r.fallback as ConcernFallback) : undefined,
+    needsDandruff: !!r.needs_dandruff,
+    ingredients: (r.concern_ingredients ?? []).filter((x) => ROLES.has(x.role)).map((x) => ({ key: x.ingredient_key, role: x.role as ConcernRole })),
   };
 }
 
@@ -134,13 +171,14 @@ type State = {
   byKey: Map<string, Ingredient>;
   products: Product[];
   recs: Record<ScalpType, Recommendation>;
+  concerns: Concern[];
   version: number;
 };
 
 const bundledByKey = new Map(BUNDLED_INGREDIENTS.map((i) => [i.key as string, i]));
 let state: State = {
   source: 'bundled', ingredients: BUNDLED_INGREDIENTS, byKey: bundledByKey, products: BUNDLED_PRODUCTS,
-  recs: BUNDLED_RECOMMENDATIONS, version: 0,
+  recs: BUNDLED_RECOMMENDATIONS, concerns: BUNDLED_CONCERNS, version: 0,
 };
 const listeners = new Set<() => void>();
 
@@ -156,14 +194,16 @@ export function setCatalogFromRows(rows: CatalogRows): void {
     const rec = recommendationFromRow(r, useIng);
     if (rec) recs[rec.scalpType] = rec;
   }
-  state = { source: 'db', ingredients: useIng, byKey, products, recs, version: state.version + 1 };
+  const concernRows = (rows.concerns ?? []).slice().sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  const concerns = concernRows.map(concernFromRow).filter((c): c is Concern => c != null);
+  state = { source: 'db', ingredients: useIng, byKey, products, recs, concerns: concerns.length ? concerns : state.concerns, version: state.version + 1 };
   listeners.forEach((l) => l());
 }
 
 /** 테스트용: 앱 자료로 되돌린다 */
 export function resetCatalog(): void {
   state = { source: 'bundled', ingredients: BUNDLED_INGREDIENTS, byKey: bundledByKey, products: BUNDLED_PRODUCTS,
-    recs: BUNDLED_RECOMMENDATIONS, version: state.version + 1 };
+    recs: BUNDLED_RECOMMENDATIONS, concerns: BUNDLED_CONCERNS, version: state.version + 1 };
   listeners.forEach((l) => l());
 }
 
@@ -190,9 +230,22 @@ export function recommendFor(type: ScalpType | null | undefined): Recommendation
   return state.recs[type ?? 'normal'];
 }
 
-/** 이 증상들에 도움 되는 화장품 성분 */
+/** 이 증상들에 도움 되는 화장품 성분 (정보용 성분은 빼고) */
 export function ingredientsFor(symptoms: SymptomKey[]): Ingredient[] {
-  return state.ingredients.filter((i) => i.kind === 'look' && i.symptoms.some((s) => symptoms.includes(s)));
+  return state.ingredients.filter((i) => i.kind === 'look' && usedInVerdict(i) && i.symptoms.some((s) => symptoms.includes(s)));
+}
+
+/** 고민 전체 (표 순서) */
+export const allConcerns = () => state.concerns;
+
+/** 이 유형의 고민 목록 ('딱히 없어요'는 맨 끝) */
+export function concernsFor(type: ScalpType | null | undefined): Concern[] {
+  return concernsForType(state.concerns, type ?? 'normal');
+}
+
+/** 고민 하나 */
+export function concernByKey(key: string | null | undefined): Concern | undefined {
+  return key ? state.concerns.find((c) => c.key === key) : undefined;
 }
 
 /** 유형에 맞는 추천 성분 (표에 적힌 순서) */

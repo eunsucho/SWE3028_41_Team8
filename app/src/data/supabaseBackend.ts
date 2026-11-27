@@ -277,14 +277,18 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
 
     async getCatalog() {
-      const [ing, prod, rec] = await Promise.all([
-        sb.from('ingredients').select('key, name, name_en, kind, symptoms, short, what, grade, evidence, caution, pharmacy, doi, sort').order('sort'),
+      const [ing, prod, rec, con] = await Promise.all([
+        sb.from('ingredients').select('key, name, name_en, kind, symptoms, short, what, grade, evidence, caution, pharmacy, doi, sort, verdict, strength').order('sort'),
         sb.from('products').select('id, brand, name, full_ingredients, product_ingredients(ingredient_key)').eq('active', true).order('id'),
         sb.from('recommendations').select('scalp_type, focus, ingredient_keys, start_step, message'),
+        sb.from('concerns').select('key, label, scalp_types, judge, fallback, needs_dandruff, sort, concern_ingredients(ingredient_key, role)').order('sort'),
       ]);
       const err = ing.error ?? prod.error ?? rec.error;
       if (err) throw err;
-      return { ingredients: ing.data ?? [], products: prod.data ?? [], recommendations: rec.data ?? [] } as CatalogRows;
+      return {
+        ingredients: ing.data ?? [], products: prod.data ?? [], recommendations: rec.data ?? [],
+        concerns: con.error ? [] : (con.data ?? []), // 고민 표를 못 읽으면 예비본 고민 목록
+      } as CatalogRows;
     },
 
     async listExperiments() {
