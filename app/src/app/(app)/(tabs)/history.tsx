@@ -1,17 +1,19 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { openCapture } from '@/capture/openCapture';
 import { Icon } from '@/components/Icon';
 import { ScalpThumb } from '@/components/ScalpImage';
-import { Button, Card, Divider, NavBar, Screen, Text } from '@/components/ui';
+import { MonthStamps } from '@/components/Stamps';
+import { Button, Card, Screen, Text } from '@/components/ui';
 import { insightSentence, tagInsights } from '@/domain/insights';
-import { backend, type Observation } from '@/data';
+import { backend, type Experiment, type Observation } from '@/data';
+import { experimentProgress } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { typeDegrees } from '@/domain/scalpDegree';
 import { symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
-import { color, space } from '@/theme/tokens';
+import { color, palette, radius, space } from '@/theme/tokens';
 
 function statusLine(o: Observation, list: Observation[]): string {
   if (o.status === 'done') {
@@ -25,19 +27,7 @@ function statusLine(o: Observation, list: Observation[]): string {
 /** 태그와 결과가 같이 움직인 경향. 기록이 쌓여야 보인다. */
 function Insights({ list }: { list: Observation[] }) {
   const insights = tagInsights(list).slice(0, 3);
-  const tagged = list.filter((o) => o.status === 'done' && o.tags.length > 0).length;
-  if (!insights.length) {
-    if (list.length < 4) return null;
-    return (
-      <Card tone="subtle">
-        <Text variant="caption" color={color.text.secondary}>
-          {tagged === 0
-            ? '촬영할 때 음주·수면 부족 같은 태그를 남기면, 어떤 날 두피가 달랐는지 찾아드려요.'
-            : '아직 태그와 함께 달라진 항목이 없어요. 기록이 쌓이면 여기에 보여드려요.'}
-        </Text>
-      </Card>
-    );
-  }
+  if (!insights.length) return null;
   return (
     <Card tone="accent">
       <Text variant="caption" color={color.text.accent}>내 기록에서 보인 경향</Text>
@@ -52,41 +42,113 @@ function Insights({ list }: { list: Observation[] }) {
   );
 }
 
+const md = (ymd: string) => { const [, m, d] = ymd.split('-').map(Number); return `${m}/${d}`; };
+/** "샴푸로", "토닉으로", "물로" (받침 있고 ㄹ이 아니면 '으로') */
+function ro(word: string): string {
+  const c = word.charCodeAt(word.length - 1) - 0xac00;
+  const jong = c >= 0 && c <= 11171 ? c % 28 : 0;
+  return `${word}${jong !== 0 && jong !== 8 ? '으로' : '로'}`;
+}
+const tintOf = (e: Experiment) => (e.change_type === 'habit' ? palette.yellowSubtle : palette.lavender);
+const inkOf = (e: Experiment) => (e.change_type === 'habit' ? palette.yellowText : palette.violet);
+
+function Row({ o, list, onTint }: { o: Observation; list: Observation[]; onTint?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" style={[s.row, onTint ? s.rowOnTint : s.rowPlain]}
+      onPress={() => router.push(o.status === 'done' ? `/report/${o.id}` : `/analyzing/${o.id}`)}>
+      <ScalpThumb imagePath={o.image_path} size={44} />
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text variant="bodyStrong" color={o.status === 'error' ? color.text.danger : color.text.primary}>{formatDate(o.created_at)}</Text>
+        <Text variant="caption" color={color.text.secondary} numberOfLines={1}>{statusLine(o, list)}</Text>
+        <Text variant="micro" color={color.text.tertiary} numberOfLines={1}>{`${washedLabel(o.washed_hours_ago)}${o.tags.length ? ` · ${o.tags.join(', ')}` : ''}`}</Text>
+      </View>
+      <Icon name="chevron-right" size={18} color={color.text.tertiary} />
+    </Pressable>
+  );
+}
+
+/** 기록 탭 (2026-11-25): 한 달 도장 달력(바꾼 기간은 칸을 칠함) → 바꾼 기간별로 묶은 기록 → 태그 경향 */
 export default function History() {
   const [list, setList] = useState<Observation[] | null>(null);
+  const [exps, setExps] = useState<Experiment[]>([]);
+  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
 
   useFocusEffect(
     useCallback(() => {
-      backend.listObservations(100).then(setList);
+      backend.listObservations(100).then(setList).catch(() => setList([]));
+      backend.listExperiments().then(setExps).catch(() => {});
     }, []),
   );
 
+  const periods = exps.map((e) => ({ start: e.start_at, end: e.end_at, tint: tintOf(e) }));
+  const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+  const inMonth = exps.filter((e) => e.start_at.slice(0, 7) <= monthKey && monthKey <= e.end_at.slice(0, 7));
+  const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
+
+  // 최근 순으로, 같은 해보기에 든 기록은 한 덩어리로
+  const sections: { exp: Experiment | null; items: Observation[] }[] = [];
+  for (const o of list ?? []) {
+    const exp = exps.find((e) => e.id === o.experiment_id) ?? null;
+    const last = sections[sections.length - 1];
+    if (last && exp && last.exp?.id === exp.id) last.items.push(o);
+    else sections.push({ exp, items: [o] });
+  }
+
   return (
-    <Screen header={<NavBar leading="back" onLeading={() => (router.canGoBack() ? router.back() : router.navigate('/'))} />}>
-      <Text variant="title1">전체 촬영</Text>
+    <Screen>
+      <Text variant="title1" style={{ marginTop: space.md }}>기록</Text>
       {list && <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>{`지금까지 ${list.length}번 찍었어요`}</Text>}
-      {list && <Insights list={list} />}
+
+      <View style={s.monthHead}>
+        <Text variant="headline">{`${month.getFullYear()}년 ${month.getMonth() + 1}월`}</Text>
+        <View style={{ flexDirection: 'row', gap: space.xs }}>
+          <Pressable onPress={() => shift(-1)} hitSlop={10} accessibilityRole="button" accessibilityLabel="지난달"><Icon name="chevron-left" size={20} color={color.text.secondary} /></Pressable>
+          <Pressable onPress={() => shift(1)} hitSlop={10} accessibilityRole="button" accessibilityLabel="다음 달"><Icon name="chevron-right" size={20} color={color.text.secondary} /></Pressable>
+        </View>
+      </View>
+      <MonthStamps month={month} observations={list ?? []} periods={periods} />
+      {inMonth.map((e) => (
+        <View key={e.id} style={s.legend}>
+          <View style={[s.swatch, { backgroundColor: tintOf(e) }]} />
+          <Text variant="caption" color={color.text.secondary}>{`${ro(e.product_name || e.title)} 바꾼 기간`}</Text>
+        </View>
+      ))}
+
       {list && list.length === 0 && (
         <>
           <Text color={color.text.secondary}>아직 기록이 없어요. 첫 사진을 찍으면 여기에 쌓여요.</Text>
           <Button label="두피 찍기" icon="camera" onPress={openCapture} />
         </>
       )}
-      {list?.map((o, i) => (
-        <View key={o.id}>
-          {i > 0 && <Divider />}
-          <Pressable accessibilityRole="button" style={{ paddingVertical: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm }}
-            onPress={() => router.push(o.status === 'done' ? `/report/${o.id}` : `/analyzing/${o.id}`)}>
-            <ScalpThumb imagePath={o.image_path} size={52} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="bodyStrong" color={o.status === 'error' ? color.text.danger : color.text.primary}>{formatDate(o.created_at)}</Text>
-              <Text variant="caption" color={color.text.secondary} numberOfLines={1}>{statusLine(o, list)}</Text>
-              <Text variant="micro" color={color.text.tertiary}>{`${washedLabel(o.washed_hours_ago)}${o.tags.length ? ` · ${o.tags.join(', ')}` : ''}`}</Text>
+
+      {sections.map((sec, i) => sec.exp ? (
+        <View key={`${sec.exp.id}-${i}`} style={[s.band, { backgroundColor: tintOf(sec.exp) }]}>
+          <Pressable onPress={() => router.push(`/experiments/${sec.exp!.id}`)} accessibilityRole="button" style={{ gap: 2 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text variant="label" color={inkOf(sec.exp)} style={{ fontWeight: '700', flex: 1 }} numberOfLines={1}>{`${ro(sec.exp.product_name || sec.exp.title)} 바꾼 기간`}</Text>
+              <Text variant="caption" color={inkOf(sec.exp)}>{sec.exp.status === 'running' ? `진행 중 · ${experimentProgress(sec.exp).day}일째 ›` : '끝남 ›'}</Text>
             </View>
-            <Icon name="chevron-right" size={18} color={color.text.tertiary} />
+            <Text variant="caption" color={color.text.secondary}>{`${md(sec.exp.start_at)} ~ ${md(sec.exp.end_at)} · 기록 ${sec.items.length}번`}</Text>
           </Pressable>
+          {sec.items.map((o) => <Row key={o.id} o={o} list={list ?? []} onTint />)}
+        </View>
+      ) : (
+        <View key={`plain-${sec.items[0].id}`}>
+          {sec.items.map((o) => <Row key={o.id} o={o} list={list ?? []} />)}
         </View>
       ))}
+
+      {list && <Insights list={list} />}
     </Screen>
   );
 }
+
+const s = StyleSheet.create({
+  monthHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.xs },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -space.xs },
+  swatch: { width: 12, height: 12, borderRadius: 3 },
+  band: { borderRadius: radius.lg, padding: space.sm, gap: space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.xs, borderRadius: radius.md },
+  rowOnTint: { backgroundColor: '#FFFFFF' },
+  rowPlain: { backgroundColor: color.bg.subtle, marginBottom: space.xs },
+});

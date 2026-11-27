@@ -15,3 +15,5 @@
 | [0009](0009-presence-by-expected-value.md) | 증상 '있음'은 기대값 0.5 이상 (grade 대신) | 채택 |
 | 0010 | 한 번 촬영에 3장, 항목마다 중앙값 | 보류. 초기엔 부위별 1장. 코드·기록은 브랜치 `feature/three-shot-median` |
 | [0011](0011-one-capture-experiment-as-period.md) | 촬영은 하나, 해보기는 기간 표시 (기준 사진 모드 없앰) | 채택 |
+| [0012](0012-tabs-home-record.md) | 탭은 홈 · 기록 · [찍기] · 성분 · 마이, 해보기 탭 없앰 | 채택 |
+| [0013](0013-first-trial-flow.md) | 첫 체험: 고민 → 첫 촬영 → 고민 확인 → 지금 샴푸 궁합 → 해보기 | 채택 |

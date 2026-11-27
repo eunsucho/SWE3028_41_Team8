@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { SpotKey } from '@/capture/spots';
 import { Character } from '@/components/Art';
 import { Icon } from '@/components/Icon';
+import { StepDots } from '@/components/onboarding/StepDots';
 import { HeadMap } from '@/components/report/HeadMap';
 import { SymptomLevels } from '@/components/report/SymptomLevels';
 import { ScalpImage } from '@/components/ScalpImage';
@@ -15,8 +16,10 @@ import { experimentProgress } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { ITEM_LABEL, type ItemKey } from '@/domain/items';
 import { describeTrust } from '@/domain/report';
+import { concernCheck } from '@/domain/firstTrial';
 import { TYPE_NAME, typeDegrees } from '@/domain/scalpDegree';
 import { isNoticeable, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
+import { useSession } from '@/state/session';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 /** 촬영 결과 (2026-11-24 개편): 결론 + 지난번→오늘 캐릭터 → 증상 다섯 가지 → 자리별 사진 → 다음 할 일 */
@@ -30,6 +33,7 @@ export default function Report() {
   // 직전 기록. undefined = 아직 불러오는 중
   const [prevObs, setPrevObs] = useState<Observation | null | undefined>(undefined);
   useCatalogVersion(); // 성분 카드의 추천 증상이 카탈로그를 읽은 뒤 바뀌도록
+  const { profile } = useSession();
 
   useEffect(() => {
     if (!id) return;
@@ -73,19 +77,32 @@ export default function Report() {
   const spotColors: Partial<Record<SpotKey, string>> = { crown: topSym ? topSym.color : palette.violetPale };
   const shownSpot = spot ?? 'crown';
   const focusLabel = recommendFor(r.scalp_type).focus.map((k) => SYMPTOM[k].label).join('·');
+  // 첫 기록(직전 기록 없음)이고 해보기 밖이면 첫 체험 흐름: 고민 확인 → 지금 쓰는 샴푸
+  const firstTrial = !obs.prev_observation_id && !obs.experiment_id;
+  const concern = concernCheck(profile?.concerns?.[0], deg);
 
   return (
     <Screen
-      footer={<Button label="확인" onPress={() => router.replace('/')} />}>
+      footer={firstTrial ? (
+        <>
+          <Button label="지금 쓰는 샴푸 알려 주기" onPress={() => router.push('/onboarding/shampoo')} />
+          <Button variant="ghost" label="나중에 할게요" onPress={() => router.replace('/')} />
+        </>
+      ) : <Button label="확인" onPress={() => router.replace('/')} />}>
       {/* 맨 위 (시안 A2): 결론 한 문장 + 지난번 → 오늘 캐릭터 */}
       <View style={s.hero}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기"><Icon name="close" /></Pressable>
           <Text variant="caption" color={color.text.secondary}>{`${formatDate(obs.created_at)} · ${washedLabel(obs.washed_hours_ago)}`}</Text>
         </View>
-        <View style={{ alignItems: 'center', gap: 2, marginTop: space.xs }}>
-          <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>{hasPrev ? '지난번과 비교' : '오늘 결과'}</Text>
-          <Text variant="title1" style={{ textAlign: 'center', fontSize: 22, lineHeight: 30 }}>{obs.prev_observation_id && prevObs === undefined ? ' ' : title.replace('\n', ' ')}</Text>
+        {firstTrial && <View style={{ marginTop: space.xs }}><StepDots step={2} /></View>}
+        <View style={{ alignItems: 'center', gap: 4, marginTop: space.sm }}>
+          <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>
+            {firstTrial && concern ? concern.title : hasPrev ? '지난번과 비교' : '오늘 결과'}
+          </Text>
+          <Text variant="title1" style={{ textAlign: 'center', fontSize: 24, lineHeight: 32, letterSpacing: -0.3 }}>
+            {firstTrial && concern ? concern.body.replace(/\.$/, '') : obs.prev_observation_id && prevObs === undefined ? ' ' : title.replace('\n', ' ')}
+          </Text>
         </View>
         <View style={s.pair}>
           {hasPrev && (
@@ -103,6 +120,15 @@ export default function Report() {
           </View>
         </View>
       </View>
+
+      {/* 첫 체험: 고민은 위 제목에서 답하고, 여기선 유형을 알려 준다 (ADR 0013) */}
+      {firstTrial && (
+        <View style={s.typeCard}>
+          <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>내 두피 유형</Text>
+          <Text style={s.typeName}>{TYPE_NAME[r.scalp_type ?? 'normal']}</Text>
+          <Text variant="body" color={color.text.secondary} style={{ marginTop: 2 }}>{recommendFor(r.scalp_type).message}</Text>
+        </View>
+      )}
 
       {/* 증상 (시안 B3 → V1 네 칸 막대) */}
       <Text variant="title2">증상 다섯 가지</Text>
@@ -182,4 +208,6 @@ const s = StyleSheet.create({
     borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
   pair: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space.sm, marginTop: space.xs },
   next: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.lg, padding: space.md },
+  typeCard: { borderRadius: radius.lg, padding: space.lg, gap: 2, backgroundColor: palette.lavender },
+  typeName: { fontSize: 28, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5, color: color.text.primary },
 });

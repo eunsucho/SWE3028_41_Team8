@@ -1,4 +1,4 @@
-import { changeWord, deltaLabel, focusOf, score100, symptomDegrees, symptomHeadline, todayHeadline, verdictOf } from '../symptoms';
+import { changeWord, deltaLabel, focusOf, score100, symptomDegrees, symptomHeadline, symptomSteps, todayHeadline, topSymptom, verdictOf } from '../symptoms';
 
 const item = (expected: number) => ({ grade: Math.round(expected), expected, probs: [0.25, 0.25, 0.25, 0.25] });
 
@@ -51,5 +51,16 @@ describe('symptoms', () => {
   it('오늘 상태 한 줄', () => {
     expect(todayHeadline({ redness: 1.2, oil: 0.2 }).title).toBe('붉은기가\n조금 있어요');
     expect(todayHeadline({ oil: 0.1 }).title).toBe('다섯 가지 모두\n괜찮아요');
+  });
+  it('지난번 대비 단계 변화: 단계가 바뀌고 흔들림보다 클 때만', () => {
+    // 붉은기 1.8(꽤) → 1.2(조금) = -1, 기름기 0.2 → 0.3 은 흔들림 안, 비듬 0.4 → 0.6 은 단계는 바뀌어도 차이 0.2라 뺀다
+    expect(symptomSteps({ redness: 1.8, oil: 0.2, dandruff: 0.4 }, { redness: 1.2, oil: 0.3, dandruff: 0.6 })).toEqual({ redness: -1 });
+    expect(symptomSteps({ bump: 0.2 }, { bump: 1.6 })).toEqual({ bump: 2 });
+    expect(symptomSteps({}, { redness: 2 })).toEqual({});
+  });
+
+  it('가장 눈에 띄는 증상', () => {
+    expect(topSymptom({ redness: 1.2, oil: 1.6 })?.key).toBe('oil');
+    expect(topSymptom({ oil: 0.2 })).toBeNull();
   });
 });

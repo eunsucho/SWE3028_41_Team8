@@ -130,6 +130,27 @@ function hasBatchim(word: string): boolean {
   return c >= 0 && c <= 11171 && c % 28 !== 0;
 }
 
+/**
+ * 지난번 대비 증상별 단계 변화 (홈 '오늘 두피' 카드의 −1/+1).
+ * 단계(괜찮아요·조금·꽤·많아요)가 달라졌고, 정도 차이가 흔들림 기준(RECORD_THRESHOLD)보다 클 때만 넣는다.
+ */
+export function symptomSteps(prev: SymptomScores, cur: SymptomScores, threshold = RECORD_THRESHOLD): Partial<Record<SymptomKey, number>> {
+  const out: Partial<Record<SymptomKey, number>> = {};
+  for (const sy of SYMPTOMS) {
+    const a = prev[sy.key];
+    const b = cur[sy.key];
+    if (a == null || b == null || Math.abs(b - a) <= threshold) continue;
+    const step = degreeLevel(b) - degreeLevel(a);
+    if (step !== 0) out[sy.key] = step;
+  }
+  return out;
+}
+
+/** 가장 눈에 띄는 증상 (없으면 null) */
+export function topSymptom(deg: SymptomScores): Symptom | null {
+  return SYMPTOMS.filter((sy) => isNoticeable(deg[sy.key])).sort((a, b) => (deg[b.key] ?? 0) - (deg[a.key] ?? 0))[0] ?? null;
+}
+
 /** 오늘 상태 한 줄 (비교할 기록이 없을 때): 가장 눈에 띄는 증상 */
 export function todayHeadline(deg: SymptomScores): { title: string; rest: string } {
   const notOk = SYMPTOMS.filter((sy) => isNoticeable(deg[sy.key])).sort((a, b) => (deg[b.key] ?? 0) - (deg[a.key] ?? 0));

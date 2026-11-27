@@ -127,7 +127,7 @@ export default function ExperimentScreen() {
       )}>
       {/* 위쪽: 바꾼 것 + 며칠째 (연보라) */}
       <View style={st.hero}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/experiment'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로">
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로">
           <Icon name="chevron-left" />
         </Pressable>
         <View style={{ flexDirection: 'row' }}>

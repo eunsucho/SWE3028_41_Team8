@@ -32,9 +32,10 @@ const HABIT_STEPS = [
 
 export default function NewExperiment() {
   // 해보기 단계 카드에서 들어오면 종류를 미리 골라 둔다 (?type=habit|shampoo)
-  const params = useLocalSearchParams<{ type?: string }>();
+  const params = useLocalSearchParams<{ type?: string; title?: string }>();
   const [changeType, setChangeType] = useState<ChangeType>(TYPES.includes(params.type as ChangeType) ? (params.type as ChangeType) : 'shampoo');
-  const [title, setTitle] = useState('');
+  // 첫 체험 궁합 화면에서 오면 지금 쓰는 샴푸 이름을 미리 채운다 (?title=)
+  const [title, setTitle] = useState(params.title ?? '');
   const [weeks, setWeeks] = useState<number>(4);
   const [days, setDays] = useState<number[]>([1, 4]);
   const [busy, setBusy] = useState(false);
