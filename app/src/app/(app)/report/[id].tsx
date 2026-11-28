@@ -6,7 +6,7 @@ import type { SpotKey } from '@/capture/spots';
 import { Character } from '@/components/Art';
 import { Icon } from '@/components/Icon';
 import { HeadMap } from '@/components/report/HeadMap';
-import { SymptomLevels } from '@/components/report/SymptomLevels';
+import { SymptomRadar } from '@/components/report/SymptomRadar';
 import { ScalpImage } from '@/components/ScalpImage';
 import { Button, NavBar, Notice, Screen, SectionGap, Text } from '@/components/ui';
 import { backend, type ExperimentDetail, type Observation } from '@/data';
@@ -109,7 +109,7 @@ export default function Report() {
 
       {/* 증상 (시안 B3 → V1 네 칸 막대) */}
       <Text variant="title2">증상 다섯 가지</Text>
-      <SymptomLevels deg={deg} prev={hasPrev ? prevDeg : undefined} />
+      <SymptomRadar deg={deg} prev={hasPrev ? prevDeg : undefined} />
       {hasPrev && obs.condition_match === false && (
         <Notice tone="warn">
           <Text variant="label">지난번과 머리 감은 시간이 달라서, 기름기·각질은 정확히 비교하기 어려워요.</Text>
