@@ -1,39 +1,47 @@
-import { concernCheck, concernMatch, itsA, mySymptoms, shampooMatch } from '../firstTrial';
+import { CONCERNS, concernsForType } from '@/data/concerns';
+import { concernMatch, itsA, photoSentence, shampooSubtitle, STAR_CONCERN, typeReveal, wheelOrder } from '../firstTrial';
+import type { ScalpType } from '../scalpType';
 
-describe('concernCheck (첫 결과에서 고민을 사진으로 답하기)', () => {
-  it('고른 고민의 단계로 답한다', () => {
-    expect(concernCheck('oil', { oil: 1.8 })).toEqual({ title: '고민하신 기름기', body: '사진에서도 꽤 보여요.', level: 2 });
-    expect(concernCheck('oil', { oil: 0.9 })?.body).toBe('사진에서도 조금 보여요.');
-    expect(concernCheck('oil', { oil: 0.2 })?.body).toBe('사진에서는 걱정보다 괜찮아요.');
+describe('typeReveal (W1 유형 공개)', () => {
+  it('유형 제목과 설명 + 사진에서 보인 증상', () => {
+    expect(typeReveal('oily', { oil: 1.8, redness: 0.9, flake: 0.1 })).toEqual({
+      title: '지성이에요',
+      body: '기름이 빨리 차는 두피예요. 사진에서 기름기가 꽤 보이고, 붉은기는 조금 있어요.',
+    });
+    expect(typeReveal('normal', { oil: 0.2 }).title).toBe('양호예요');
   });
-  it('각질·비듬은 둘 중 큰 쪽', () => {
-    expect(concernCheck('flake', { flake: 0.2, dandruff: 1.6 })?.level).toBe(2);
-  });
-  it('머리카락 빠짐은 사진 한 장으로 판단하지 않는다', () => {
-    expect(concernCheck('hair', {})?.level).toBeNull();
-  });
-  it('딱히 없음·모름은 null', () => {
-    expect(concernCheck('none', { oil: 2 })).toBeNull();
-    expect(concernCheck(undefined, { oil: 2 })).toBeNull();
+  it('증상은 심한 순으로 두 개까지, 받침에 맞는 조사', () => {
+    expect(photoSentence({ flake: 0.8 })).toBe('사진에서 각질이 조금 보여요.');
+    expect(photoSentence({ oil: 0.6, dandruff: 2.7, bump: 1.6 })).toBe('사진에서 비듬이 많이 보이고, 뾰루지는 꽤 있어요.');
+    expect(photoSentence({ oil: 0.1, redness: 0.2 })).toBe('사진에서 다섯 가지 모두 괜찮아요.');
   });
 });
 
-describe('shampooMatch (성분 궁합)', () => {
-  const sym = (k: string) => (['sls', 'fragrance', 'mit'].includes(k) ? ['redness' as const] : []);
-  it('추천 성분이 있고 걸리는 주의 성분이 없으면 잘 맞아요', () => {
-    const m = shampooMatch({ look: ['salicylic', 'menthol'], caution: ['fragrance'] }, ['salicylic'], sym, ['oil']);
-    expect(m).toEqual({ verdict: 'good', helpful: ['salicylic'], risky: [] });
+describe('wheelOrder (W2 유형별 고민 휠)', () => {
+  const types: ScalpType[] = ['normal', 'oily', 'dry', 'sensitive', 'dandruff', 'seborrheic', 'inflammatory', 'hair_loss'];
+  it('★ 고민이 가운데에서 시작하고 딱히 없어요는 맨 끝', () => {
+    for (const t of types) {
+      const { items, start } = wheelOrder(concernsForType(CONCERNS, t), t);
+      expect(items[start].key).toBe(STAR_CONCERN[t]);
+      expect(items[items.length - 1].key).toBe('nothing');
+      expect(items).toHaveLength(concernsForType(CONCERNS, t).length);
+    }
   });
-  it('붉은기가 있으면 향료가 주의로 걸린다', () => {
-    expect(shampooMatch({ look: ['salicylic'], caution: ['fragrance'] }, ['salicylic'], sym, ['oil', 'redness']).verdict).toBe('ok');
-    expect(shampooMatch({ look: [], caution: ['fragrance'] }, ['salicylic'], sym, ['redness']).verdict).toBe('poor');
-    expect(shampooMatch({ look: ['salicylic'], caution: ['fragrance', 'sls'] }, ['salicylic'], sym, ['redness']).verdict).toBe('poor');
+  it('지성: 오후면 머리가 떡져요가 가운데', () => {
+    const { items, start } = wheelOrder(concernsForType(CONCERNS, 'oily'), 'oily');
+    expect(items[start].label).toBe('오후면 머리가 떡져요');
+    expect(start).toBeGreaterThan(0);
   });
-  it('도움도 주의도 없으면 보통', () => {
-    expect(shampooMatch({ look: ['biotin'], caution: [] }, ['salicylic'], sym, ['oil']).verdict).toBe('ok');
+  it('★가 목록에 없으면 순서 그대로 첫 칸', () => {
+    expect(wheelOrder([{ key: 'a' }, { key: 'nothing' }, { key: 'b' }], 'oily')).toEqual({ items: [{ key: 'a' }, { key: 'b' }, { key: 'nothing' }], start: 0 });
   });
-  it('내가 신경 쓸 증상 = 보이는 증상 + 고민', () => {
-    expect(mySymptoms({ redness: 1.2, oil: 0.1 }, 'oil').sort()).toEqual(['oil', 'redness']);
+});
+
+describe('shampooSubtitle (W3)', () => {
+  it('성분으로 판정하는 고민이면 그 고민을 말한다', () => {
+    expect(shampooSubtitle({ label: '오후면 머리가 떡져요', judge: 'help' })).toBe("'오후면 머리가 떡져요'에 맞는지 성분으로 봐 드려요");
+    expect(shampooSubtitle({ label: '정수리에서 냄새가 나요', judge: 'none' })).toBe('성분으로 내 두피와의 궁합을 봐 드려요');
+    expect(shampooSubtitle(null)).toBe('성분으로 내 두피와의 궁합을 봐 드려요');
   });
 });
 

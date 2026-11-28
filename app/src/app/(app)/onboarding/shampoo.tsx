@@ -6,14 +6,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { StepDots } from '@/components/onboarding/StepDots';
 import { Text } from '@/components/ui';
-import { allProducts, useCatalogVersion } from '@/data/catalog';
+import { allProducts, concernByKey, useCatalogVersion } from '@/data/catalog';
+import { shampooSubtitle } from '@/domain/firstTrial';
+import { useSession } from '@/state/session';
 import { color, palette, radius, space, type } from '@/theme/tokens';
 
 const compact = (s: string) => s.replace(/\s+/g, '').toLowerCase();
 
-/** 첫 체험 3단계: 지금 쓰는 샴푸 찾기 (모아 둔 제품 목록). 없으면 이름만 적고 바로 해보기로 */
+/** 첫 체험 3단계 W3: 지금 쓰는 샴푸 찾기 (모아 둔 제품 목록). 없으면 이름만 적고 바로 해보기로 */
 export default function Shampoo() {
   useCatalogVersion();
+  const { profile } = useSession();
+  const subtitle = shampooSubtitle(concernByKey(profile?.concerns?.[0]));
   const [q, setQ] = useState('');
   const query = compact(q);
   const results = query.length >= 1 ? allProducts().filter((p) => compact(`${p.brand}${p.name}`).includes(query)).slice(0, 20) : [];
@@ -30,7 +34,7 @@ export default function Shampoo() {
 
       <View style={s.head}>
         <Text style={s.title}>{'지금 쓰는 샴푸를\n알려 주세요'}</Text>
-        <Text variant="body" color={color.text.secondary}>성분으로 내 두피와의 궁합을 봐 드려요</Text>
+        <Text variant="body" color={color.text.secondary}>{subtitle}</Text>
       </View>
 
       <View style={s.search}>
@@ -58,12 +62,12 @@ export default function Shampoo() {
             <Icon name="plus" size={18} color={palette.violet} />
             <View style={{ flex: 1, gap: 1 }}>
               <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }} numberOfLines={1}>{`'${typed}' 이름으로 4주 확인하기`}</Text>
-              <Text variant="micro" color={color.text.secondary}>목록에 없으면 궁합은 건너뛰고 바로 시작해요</Text>
+              <Text variant="micro" color={color.text.secondary}>목록에 없어요 · 이름만 적고 바로 4주 확인을 시작해요</Text>
             </View>
           </Pressable>
         )}
         {query.length === 0 && (
-          <Text variant="caption" color={color.text.tertiary} style={{ paddingHorizontal: space.xs }}>샴푸 72개의 전성분을 모아 뒀어요. 목록에 없으면 이름만 적어도 돼요.</Text>
+          <Text variant="caption" color={color.text.tertiary} style={{ paddingHorizontal: space.xs }}>{`샴푸 ${allProducts().length}개의 전성분을 모아 뒀어요. 목록에 없으면 이름만 적어도 돼요.`}</Text>
         )}
       </ScrollView>
     </SafeAreaView>

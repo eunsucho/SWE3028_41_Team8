@@ -1,30 +1,37 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { openCapture } from '@/capture/openCapture';
 import { LivelyCharacter } from '@/components/Art';
 import { Icon } from '@/components/Icon';
 import { StepDots } from '@/components/onboarding/StepDots';
 import { Text } from '@/components/ui';
 import { backend } from '@/data';
-import { CONCERNS } from '@/domain/firstTrial';
+import { concernsFor, useCatalogVersion } from '@/data/catalog';
+import { wheelOrder } from '@/domain/firstTrial';
+import { TYPE_NAME } from '@/domain/scalpDegree';
+import type { ScalpType } from '@/domain/scalpType';
 import { useSession } from '@/state/session';
 import { palette, radius, space } from '@/theme/tokens';
 
 const ITEM_H = 52;
 const VISIBLE = 5;
-const START = CONCERNS.findIndex((c) => c.key === 'oil');
 type Scroller = { scrollTo: (o: { y: number; animated?: boolean }) => void };
 
+const TYPES: ScalpType[] = ['normal', 'oily', 'dry', 'sensitive', 'dandruff', 'seborrheic', 'inflammatory', 'hair_loss'];
+
 /**
- * 첫 체험 1단계: 요즘 가장 신경 쓰이는 두피 고민 하나 (Figma 16번 G0′, 보라 배경 휠).
- * 고른 고민은 프로필 concerns에 저장하고, 첫 결과 화면이 이 고민부터 사진으로 답한다.
- * 글씨는 가운데 정렬: 단계 점 → 제목 → 부제, 휠은 남은 공간 가운데, 캐릭터는 버튼 뒤에서 고개를 내민다.
+ * 첫 체험 2단계 W2: 방금 알게 된 유형에서 가장 신경 쓰이는 고민 하나 (Figma 16번 첫 체험 v3, 보라 배경 휠).
+ * 선택지는 그 유형의 고민만(성분 사전 v0.3 concerns). 사진 근거와 바로 이어지는 고민(★)이 가운데서 시작한다.
+ * 고른 고민은 프로필 concerns에 저장하고, 샴푸 궁합(W4)이 이 고민 기준으로 판정한다.
  */
 export default function Concern() {
+  useCatalogVersion();
+  const params = useLocalSearchParams<{ type?: string }>();
+  const type: ScalpType = TYPES.includes(params.type as ScalpType) ? (params.type as ScalpType) : 'normal';
+  const { items: CONCERNS, start: START } = useMemo(() => wheelOrder(concernsFor(type), type), [type]);
   const { refreshProfile } = useSession();
   const [index, setIndex] = useState(START);
   const [busy, setBusy] = useState(false);
@@ -51,7 +58,7 @@ export default function Concern() {
     backend.track('concern_pick', { concern: key });
     await refreshProfile().catch(() => {});
     setBusy(false);
-    openCapture();
+    router.push('/onboarding/shampoo');
   }
 
   return (
@@ -60,12 +67,12 @@ export default function Concern() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로" style={s.back}>
           <Icon name="chevron-left" color="#FFFFFF" />
         </Pressable>
-        <StepDots step={1} onColor />
+        <StepDots step={2} onColor />
       </View>
 
       <View style={s.head}>
-        <Text style={s.title}>{'요즘 가장 신경 쓰이는\n두피 고민은?'}</Text>
-        <Text variant="body" color={palette.violetPale} style={s.sub}>첫 결과에서 이것부터 알려 드려요</Text>
+        <Text style={s.title}>{`${TYPE_NAME[type]} 두피에서\n가장 신경 쓰이는 건?`}</Text>
+        <Text variant="body" color={palette.violetPale} style={s.sub}>{`${TYPE_NAME[type]} 두피에서 흔한 고민이에요`}</Text>
       </View>
 
       <View style={s.middle}>
@@ -98,13 +105,13 @@ export default function Concern() {
             })}
           </Animated.ScrollView>
         </View>
-        <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>위아래로 굴려서 골라요</Text>
+        <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>위아래로 굴려 하나 골라요</Text>
       </View>
 
       <View style={s.bottom}>
-        <View style={s.charBox} pointerEvents="none"><LivelyCharacter type="normal" size={150} /></View>
+        <View style={s.charBox} pointerEvents="none"><LivelyCharacter type={type} size={150} /></View>
         <Pressable onPress={next} disabled={busy} accessibilityRole="button" style={({ pressed }) => [s.cta, pressed && { opacity: 0.9 }]}>
-          <Text variant="bodyStrong" color={palette.violet} style={{ fontWeight: '800' }}>{busy ? '저장하는 중…' : '이걸로 첫 촬영 하기'}</Text>
+          <Text variant="bodyStrong" color={palette.violet} style={{ fontWeight: '800' }}>{busy ? '저장하는 중…' : '지금 쓰는 샴푸 확인하기'}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

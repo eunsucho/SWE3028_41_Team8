@@ -61,14 +61,16 @@ export default function Analyzing() {
     if (obs?.status === 'done') {
       backend.track('analysis_done', { ms: Date.now() - startedAt });
       const id = obs.id;
-      const t = setTimeout(() => router.replace(`/report/${id}`), DONE_PAUSE_MS);
+      // 첫 기록(직전 기록 없음, 해보기 밖)이면 첫 체험 v3: 유형 공개 → 고민 → 샴푸 → 궁합 (ADR 0013)
+      const first = !obs.prev_observation_id && !obs.experiment_id;
+      const t = setTimeout(() => router.replace(first ? `/onboarding/result/${id}` : `/report/${id}`), DONE_PAUSE_MS);
       return () => clearTimeout(t);
     }
     if (obs?.status === 'error') backend.track('analysis_error', { code: obs.error_code });
     if (obs?.status !== 'uploaded') return;
     const t = setTimeout(() => setTimedOut(true), NOT_STARTED_MS);
     return () => clearTimeout(t);
-  }, [obs?.status, obs?.id, obs?.error_code, startedAt]);
+  }, [obs?.status, obs?.id, obs?.error_code, obs?.prev_observation_id, obs?.experiment_id, startedAt]);
 
   const failed = obs?.status === 'error' || timedOut;
   const finished = obs?.status === 'done';
