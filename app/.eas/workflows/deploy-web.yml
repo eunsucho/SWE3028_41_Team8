@@ -1,0 +1,16 @@
+# 손님 웹 리포트(/r/<토큰>, 미용실 모드 S3)를 웹으로 올린다 (Expo Hosting).
+# ui에 올라오면 정식 주소(production), 미용실 모드 작업 브랜치에 올라오면 미리보기 주소로.
+# 처음 한 번: expo.dev 프로젝트 → Hosting에서 사이트 주소(서브도메인)를 정해야 배포가 된다.
+name: 웹 리포트 올리기
+
+on:
+  push:
+    branches: ['ui', 'feature/salon-web-report']
+
+jobs:
+  deploy_web:
+    name: 웹 올리기
+    type: deploy
+    environment: preview
+    params:
+      prod: ${{ github.ref_name == 'ui' }}
