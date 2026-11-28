@@ -81,7 +81,7 @@ export default function Match() {
   }
 
   const startSame = () => router.replace({ pathname: '/experiments/new', params: { type: 'shampoo', title: product.name } });
-  const seeIngredients = () => router.replace('/ingredients');
+  const seeIngredients = () => router.replace('/shampoos');
   const shortName = product.name.replace(product.brand, '').trim() || product.name;
   const fallback = concern.fallback && (STEP_KEYS as string[]).includes(concern.fallback) ? (concern.fallback as StepKey) : null;
   const goodish = m.verdict === 'good' || m.verdict === 'clear';

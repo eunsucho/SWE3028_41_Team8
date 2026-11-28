@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { NavBar, Pill, Screen, Text } from '@/components/ui';
-import { ingredient, productCount, useCatalogVersion } from '@/data/catalog';
+import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
+import { allProducts, ingredient, isFinderIngredient, productCount, useCatalogVersion } from '@/data/catalog';
 import { GRADE_TEXT } from '@/data/ingredients';
 import { SYMPTOM } from '@/domain/symptoms';
 import { color, palette, space } from '@/theme/tokens';
@@ -56,8 +56,11 @@ export default function IngredientDetail() {
       {i.caution && <Section title="주의" body={i.caution} tone={palette.rose} />}
       {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={`${i.pharmacy} 두피로그는 진단하지 않아요.`} tone={palette.rose} />}
       {/* 약국 성분에는 제품 목록을 달지 않는다 (약사법 제44조·제61조의2) */}
-      {i.kind !== 'pharmacy' && n > 0 && (
-        <Text variant="caption" color={color.text.secondary}>{`우리가 모은 샴푸 72개 중 ${n}개에 들어 있어요.`}</Text>
+      {isFinderIngredient(i.key) && n > 0 && (
+        <Button label={`이 성분이 든 샴푸 ${n}개 보기`} onPress={() => router.push({ pathname: '/shampoos', params: { keys: i.key } })} />
+      )}
+      {i.kind === 'caution' && n > 0 && (
+        <Text variant="label">{`모아 둔 샴푸 ${allProducts().length}개 중 ${n}개에 들어 있어요.`}</Text>
       )}
     </Screen>
   );
