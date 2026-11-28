@@ -57,6 +57,10 @@ export default function IngredientsTab() {
                 </Pressable>
               ))}
             </ScrollView>
+            <Pressable onPress={() => router.push('/shampoos')} accessibilityRole="button" style={s.findBtn}>
+              <Text variant="bodyStrong" color="#FFFFFF">이 성분이 든 샴푸 찾기</Text>
+              <Text variant="bodyStrong" color="#FFFFFF">›</Text>
+            </Pressable>
           </View>
 
           {running && (
@@ -132,6 +136,10 @@ const s = StyleSheet.create({
   search: { ...type.body, height: 48, borderRadius: radius.full, backgroundColor: color.bg.subtle, paddingHorizontal: space.lg, color: color.text.primary },
   forMe: { backgroundColor: palette.lavender, marginHorizontal: -space.lg, paddingHorizontal: space.lg, paddingVertical: space.lg, gap: 4 },
   forMeItem: { width: 150, paddingRight: 12, gap: 4 },
+  findBtn: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.md,
+    backgroundColor: palette.violet, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: 14,
+  },
   forMeDivider: { borderRightWidth: 1, borderRightColor: color.border.divider, marginRight: 12 },
   product: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.lg, padding: space.sm },
   productThumb: { width: 56, height: 56, borderRadius: 14, backgroundColor: palette.lavender, alignItems: 'center', justifyContent: 'center' },

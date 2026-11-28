@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 
 import { FOCUS_PRESET, SYMPTOMS, type SymptomKey } from '@/domain/symptoms';
 import type { ScalpType } from '@/domain/scalpType';
+import { goodKeysFor, rankShampoos, type ShampooHit } from '@/domain/shampooFinder';
 import { CONCERNS as BUNDLED_CONCERNS, concernsForType, type Concern, type ConcernFallback, type ConcernJudge, type ConcernRole } from './concerns';
 import { ICONS, INGREDIENTS as BUNDLED_INGREDIENTS, type Grade, type Ingredient, type IngredientKind } from './ingredients';
 import { PRODUCTS as BUNDLED_PRODUCTS, type Product } from './products';
@@ -269,6 +270,30 @@ export function findProduct(query: string | null | undefined): Product | null {
 /** 이 성분이 든 제품 수 */
 export function productCount(key: string): number {
   return state.products.filter((p) => p.look.includes(key) || p.caution.includes(key)).length;
+}
+
+// ───────────── 성분으로 샴푸 찾기 (성분 → 샴푸, domain/shampooFinder.ts) ─────────────
+
+/** 샴푸 찾기에서 고를 수 있는 성분: 찾아볼 성분 중 판정에 쓰는 것 (약국 성분·조심할 성분·정보용은 빼고) */
+export function isFinderIngredient(key: string): boolean {
+  const i = ingredient(key);
+  return i != null && i.kind === 'look' && usedInVerdict(i);
+}
+
+/** 샴푸 찾기에서 고를 수 있는 성분 전체 (사전 순서) */
+export const finderIngredients = () => state.ingredients.filter((i) => isFinderIngredient(i.key));
+
+/** 나에게 좋은 성분: 첫 체험에서 고른 고민의 도움 성분 → 최근 유형의 추천 성분 */
+export function goodForMe(type: ScalpType | null | undefined, concernKey: string | null | undefined): string[] {
+  return goodKeysFor(concernByKey(concernKey), type ? recommendFor(type).ingredientKeys : [], isFinderIngredient);
+}
+
+/** 고른 성분이 든 샴푸 (많이 든 순, 약국 성분이 든 제품은 빼고) */
+export function findShampoos(selected: string[]): ShampooHit<Product>[] {
+  return rankShampoos(state.products, selected, {
+    strength: (k) => ingredient(k)?.strength,
+    isPharmacy: (k) => ingredient(k)?.kind === 'pharmacy',
+  });
 }
 
 /** 이 성분이 든 제품 목록 */
