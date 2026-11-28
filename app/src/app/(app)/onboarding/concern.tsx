@@ -72,7 +72,7 @@ export default function Concern() {
 
       <View style={s.head}>
         <Text style={s.title}>{`${TYPE_NAME[type]} 두피에서\n가장 신경 쓰이는 건?`}</Text>
-        <Text variant="body" color={palette.violetPale} style={s.sub}>{`${TYPE_NAME[type]} 두피에서 흔한 고민이에요`}</Text>
+        <Text variant="body" color={palette.violetPale} style={s.sub}>{`${TYPE_NAME[type]} 두피에 많은 고민이에요`}</Text>
       </View>
 
       <View style={s.middle}>
@@ -111,7 +111,7 @@ export default function Concern() {
       <View style={s.bottom}>
         <View style={s.charBox} pointerEvents="none"><LivelyCharacter type={type} size={150} /></View>
         <Pressable onPress={next} disabled={busy} accessibilityRole="button" style={({ pressed }) => [s.cta, pressed && { opacity: 0.9 }]}>
-          <Text variant="bodyStrong" color={palette.violet} style={{ fontWeight: '800' }}>{busy ? '저장하는 중…' : '지금 쓰는 샴푸 확인하기'}</Text>
+          <Text variant="bodyStrong" color={palette.violet} style={{ fontWeight: '800' }}>{busy ? '저장하는 중…' : '다음'}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

@@ -16,7 +16,7 @@ export default function IngredientDetail() {
   if (!i) {
     return (
       <Screen header={<NavBar leading="back" onLeading={() => router.back()} />}>
-        <Text color={color.text.secondary}>찾는 성분이 사전에 없어요.</Text>
+        <Text>찾는 성분이 사전에 없어요.</Text>
       </Screen>
     );
   }
@@ -44,7 +44,7 @@ export default function IngredientDetail() {
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {[0, 1, 2].map((d) => <View key={d} style={[s.dot, { backgroundColor: d < filled ? palette.violet : color.border.default }]} />)}
           </View>
-          <Text variant="caption" color={color.text.secondary}>{GRADE_TEXT[i.grade]}</Text>
+          <Text variant="caption">{GRADE_TEXT[i.grade]}</Text>
         </View>
         <Text>{i.evidence}</Text>
         {i.doi && (
@@ -57,7 +57,7 @@ export default function IngredientDetail() {
       {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={`${i.pharmacy} 두피로그는 진단하지 않아요.`} tone={palette.rose} />}
       {/* 약국 성분에는 제품 목록을 달지 않는다 (약사법 제44조·제61조의2) */}
       {i.kind !== 'pharmacy' && n > 0 && (
-        <Text variant="caption" color={color.text.secondary}>{`우리가 모은 샴푸 72개 중 ${n}개에 들어 있어요.`}</Text>
+        <Text variant="label">{`샴푸 ${n}개에 들어 있어요.`}</Text>
       )}
     </Screen>
   );

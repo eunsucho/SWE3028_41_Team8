@@ -71,7 +71,7 @@ export default function FirstResult() {
       </ScrollView>
 
       <SafeAreaView edges={['bottom']} style={s.footer}>
-        <Button label="이어서 내 고민 고르기" disabled={!r}
+        <Button label="내 고민 고르기" disabled={!r}
           onPress={() => router.push({ pathname: '/onboarding/concern', params: { type } })} />
       </SafeAreaView>
     </View>

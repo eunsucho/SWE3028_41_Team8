@@ -18,9 +18,9 @@ export function RunningExperimentCard({ exp }: { exp: Experiment }) {
           <Icon name="chevron-right" size={18} color={color.text.tertiary} />
         </View>
         <Text variant="headline">{exp.title}</Text>
-        <Text variant="caption" color={color.text.secondary}>
+        <Text variant="body">
           {p.finished || (!p.isShootDay && !p.nextShootDate)
-            ? '촬영이 모두 끝났어요. 결과를 확인해 보세요'
+            ? '다 찍었어요. 결과를 확인해 보세요.'
             : p.isShootDay
               ? `오늘은 찍는 날이에요 · 매주 ${formatSchedule(exp.schedule_days)}`
               : p.nextShootDate

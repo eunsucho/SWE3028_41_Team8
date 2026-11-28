@@ -18,7 +18,7 @@ function authErrorMessage(e: unknown): string {
   if (m.includes('already registered')) return '이미 가입된 이메일이에요. 로그인해 주세요.';
   if (m.includes('rate limit') || m.includes('too many')) return '요청이 많아요. 잠시 후 다시 시도해 주세요.';
   if (m.includes('password')) return '비밀번호는 6자 이상이어야 해요.';
-  return '로그인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+  return '로그인하지 못했어요. 인터넷 연결을 확인해 주세요.';
 }
 
 // 카카오 로그인은 기본으로 켜져 있다. 끄려면 EXPO_PUBLIC_KAKAO=0 (docs/setup.md)
@@ -67,7 +67,7 @@ export default function Login() {
         backend.track('login');
       }
       else if ((await backend.signUp(email, password)) === 'confirm_email') {
-        setInfo(`${email}로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.`);
+        setInfo(`${email}로 인증 메일을 보냈어요. 링크를 누른 뒤 로그인해 주세요.`);
         setMode('signIn');
       }
     } catch (e) {
@@ -107,7 +107,7 @@ export default function Login() {
       footer={showEmail ? (
         <>
           <Button label={mode === 'signIn' ? '로그인' : '가입하기'} onPress={submit} disabled={!valid} loading={busy} />
-          <Button variant="ghost" label={mode === 'signIn' ? '처음이에요 · 이메일로 가입' : '이미 계정이 있어요'}
+          <Button variant="ghost" label={mode === 'signIn' ? '이메일로 가입하기' : '이미 계정이 있어요'}
             onPress={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')} />
         </>
       ) : (
@@ -122,8 +122,8 @@ export default function Login() {
       )}>
       <View style={s.hero}><Character type="normal" size={showEmail ? 120 : 200} /></View>
       <Text variant="title1">{showEmail ? (mode === 'signIn' ? '이메일로 로그인' : '이메일로 가입') : '두피를 찍고,\n달라진 걸 확인해요'}</Text>
-      <Text color={color.text.secondary}>
-        {showEmail ? '촬영한 사진과 결과는 내 계정에만 저장돼요.' : '같은 자리를 꾸준히 찍으면, 샴푸나 습관을 바꾼 뒤 무엇이 달라졌는지 보여드려요.'}
+      <Text>
+        {showEmail ? '사진과 결과는 내 계정에만 저장돼요.' : '샴푸나 습관을 바꾼 뒤 무엇이 달라졌는지 보여드려요.'}
       </Text>
       {showEmail && (
         <>

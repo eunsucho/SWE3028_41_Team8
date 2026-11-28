@@ -48,14 +48,14 @@ export default function AuthCallback() {
       <Screen footer={<Button label="로그인 화면으로" onPress={() => router.replace('/login')} />}>
         <View style={{ height: space.xxxl }} />
         <Text variant="title1">로그인을 마치지 못했어요</Text>
-        <Text color={color.text.secondary}>{error ?? '카카오 로그인 뒤 앱으로 돌아오지 못했어요. 다시 시도해 주세요.'}</Text>
+        <Text>{error ?? '카카오 로그인 뒤 앱으로 돌아오지 못했어요. 다시 시도해 주세요.'}</Text>
       </Screen>
     );
   }
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, backgroundColor: color.bg.canvas }}>
       <ActivityIndicator color={color.text.accent} />
-      <Text color={color.text.secondary}>로그인하는 중이에요</Text>
+      <Text>로그인하는 중이에요</Text>
     </View>
   );
 }

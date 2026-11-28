@@ -37,7 +37,7 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
     <View style={{ gap: space.sm }}>
       <View style={{ gap: 2 }}>
         <Text variant="title2">이렇게 하나씩 해봐요</Text>
-        <Text variant="caption" color={color.text.secondary}>{scalpType && !nowStep ? rec.message : '4주 해보고 그대로면 다음 단계로 넘어가요'}</Text>
+        <Text variant="body">{scalpType && !nowStep ? rec.message : '4주 해보고 그대로면 다음 단계로 넘어가요.'}</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }}
         contentContainerStyle={{ paddingHorizontal: space.lg, gap: GAP }}
@@ -50,7 +50,7 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
             <Pressable key={st.key} onPress={() => openStep(st.key)} accessibilityRole="button" accessibilityLabel={`${i + 1}단계 ${st.title}, ${status}`}
               style={[s.card, now && s.now]}>
               <Illustration name={st.art} size={58} style={{ alignSelf: 'center' }} />
-              <Text variant="micro" color={now ? palette.violet : color.text.secondary}>{`${i + 1}단계 · ${st.title}`}</Text>
+              <Text variant="micro" color={now ? palette.violet : color.text.primary}>{`${i + 1}단계 · ${st.title}`}</Text>
               <Text variant="bodyStrong" numberOfLines={1}>{st.desc}</Text>
               <View style={{ marginTop: 4 }}>
                 <Pill label={status} bg={st.key === nowStep ? palette.violet : color.bg.subtle} fg={st.key === nowStep ? '#FFFFFF' : color.text.secondary} />

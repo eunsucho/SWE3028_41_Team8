@@ -52,8 +52,8 @@ export default function Home() {
     return (
       <Screen>
         <View style={s.firstHero}><LivelyCharacter type="normal" size={200} /></View>
-        <Text variant="title1">{'첫 두피 기록을\n남겨볼까요?'}</Text>
-        <Text color={color.text.secondary}>{MULTI_SPOT ? '현미경을 연결하고 머리 다섯 곳을 차례로 찍어요. 몇 곳만 찍고 멈춰도 돼요.' : '현미경을 연결하고 정수리 한 곳을 찍으면 돼요. 1분이면 끝나요.'}</Text>
+        <Text variant="title1">{'내 두피,\n처음 찍어볼까요?'}</Text>
+        <Text>{MULTI_SPOT ? '현미경으로 머리 다섯 곳을 찍어요.\n중간에 멈춰도 괜찮아요.' : '현미경으로 정수리 한 곳만 찍으면 돼요.\n1분이면 끝나요.'}</Text>
         <Button label="두피 찍기" icon="camera" onPress={openCapture} />
       </Screen>
     );

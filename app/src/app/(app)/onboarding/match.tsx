@@ -39,7 +39,7 @@ function Reason({ k, kind }: { k: string; kind: 'help' | 'strong' | 'weak' }) {
       </View>
       <View style={{ flex: 1, gap: 1 }}>
         <Text variant="bodyStrong">{ing?.name ?? k}</Text>
-        <Text variant="caption" color={color.text.secondary}>{sub}</Text>
+        <Text variant="caption">{sub}</Text>
       </View>
     </View>
   );
@@ -94,7 +94,7 @@ export default function Match() {
   ) : m.verdict === 'none' ? (
     <>
       <Button label="지금 샴푸로 4주 확인하기" onPress={startSame} />
-      {fallback && <Button variant="ghost" label="무엇을 해 보면 좋을지 보기" onPress={() => router.push(`/step/${fallback}`)} />}
+      {fallback && <Button variant="ghost" label="다른 방법 보기" onPress={() => router.push(`/step/${fallback}`)} />}
     </>
   ) : (
     <>
@@ -128,8 +128,8 @@ export default function Match() {
         <Text variant="caption" color={INK[m.verdict]} style={{ fontWeight: '600', textAlign: 'center' }}>{`내 고민: ${concern.label} · 성분 기준`}</Text>
         {m.verdict !== 'none' && (
           <View style={s.counts}>
-            <View style={s.count}><Text variant="caption" color={color.text.secondary}>도움 성분</Text><Text variant="bodyStrong" color={palette.violet}>{` ${helpfulN}`}</Text></View>
-            <View style={s.count}><Text variant="caption" color={color.text.secondary}>주의 성분</Text><Text variant="bodyStrong" color={palette.rose}>{` ${cautionN}`}</Text></View>
+            <View style={s.count}><Text variant="caption">도움 성분</Text><Text variant="bodyStrong" color={palette.violet}>{` ${helpfulN}`}</Text></View>
+            <View style={s.count}><Text variant="caption">주의 성분</Text><Text variant="bodyStrong" color={palette.rose}>{` ${cautionN}`}</Text></View>
           </View>
         )}
       </View>
@@ -139,12 +139,12 @@ export default function Match() {
         {m.irritants.map((k) => <Reason key={`s-${k}`} k={k} kind="strong" />)}
         {m.weak.filter((k) => !m.irritants.includes(k)).map((k) => <Reason key={`w-${k}`} k={k} kind="weak" />)}
         {m.verdict === 'none' && (
-          <Text color={color.text.secondary}>{`이 고민은 샴푸 성분으로 판단하지 않아요. ${FALLBACK_TEXT[concern.fallback ?? 'record'] ?? ''}`}</Text>
+          <Text>{`이 고민은 샴푸 성분만으로는 알 수 없어요. ${FALLBACK_TEXT[concern.fallback ?? 'record'] ?? ''}`}</Text>
         )}
         {m.verdict !== 'none' && !m.helpful.length && !cautionN && (
-          <Text color={color.text.secondary}>이 고민에 도움 되는 성분도, 걸리는 주의 성분도 따로 없어요.</Text>
+          <Text>이 고민에 도움 되는 성분도, 주의할 성분도 없어요.</Text>
         )}
-        <Text variant="caption" color={color.text.tertiary} style={{ marginTop: space.xs }}>성분이 들었는지만 본 궁합이에요. 진짜 맞는지는 4주 동안 찍은 기록으로 확인해요.</Text>
+        <Text variant="caption" color={color.text.tertiary} style={{ marginTop: space.xs }}>성분만 본 궁합이에요. 실제로 맞는지는 4주 동안 찍어서 확인해요.</Text>
       </View>
     </Screen>
   );

@@ -47,14 +47,14 @@ export default function ConsentScreen() {
   }
 
   return (
-    <Screen footer={<Button label="동의하고 계속" onPress={agree} disabled={!requiredOk} loading={busy} />}>
+    <Screen footer={<Button label="동의하고 시작하기" onPress={agree} disabled={!requiredOk} loading={busy} />}>
       <View style={{ alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' }}>
         <Character type="normal" size={140} />
       </View>
       <Text variant="title1">{'시작하기 전에\n확인해 주세요'}</Text>
       <Notice>
-        <Text variant="caption" color={color.text.secondary}>
-          이 앱은 의료 진단을 하지 않아요. 결과는 저가형 현미경 사진을 바탕으로 한 참고용 관찰 기록이에요.
+        <Text variant="body">
+          두피로그는 의료 진단을 하지 않아요. 결과는 현미경 사진으로 살펴본 참고 기록이에요.
         </Text>
       </Notice>
       <Pressable style={s.row} accessibilityRole="checkbox" accessibilityState={{ checked: all }}

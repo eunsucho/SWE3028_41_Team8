@@ -37,7 +37,7 @@ export default function Summary() {
     return (
       <Screen header={<NavBar leading="close" onLeading={() => router.back()} />}>
         <Text variant="title1">아직 기록이 없어요</Text>
-        <Text color={color.text.secondary}>두피를 한 번 이상 찍으면 요약을 만들 수 있어요.</Text>
+        <Text>두피를 한 번 찍으면 요약을 만들 수 있어요.</Text>
       </Screen>
     );
   }
@@ -88,7 +88,7 @@ export default function Summary() {
           <View style={{ flex: 1, gap: 4 }}><ScalpImage imagePath={first.image_path} /><Text variant="caption" color={color.text.secondary}>{formatShortDate(new Date(first.created_at))}</Text></View>
           <View style={{ flex: 1, gap: 4 }}><ScalpImage imagePath={last.image_path} /><Text variant="caption" color={color.text.secondary}>{formatShortDate(new Date(last.created_at))}</Text></View>
         </View>
-        <Text variant="micro" color={color.text.tertiary}>이 기록은 두피로그가 사진으로 살펴본 결과예요. 의료 진단이 아니에요.</Text>
+        <Text variant="micro" color={color.text.tertiary}>사진으로 살펴본 참고 기록이에요. 의료 진단이 아니에요.</Text>
       </View>
     </Screen>
   );

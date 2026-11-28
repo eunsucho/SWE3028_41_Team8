@@ -99,8 +99,8 @@ export default function NewExperiment() {
       }>
       {running && (
         <Notice tone="warn">
-          <Text variant="caption" color={color.text.secondary}>
-            {`'${running.product_name || running.title}'을(를) 해보는 중이에요. 한 번에 하나만 바꿔야 비교할 수 있어요. 끝내고 새로 시작해 주세요.`}
+          <Text variant="label">
+            {`지금 '${running.product_name || running.title}' 해보는 중이에요. 한 번에 하나만 바꿔야 비교할 수 있어요.`}
           </Text>
         </Notice>
       )}
@@ -131,14 +131,14 @@ export default function NewExperiment() {
 
       <View style={{ height: space.xs }} />
       <Text variant="title2">얼마 동안 볼까요?</Text>
-      <Text variant="caption" color={color.text.secondary}>두피 각질이 바뀌는 주기를 생각하면 4주를 권해요.</Text>
+      <Text variant="caption">두피가 바뀌려면 4주쯤 걸려요.</Text>
       <View style={s.wrap}>
         {WEEKS.map((w) => <Chip key={w} label={`${w}주`} selected={weeks === w} onPress={() => setWeeks(w)} />)}
       </View>
 
       <View style={{ height: space.xs }} />
       <Text variant="title2">무슨 요일에 찍을까요?</Text>
-      <Text variant="caption" color={color.text.secondary}>주 2번이면 충분해요. 머리 감는 리듬이 비슷한 요일이 좋아요.</Text>
+      <Text variant="caption">주 2번이면 충분해요.</Text>
       <View style={s.wrap}>
         {WEEK_ORDER.map((d) => <Chip key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggleDay(d)} />)}
       </View>
@@ -151,15 +151,14 @@ export default function NewExperiment() {
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="label">촬영하는 날 저녁 8시에 알려 주세요</Text>
-            <Text variant="caption" color={color.text.secondary}>해보기가 끝나면 알림도 멈춰요</Text>
           </View>
         </Pressable>
       )}
 
       {days.length > 0 && (
         <Notice>
-          <Text variant="caption" color={color.text.secondary}>
-            {`${formatShortDate(start)}부터 ${formatShortDate(end)}까지, 매주 ${formatSchedule(days)}에 찍어요 (총 ${sessions}번). 이 기간에 찍은 기록은 모두 이 해보기에 들어가고, 시작 전 일주일 안의 기록과 비교해요.`}
+          <Text variant="label">
+            {`${formatShortDate(start)}~${formatShortDate(end)}, 매주 ${formatSchedule(days)}에 찍어요. 모두 ${sessions}번이에요.`}
           </Text>
         </Notice>
       )}

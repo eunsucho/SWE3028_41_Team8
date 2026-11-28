@@ -98,7 +98,7 @@ function CardBack({ exp, detail, product, focus }: { exp: Experiment; detail: Ex
     <View style={{ flex: 1 }}>
       <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }} numberOfLines={1}>{exp.product_name || exp.title}</Text>
       <Text variant="display" style={{ marginTop: 2 }}>{`${p.day}일째`}</Text>
-      <Text variant="label" color={color.text.secondary}>{progressPhrase(p.day, p.totalDays, p.finished)}</Text>
+      <Text variant="label">{progressPhrase(p.day, p.totalDays, p.finished)}</Text>
 
       {ings.length > 0 && (
         <View style={{ flexDirection: 'row', gap: 6, marginTop: space.sm }}>

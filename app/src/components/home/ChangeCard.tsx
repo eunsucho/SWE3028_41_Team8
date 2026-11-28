@@ -18,8 +18,8 @@ export function ChangeCard({ running }: { running: Experiment | null }) {
       <View style={[s.card, s.empty]}>
         <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>해보기</Text>
         <Text variant="headline">샴푸나 습관을 바꿨나요?</Text>
-        <Text variant="caption" color={color.text.secondary}>바꾼 날부터 찍은 기록을 바꾸기 전 기록과 비교해요.</Text>
-        <Button label="바꾼 것 등록하기" onPress={() => router.push('/experiments/new')} style={{ marginTop: space.xs }} />
+        <Text variant="body">바꾸기 전과 비교해서 달라졌는지 알려드릴게요.</Text>
+        <Button label="바꾼 것 알려주기" onPress={() => router.push('/experiments/new')} style={{ marginTop: space.xs }} />
       </View>
     );
   }
@@ -35,7 +35,7 @@ export function ChangeCard({ running }: { running: Experiment | null }) {
         </View>
         <View style={s.hint}>
           <Icon name="flip" size={13} color={palette.violet} />
-          <Text variant="micro" color={palette.violet}>눌러서 지금까지 보기</Text>
+          <Text variant="micro" color={palette.violet}>달라진 점 보기</Text>
         </View>
       </View>
       <Illustration name={ILLUS_OF[running.change_type]} size={112} />

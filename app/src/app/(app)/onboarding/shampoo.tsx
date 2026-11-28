@@ -34,7 +34,7 @@ export default function Shampoo() {
 
       <View style={s.head}>
         <Text style={s.title}>{'지금 쓰는 샴푸를\n알려 주세요'}</Text>
-        <Text variant="body" color={color.text.secondary}>{subtitle}</Text>
+        <Text variant="body">{subtitle}</Text>
       </View>
 
       <View style={s.search}>
@@ -54,7 +54,7 @@ export default function Shampoo() {
           </Pressable>
         ))}
         {query.length >= 1 && results.length === 0 && (
-          <Text variant="caption" color={color.text.secondary} style={{ paddingHorizontal: space.xs }}>모아 둔 샴푸 중에는 없어요.</Text>
+          <Text variant="label" style={{ paddingHorizontal: space.xs }}>목록에 없는 샴푸예요.</Text>
         )}
         {typed.length >= 2 && (
           <Pressable accessibilityRole="button" style={s.manual}
@@ -62,12 +62,12 @@ export default function Shampoo() {
             <Icon name="plus" size={18} color={palette.violet} />
             <View style={{ flex: 1, gap: 1 }}>
               <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }} numberOfLines={1}>{`'${typed}' 이름으로 4주 확인하기`}</Text>
-              <Text variant="micro" color={color.text.secondary}>목록에 없어요 · 이름만 적고 바로 4주 확인을 시작해요</Text>
+              <Text variant="micro">이름만 적고 바로 시작할 수 있어요</Text>
             </View>
           </Pressable>
         )}
         {query.length === 0 && (
-          <Text variant="caption" color={color.text.tertiary} style={{ paddingHorizontal: space.xs }}>{`샴푸 ${allProducts().length}개의 전성분을 모아 뒀어요. 목록에 없으면 이름만 적어도 돼요.`}</Text>
+          <Text variant="label" style={{ paddingHorizontal: space.xs }}>{`샴푸 ${allProducts().length}개 중에서 찾아요`}</Text>
         )}
       </ScrollView>
     </SafeAreaView>

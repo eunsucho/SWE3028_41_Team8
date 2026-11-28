@@ -45,7 +45,7 @@ export default function IngredientsTab() {
         <>
           <View style={s.forMe}>
             <Text variant="headline">{scalpType ? `${TYPE_NAME[scalpType]} 두피에 도움 돼요` : '두피에 도움 되는 성분'}</Text>
-            <Text variant="caption" color={color.text.secondary}>{`${focus.map((k) => SYMPTOM[k].label).join('와 ')}를 기준으로 골랐어요`}</Text>
+            <Text variant="caption">{`${focus.map((k) => SYMPTOM[k].label).join('·')} 기준으로 골랐어요`}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg, marginTop: space.sm }}
               contentContainerStyle={{ paddingHorizontal: space.lg }}>
               {forMe.map((i, n) => (
@@ -106,7 +106,7 @@ export default function IngredientsTab() {
         {SYMPTOMS.map((sy) => <Chip key={sy.key} label={sy.label} selected={filter === sy.key} onPress={() => setFilter(sy.key)} />)}
       </ScrollView>
       {list.map((i) => <Row key={i.key} i={i} />)}
-      {list.length === 0 && <Text color={color.text.secondary}>찾는 성분이 아직 사전에 없어요.</Text>}
+      {list.length === 0 && <Text>찾는 성분이 아직 사전에 없어요.</Text>}
     </Screen>
   );
 }

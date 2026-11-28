@@ -81,7 +81,7 @@ export default function SpotDone() {
       </View>
       {!finished && (
         <Pressable onPress={finish} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center', paddingBottom: space.sm }}>
-          <Text variant="caption" color={color.text.secondary}>여기까지 찍은 사진으로 분석하기</Text>
+          <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>여기까지만 찍고 분석하기</Text>
         </Pressable>
       )}
     </SafeAreaView>

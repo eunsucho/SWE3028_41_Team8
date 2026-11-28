@@ -15,13 +15,13 @@ const SPOT_PAGE = MULTI_SPOT
   ? {
     img: require('../../../../assets/guide/spot.png'),
     title: '머리 다섯 곳을\n차례로 찍어요',
-    body: `${SPOTS.map((s) => s.name).join('·')} 순서예요. 촬영 화면에서 자리마다 위치를 알려 드려요. 몇 곳만 찍고 멈춰도 돼요.`,
+    body: `${SPOTS.map((s) => s.name).join('·')} 순서로 찍어요. 몇 곳만 찍어도 괜찮아요.`,
     tags: ['다섯 곳', '매번 같은 자리'],
   }
   : {
     img: require('../../../../assets/guide/spot.png'),
     title: '양쪽 귀를 이은 선의\n한가운데',
-    body: '양쪽 귀 꼭대기에서 머리 위로 선을 그었을 때 만나는 곳이에요. 매번 이 자리를 찍어요.',
+    body: '양쪽 귀 꼭대기를 이은 선이 머리 위에서 만나는 곳이에요. 매번 여기를 찍어요.',
     tags: ['정수리', '같은 자리'],
   };
 
@@ -30,19 +30,19 @@ const GUIDE = [
   {
     img: require('../../../../assets/guide/part.png'),
     title: '가르마를 타서\n두피를 드러내요',
-    body: '손가락으로 머리카락을 양옆으로 갈라요. 머리카락이 렌즈를 가리면 두피가 잘 안 보여요.',
+    body: '손가락으로 머리카락을 양옆으로 갈라 주세요. 머리카락이 렌즈를 가리면 두피가 안 보여요.',
     tags: ['가르마'],
   },
   {
     img: require('../../../../assets/guide/usb-focus.png'),
     title: '두피에 대고\n배율을 조절해요',
-    body: '현미경 끝을 두피에 대고 배율을 천천히 돌려요. 털과 모공이 또렷해지면 멈춰요. 촬영 화면에 "선명해요"가 보이면 맞은 거예요.',
+    body: '현미경을 두피에 대고 배율 링을 천천히 돌려요. 화면에 "선명해요"가 뜨면 멈추세요.',
     tags: ['밀착', '배율 조절'],
   },
   {
     img: require('../../../../assets/guide/hold.png'),
     title: '또렷할 때\n촬영 버튼을 눌러요',
-    body: '흔들리지 않게 잡고 화면의 촬영 버튼을 눌러요. 감은 지 비슷한 시간에 찍어야 비교가 정확해요.',
+    body: '흔들리지 않게 잡고 촬영 버튼을 눌러요. 머리 감고 비슷한 시간이 지났을 때 찍으면 비교가 정확해져요.',
     tags: ['같은 조건'],
   },
 ];
@@ -82,7 +82,7 @@ export default function Guide() {
         {GUIDE.map((_, n) => <View key={n} style={[s.dot, n === i && s.dotOn]} />)}
       </View>
       <Text variant="title1">{step.title}</Text>
-      <Text color={color.text.secondary}>{step.body}</Text>
+      <Text>{step.body}</Text>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {step.tags.map((t) => <Pill key={t} label={t} size="md" />)}
       </View>

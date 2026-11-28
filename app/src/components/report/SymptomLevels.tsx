@@ -1,14 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { DEGREE_LABEL, degreeLevel } from '@/domain/scalpDegree';
+import { degreeLevel } from '@/domain/scalpDegree';
 import { changeWord, SYMPTOMS, type SymptomScores } from '@/domain/symptoms';
 import { color, palette } from '@/theme/tokens';
 
 /**
  * 결과 화면 증상 다섯 가지 (2026-11-24 결과 화면 개편, 시안 B3 → V1).
- * 막대 = 오늘 정도(0~3을 길이로), 칸 = 약간·보통·뚜렷 경계, ▼ = 지난번 정도. 오른쪽은 오늘 단계, 바뀌었으면 변화 말.
+ * 막대 = 오늘 정도(0~3을 길이로), 칸 = 조금·꽤·많아요 경계, ▼ = 지난번 정도. 오른쪽은 오늘 단계, 바뀌었으면 변화 말.
  */
+// 홈 막대와 같은 말 (괜찮아요·조금·꽤·많아요)
+const LEVEL_WORD = ['괜찮아요', '조금', '꽤', '많아요'] as const;
+
 export function SymptomLevels({ deg, prev }: { deg: SymptomScores; prev?: SymptomScores }) {
   return (
     <View>
@@ -25,7 +28,7 @@ export function SymptomLevels({ deg, prev }: { deg: SymptomScores; prev?: Sympto
         const ch = p != null ? changeWord(p, v) : null;
         const pct = (x: number) => `${Math.max(0, Math.min(1, x / 3)) * 100}%` as const;
         return (
-          <View key={sy.key} style={st.row} accessible accessibilityLabel={`${sy.label} ${DEGREE_LABEL[degreeLevel(v)]}${ch && ch.tone !== 'same' ? `, 지난번보다 ${ch.word}` : ''}`}>
+          <View key={sy.key} style={st.row} accessible accessibilityLabel={`${sy.label} ${LEVEL_WORD[degreeLevel(v)]}${ch && ch.tone !== 'same' ? `, 지난번보다 ${ch.word}` : ''}`}>
             <Text variant="bodyStrong" style={{ width: 52 }}>{sy.label}</Text>
             <View style={st.track}>
               {[0, 1, 2].map((i) => <View key={i} style={st.seg} />)}
@@ -33,7 +36,7 @@ export function SymptomLevels({ deg, prev }: { deg: SymptomScores; prev?: Sympto
               {p != null && <Text style={[st.marker, { left: pct(p) }]}>▼</Text>}
             </View>
             <View style={{ width: 64, alignItems: 'flex-end' }}>
-              <Text variant="label" style={{ fontWeight: '700' }}>{DEGREE_LABEL[degreeLevel(v)]}</Text>
+              <Text variant="label" style={{ fontWeight: '700' }}>{LEVEL_WORD[degreeLevel(v)]}</Text>
               {ch && ch.tone !== 'same' && (
                 <Text variant="micro" color={ch.tone === 'better' ? palette.violet : palette.rose} style={{ fontWeight: '700' }}>{ch.word}</Text>
               )}
@@ -44,7 +47,7 @@ export function SymptomLevels({ deg, prev }: { deg: SymptomScores; prev?: Sympto
       <View style={[st.row, { paddingVertical: 0 }]}>
         <View style={{ width: 52 }} />
         <View style={st.scale}>
-          {['없음', '약간', '보통', '뚜렷'].map((w) => <Text key={w} variant="micro" color={color.text.tertiary}>{w}</Text>)}
+          {LEVEL_WORD.map((w) => <Text key={w} variant="micro" color={color.text.tertiary}>{w}</Text>)}
         </View>
         <View style={{ width: 64 }} />
       </View>

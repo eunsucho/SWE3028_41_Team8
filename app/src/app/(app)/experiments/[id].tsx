@@ -138,7 +138,7 @@ export default function ExperimentScreen() {
               <Text variant="display" color={palette.violet}>{String(progress.day)}</Text>
               <Text variant="headline" color={palette.violet}>일째</Text>
             </View>
-            <Text variant="caption" color={color.text.secondary}>
+            <Text variant="caption">
               {running ? `${formatShortDate(parseLocalDate(exp.end_at))}까지 해봐요 · 매주 ${formatSchedule(exp.schedule_days)}` : `${progress.totalDays}일 해봤어요`}
             </Text>
           </View>
@@ -194,7 +194,7 @@ export default function ExperimentScreen() {
             <View style={st.wrap}>
               <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
               <Text variant="title2">{`${exp.product_name || exp.title}, 잘 맞았어요`}</Text>
-              <Text variant="caption" color={color.text.secondary}>{`${focus.map((k) => SYMPTOM[k].label).join('·')} 기준으로 처음보다 나아졌어요. 계속 쓰면서 가끔 찍어 확인해 보세요.`}</Text>
+              <Text variant="body">{`${focus.map((k) => SYMPTOM[k].label).join('·')} 모두 처음보다 나아졌어요. 계속 쓰면서 가끔 찍어 보세요.`}</Text>
               <View style={{ flexDirection: 'row', gap: space.xs, marginTop: space.xs }}>
                 <Button label="계속 쓸게요" style={{ flex: 1 }} onPress={() => (running ? end() : router.navigate('/'))} />
                 <Button variant="secondary" label="다른 걸 해볼래요" style={{ flex: 1 }} onPress={() => router.push('/experiments/new')} />
@@ -202,22 +202,22 @@ export default function ExperimentScreen() {
             </View>
           ) : (
             <View style={[st.wrap, { backgroundColor: color.bg.subtle }]}>
-              <Text variant="caption" color={color.text.secondary} style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
+              <Text variant="caption" style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
               <Text variant="title2">{next.title}</Text>
-              <Text variant="caption" color={color.text.secondary}>{next.body}</Text>
+              <Text variant="body">{next.body}</Text>
               <Button label={next.label} style={{ marginTop: space.xs }} onPress={next.go} />
             </View>
           ))}
           {noBaseline && (
             <Card tone="accent">
               <Text variant="headline">기준 기록이 아직 없어요</Text>
-              <Text variant="caption" color={color.text.secondary}>시작 전 일주일 안에 찍은 기록이 없어요. 이 기간에 처음 찍는 기록을 기준으로 비교해요.</Text>
+              <Text variant="body">바꾸기 전 일주일 안에 찍은 기록이 없어서, 이번에 처음 찍는 기록과 비교할게요.</Text>
             </Card>
           )}
           {summary.status === 'no_records' && (
             <Card tone="subtle">
               <Text variant="headline">아직 비교할 기록이 없어요</Text>
-              <Text variant="caption" color={color.text.secondary}>{`기준 기록(${firstBaseline ? shortDate(firstBaseline.created_at) : '시작'})과 같은 조건(${washedLabel(summary.baselineWashed)} 무렵)에서 찍은 기록부터 비교돼요.`}</Text>
+              <Text variant="body">{`${washedLabel(summary.baselineWashed)} 무렵에 찍으면 ${firstBaseline ? shortDate(firstBaseline.created_at) : '시작'} 기록과 비교할 수 있어요.`}</Text>
             </Card>
           )}
           {showResult && (
@@ -240,7 +240,7 @@ export default function ExperimentScreen() {
               />
               {summary.status === 'too_few' && (
                 <Notice>
-                  <Text variant="caption" color={color.text.secondary}>{`같은 조건 기록이 ${summary.comparable.length}번이라 아직 판단이 일러요. ${MIN_COMPARABLE}번부터 믿을 만해요.`}</Text>
+                  <Text variant="label">{`아직 ${summary.comparable.length}번이라 판단하기 일러요. ${MIN_COMPARABLE}번 찍으면 믿을 만해져요.`}</Text>
                 </Notice>
               )}
               <SectionGap />
@@ -261,7 +261,7 @@ export default function ExperimentScreen() {
                 );
               })}
               <Text variant="micro" color={color.text.tertiary}>
-                {`점수는 0~100, 낮을수록 좋아요. 기준 기록과 최근 같은 조건 기록 2번의 평균을 비교하고, 흔들림(±${score100(summary.threshold)}점)보다 크게 바뀐 것만 표시해요.`}
+                {`점수가 낮을수록 좋아요. ±${score100(summary.threshold)}점보다 크게 바뀐 것만 알려드려요.`}
               </Text>
               <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
                 onPress={() => {
@@ -305,7 +305,7 @@ export default function ExperimentScreen() {
             </View>
           ))}
           {running && progress.nextShootDate && (
-            <Text variant="caption" color={color.text.tertiary}>{`다음 촬영 ${formatShortDate(progress.nextShootDate)} · ${statusLine}`}</Text>
+            <Text variant="label">{`다음 촬영 ${formatShortDate(progress.nextShootDate)} · ${statusLine}`}</Text>
           )}
         </>
       )}
@@ -323,7 +323,7 @@ function rowLabel(o: Observation, baseline: boolean, comparable: Observation[], 
   if (o.status !== 'done') return { text: '분석 중', tone: color.text.tertiary };
   if (baseline) return { text: '기준', tone: color.text.accent };
   if (comparable.includes(o)) return { text: '비교에 씀', tone: color.text.primary };
-  if (excluded.includes(o)) return { text: '조건 달라 뺌', tone: color.text.tertiary };
+  if (excluded.includes(o)) return { text: '감은 시간 달라서 뺐어요', tone: color.text.tertiary };
   return { text: '', tone: color.text.tertiary };
 }
 

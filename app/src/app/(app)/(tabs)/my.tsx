@@ -43,7 +43,7 @@ export default function My() {
       await backend.deleteAllMyData();
       setDone('기록·사진·해보기를 모두 지웠어요.');
     } catch {
-      setDone('지우지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+      setDone('지우지 못했어요. 인터넷 연결을 확인해 주세요.');
     } finally {
       setBusy(false);
       setConfirm(false);
@@ -88,18 +88,18 @@ export default function My() {
 
       <Text variant="caption" color={palette.violet} style={st.group}>안내</Text>
       <Text variant="caption" color={color.text.secondary}>
-        두피로그는 의료기기가 아니에요. 결과는 사진으로 살펴본 참고 기록이에요. 가려움·통증·갑작스러운 탈모가 있다면 피부과 진료를 받아 주세요.
+        두피로그는 의료기기가 아니에요. 가렵거나 아프거나, 머리카락이 갑자기 많이 빠지면 피부과에 가 보세요.
       </Text>
       <Row label="로그아웃" onPress={() => backend.signOut()} />
       <SectionGap />
 
       <Text variant="caption" color={palette.violet} style={st.group}>내 데이터</Text>
-      <Text variant="caption" color={color.text.secondary}>
-        두피 사진은 민감한 정보예요. 언제든 전부 지울 수 있어요. 지운 기록은 되돌릴 수 없어요.
+      <Text variant="caption">
+        언제든 전부 지울 수 있어요. 지운 기록은 되돌릴 수 없어요.
       </Text>
       <Button variant="ghost" loading={busy} onPress={wipe}
-        label={confirm ? '한 번 더 누르면 모든 기록이 지워져요' : '내 기록·사진 모두 삭제'} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
-      {done && <Text variant="caption" color={color.text.secondary}>{done}</Text>}
+        label={confirm ? '한 번 더 누르면 모든 기록이 지워져요' : '기록·사진 모두 지우기'} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      {done && <Text variant="caption">{done}</Text>}
     </Screen>
   );
 }

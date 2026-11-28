@@ -112,12 +112,12 @@ export default function Report() {
       <SymptomLevels deg={deg} prev={hasPrev ? prevDeg : undefined} />
       {hasPrev && obs.condition_match === false && (
         <Notice tone="warn">
-          <Text variant="caption" color={color.text.secondary}>지난번과 머리 감은 시간이 달라요. 기름기·각질 비교는 참고용이에요.</Text>
+          <Text variant="label">지난번과 머리 감은 시간이 달라서, 기름기·각질은 정확히 비교하기 어려워요.</Text>
         </Notice>
       )}
       {trust.level === 'low' && (
         <Notice>
-          <Text variant="caption" color={color.text.secondary}>판단이 애매한 사진이에요. 다음에 같은 자리를 한 번 더 찍어 주세요.</Text>
+          <Text variant="label">사진이 흐릿해서 판단이 어려웠어요. 다음에 같은 자리를 한 번 더 찍어 주세요.</Text>
         </Notice>
       )}
 
@@ -129,11 +129,11 @@ export default function Report() {
       <ScalpImage imagePath={obs.image_path} heatmapPath={heatKey ? r.heatmaps?.[heatKey] : null} crop={r.crop} showHeatmap={showHeat} />
       {heatKey && (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text variant="caption" color={color.text.secondary} style={{ flex: 1 }}>{`색칠한 곳: ${ITEM_LABEL[heatKey]} 많이 보인 곳`}</Text>
+          <Text variant="label" style={{ flex: 1 }}>{`${ITEM_LABEL[heatKey]} 많이 보인 곳을 색칠했어요`}</Text>
           <Button variant="ghost" label={showHeat ? '표시 끄기' : '표시 켜기'} onPress={() => setShowHeat(!showHeat)} style={{ height: 36, paddingHorizontal: space.xs }} />
         </View>
       )}
-      {obs.tags.length > 0 && <Text variant="caption" color={color.text.secondary}>{`표시한 것: ${obs.tags.join(', ')}`}</Text>}
+      {obs.tags.length > 0 && <Text variant="label">{`이날 있었던 일: ${obs.tags.join(', ')}`}</Text>}
 
       {/* 마무리 (시안 D1 다음 할 일) */}
       <SectionGap />
@@ -159,17 +159,17 @@ export default function Report() {
       )}
       <Pressable onPress={() => router.navigate('/ingredients')} style={[s.next, { backgroundColor: color.bg.subtle }]} accessibilityRole="button">
         <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="caption" color={color.text.secondary} style={{ fontWeight: '700' }}>성분</Text>
+          <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>성분</Text>
           <Text variant="bodyStrong">{`${focusLabel}에 도움 되는 성분`}</Text>
         </View>
         <Icon name="chevron-right" size={20} color={color.text.tertiary} />
       </Pressable>
 
       <View style={{ height: space.md }} />
-      <Button variant="ghost" label={confirmDelete ? '한 번 더 누르면 사진과 결과가 지워져요' : '이 기록 삭제'} onPress={remove}
+      <Button variant="ghost" label={confirmDelete ? '한 번 더 누르면 사진과 결과가 지워져요' : '이 기록 지우기'} onPress={remove}
         style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }} />
       <Text variant="micro" color={color.text.tertiary}>
-        {`사진으로 살펴본 결과이고 의료 진단이 아니에요. 증상이 계속되면 피부과 진료를 받아 주세요. · ${r.model_version} / ${r.rule_version}`}
+        {`사진으로 살펴본 참고 기록이에요. 의료 진단이 아니에요. 증상이 계속되면 피부과에 가 보세요. · ${r.model_version} / ${r.rule_version}`}
       </Text>
     </Screen>
   );

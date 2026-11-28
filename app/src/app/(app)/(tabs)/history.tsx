@@ -34,10 +34,10 @@ function Insights({ list }: { list: Observation[] }) {
       {insights.map((i) => (
         <View key={i.tag} style={{ gap: 2 }}>
           <Text variant="bodyStrong">{insightSentence(i)}</Text>
-          <Text variant="caption" color={color.text.secondary}>{`표시한 날 ${i.withCount}번 · 아닌 날 ${i.withoutCount}번의 평균 비교`}</Text>
+          <Text variant="caption">{`표시한 날 ${i.withCount}번과 아닌 날 ${i.withoutCount}번을 비교했어요`}</Text>
         </View>
       ))}
-      <Text variant="caption" color={color.text.tertiary}>같이 나타난 경향일 뿐, 원인이라는 뜻은 아니에요.</Text>
+      <Text variant="caption" color={color.text.tertiary}>함께 나타났을 뿐, 원인이라는 뜻은 아니에요.</Text>
     </Card>
   );
 }
@@ -59,7 +59,7 @@ function Row({ o, list, onTint }: { o: Observation; list: Observation[]; onTint?
       <ScalpThumb imagePath={o.image_path} size={44} />
       <View style={{ flex: 1, gap: 1 }}>
         <Text variant="bodyStrong" color={o.status === 'error' ? color.text.danger : color.text.primary}>{formatDate(o.created_at)}</Text>
-        <Text variant="caption" color={color.text.secondary} numberOfLines={1}>{statusLine(o, list)}</Text>
+        <Text variant="caption" numberOfLines={1}>{statusLine(o, list)}</Text>
         <Text variant="micro" color={color.text.tertiary} numberOfLines={1}>{`${washedLabel(o.washed_hours_ago)}${o.tags.length ? ` · ${o.tags.join(', ')}` : ''}`}</Text>
       </View>
       <Icon name="chevron-right" size={18} color={color.text.tertiary} />
@@ -97,7 +97,7 @@ export default function History() {
   return (
     <Screen>
       <Text variant="title1" style={{ marginTop: space.md }}>기록</Text>
-      {list && <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>{`지금까지 ${list.length}번 찍었어요`}</Text>}
+      {list && <Text variant="body" style={{ marginTop: -space.sm }}>{`지금까지 ${list.length}번 찍었어요`}</Text>}
 
       <View style={s.monthHead}>
         <Text variant="headline">{`${month.getFullYear()}년 ${month.getMonth() + 1}월`}</Text>
@@ -116,7 +116,7 @@ export default function History() {
 
       {list && list.length === 0 && (
         <>
-          <Text color={color.text.secondary}>아직 기록이 없어요. 첫 사진을 찍으면 여기에 쌓여요.</Text>
+          <Text>아직 기록이 없어요. 찍으면 여기에 쌓여요.</Text>
           <Button label="두피 찍기" icon="camera" onPress={openCapture} />
         </>
       )}
@@ -126,7 +126,7 @@ export default function History() {
           <Pressable onPress={() => router.push(`/experiments/${sec.exp!.id}`)} accessibilityRole="button" style={{ gap: 2 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text variant="label" color={inkOf(sec.exp)} style={{ fontWeight: '700', flex: 1 }} numberOfLines={1}>{`${ro(sec.exp.product_name || sec.exp.title)} 바꾼 기간`}</Text>
-              <Text variant="caption" color={inkOf(sec.exp)}>{sec.exp.status === 'running' ? `진행 중 · ${experimentProgress(sec.exp).day}일째 ›` : '끝남 ›'}</Text>
+              <Text variant="caption" color={inkOf(sec.exp)}>{sec.exp.status === 'running' ? `진행 중 · ${experimentProgress(sec.exp).day}일째 ›` : '끝났어요 ›'}</Text>
             </View>
             <Text variant="caption" color={color.text.secondary}>{`${md(sec.exp.start_at)} ~ ${md(sec.exp.end_at)} · 기록 ${sec.items.length}번`}</Text>
           </Pressable>

@@ -47,7 +47,7 @@ export default function Camera() {
       <Screen footer={<Button label="찍어 둔 사진 올리기" icon="image" onPress={pickFromLibrary} loading={busy} />}>
         <View style={{ height: space.xxxl }} />
         <Text variant="title1">{'현미경 촬영은\n안드로이드 앱에서 돼요'}</Text>
-        <Text color={color.text.secondary}>이 앱에서는 USB 현미경을 연결할 수 없어요. 현미경으로 찍어 둔 사진을 올려 주세요.</Text>
+        <Text>여기서는 USB 현미경을 연결할 수 없어요. 현미경으로 찍어 둔 사진을 올려 주세요.</Text>
         {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
         <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
       </Screen>
@@ -65,7 +65,7 @@ export default function Camera() {
       }>
         <View style={{ height: space.xxxl }} />
         <Text variant="title1">{'현미경 화면을 보려면\n카메라 권한이 필요해요'}</Text>
-        <Text color={color.text.secondary}>안드로이드는 USB 현미경도 카메라로 다뤄요. 사진은 분석과 내 기록에만 쓰여요.</Text>
+        <Text>안드로이드는 USB 현미경을 카메라로 인식해요. 사진은 분석과 내 기록에만 써요.</Text>
         <Button variant="secondary" label="찍어 둔 사진 올리기" icon="image" onPress={pickFromLibrary} />
         {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
         <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />

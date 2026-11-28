@@ -56,7 +56,7 @@ export default function StepScreen() {
       <Illustration name={c.art} size={200} style={{ alignSelf: 'center' }} />
       <Text variant="label" color={c.accent} style={{ fontWeight: '700' }}>{c.step}</Text>
       <Text variant="title1">{c.title}</Text>
-      <Text color={color.text.secondary}>{c.sub}</Text>
+      <Text>{c.sub}</Text>
       {c.sections.map(([h, b]) => (
         <View key={h} style={{ borderTopWidth: 1, borderTopColor: color.border.default, paddingTop: space.md, gap: 6 }}>
           <Text variant="caption" color={h === '약사에게 꼭 물어보세요' ? palette.rose : c.accent} style={{ fontWeight: '600' }}>{h}</Text>
