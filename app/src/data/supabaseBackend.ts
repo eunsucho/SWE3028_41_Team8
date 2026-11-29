@@ -164,7 +164,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
 
     async getProfile() {
-      const { data, error } = await sb.from('profiles').select('id, nickname, concerns, consent').maybeSingle();
+      const { data, error } = await sb.from('profiles').select('id, nickname, concerns, consent, notification_prefs').maybeSingle();
       if (error) throw error;
       return data as Profile | null;
     },
@@ -308,8 +308,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return data as Experiment;
     },
 
-    async setExperimentStatus(id, status) {
-      const { error } = await sb.from('experiments').update({ status }).eq('id', id);
+    async setExperimentStatus(id, status, endAt) {
+      const { error } = await sb.from('experiments').update(endAt ? { status, end_at: endAt } : { status }).eq('id', id);
       if (error) throw error;
     },
 

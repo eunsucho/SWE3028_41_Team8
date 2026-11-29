@@ -52,7 +52,7 @@ export default function FirstResult() {
           {r ? (
             <View style={s.heroBody}>
               <View style={s.chip}>
-                <Text variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>첫 촬영 결과 · 내 두피 유형</Text>
+                <Text variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>첫 촬영으로 본 내 두피 유형</Text>
               </View>
               <Text style={s.title}>{reveal.title}</Text>
               <Text variant="body" color="rgba(255,255,255,0.85)" style={s.body}>{reveal.body}</Text>

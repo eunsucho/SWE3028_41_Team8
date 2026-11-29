@@ -9,7 +9,9 @@ import {
   noiseThreshold,
   parseLocalDate,
   pickBaseline,
-  reminderPlan,
+  nextReminderDates,
+  readReminderPrefs,
+  reminderLabel,
   scoresOf,
   summarizeExperiment,
   toLocalDateString,
@@ -91,13 +93,13 @@ describe('summarizeExperiment', () => {
     expect(summarizeExperiment([b], [b.id]).status).toBe('no_records');
   });
 
-  it('감은 시간이 기준과 다른 기록은 비교에서 빠진다', () => {
+  it('감은 시간이 기준과 달라도 비교에서 빼지 않는다 (11/29)', () => {
     const b = obs({ excess_sebum: 2 }, { washed_hours_ago: 9 });
     const far = obs({ excess_sebum: 0 }, { washed_hours_ago: 48 });
     const s = summarizeExperiment([b, far], [b.id]);
-    expect(s.comparable).toHaveLength(0);
-    expect(s.excluded.map((o) => o.id)).toEqual([far.id]);
-    expect(s.status).toBe('no_records');
+    expect(s.comparable.map((o) => o.id)).toEqual([far.id]);
+    expect(s.excluded).toHaveLength(0);
+    expect(s.status).toBe('too_few');
   });
 
   it('최근 같은 조건 기록 2번의 평균을 기준과 비교한다', () => {
@@ -218,18 +220,27 @@ describe('formatSchedule', () => {
   });
 });
 
-describe('reminderPlan (촬영일 알림)', () => {
-  it('촬영 요일마다 매주, 요일은 1=일 규칙으로', () => {
-    const plan = reminderPlan({ title: '새 샴푸', schedule_days: [4, 1], status: 'running' });
-    expect(plan.map((p) => p.weekday)).toEqual([2, 5]); // 월, 목
-    expect(plan[0]).toMatchObject({ hour: 20, minute: 0 });
-    expect(plan[0].body).toContain('새 샴푸');
+describe('nextReminderDates (촬영 알림 주기)', () => {
+  const base = { on: true, weekday: 0, hour: 21 } as const; // 일요일 밤 9시
+  const now = new Date(2026, 10, 29, 10, 0); // 2026-11-29 (일) 오전 10시
+  it('매주: 오늘 그 시각이 아직이면 오늘부터 7일 간격', () => {
+    const d = nextReminderDates({ ...base, cadence: 'weekly' }, now, 3);
+    expect(d.map((x) => [x.getMonth() + 1, x.getDate(), x.getHours()])).toEqual([[11, 29, 21], [12, 6, 21], [12, 13, 21]]);
   });
-  it('시각을 바꿀 수 있다', () => {
-    expect(reminderPlan({ title: 'a', schedule_days: [0], status: 'running' }, '07:30')[0]).toMatchObject({ weekday: 1, hour: 7, minute: 30 });
+  it('2주마다: 기준 주(1/4)부터 짝수 번째 주만, 다시 계산해도 같다', () => {
+    const d = nextReminderDates({ ...base, cadence: 'biweekly' }, now, 2);
+    expect(d.every((x) => x.getDay() === 0)).toBe(true);
+    expect((d[1].getTime() - d[0].getTime()) / 86_400_000).toBe(14);
+    const later = nextReminderDates({ ...base, cadence: 'biweekly' }, new Date(2026, 11, 1), 1);
+    expect([d[0].getTime(), d[1].getTime()]).toContain(later[0].getTime());
   });
-  it('끝난 실험은 알림 없음', () => {
-    expect(reminderPlan({ title: 'a', schedule_days: [1], status: 'finished' })).toEqual([]);
+  it('한 달마다: 매달 첫 번째 그 요일', () => {
+    const d = nextReminderDates({ ...base, cadence: 'monthly', weekday: 1, hour: 9 }, now, 2);
+    expect(d.map((x) => [x.getMonth() + 1, x.getDate(), x.getDay()])).toEqual([[12, 7, 1], [1, 4, 1]]);
+  });
+  it('모르는 값은 기본값(2주마다, 일요일, 21시, 꺼짐)으로 읽는다', () => {
+    expect(readReminderPrefs({ cadence: 'daily', weekday: 9 })).toEqual({ on: false, cadence: 'biweekly', weekday: 0, hour: 21 });
+    expect(reminderLabel({ on: true, cadence: 'biweekly', weekday: 0, hour: 21 })).toBe('2주마다 일요일 밤 9시');
   });
 });
 
@@ -240,7 +251,7 @@ describe('experimentShareText', () => {
     const recs = [obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 0.8, dandruff: 1 })];
     const s = summarizeExperiment([b1, b2, ...recs], [b1.id, b2.id]);
     expect(experimentShareText('새 샴푸', 28, s)).toBe(
-      "두피로그 · '새 샴푸' 28일 해보기\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n같은 조건 기록 3번으로 비교 · 의료 진단이 아니에요",
+      "두피로그: '새 샴푸' 쓴 지 28일\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n기록 3번으로 비교했어요. 의료 진단이 아니에요.",
     );
   });
 });

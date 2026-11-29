@@ -9,7 +9,7 @@ import { MonthStamps } from '@/components/Stamps';
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { insightSentence, tagInsights } from '@/domain/insights';
 import { backend, type Experiment, type Observation } from '@/data';
-import { experimentProgress } from '@/domain/experiment';
+import { experimentProgress, isOpenEnded, toLocalDateString } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
 import { typeDegrees } from '@/domain/scalpDegree';
 import { symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
@@ -59,7 +59,7 @@ function Row({ o, list, onTint }: { o: Observation; list: Observation[]; onTint?
       <View style={{ flex: 1, gap: 1 }}>
         <Text variant="bodyStrong" color={o.status === 'error' ? color.text.danger : color.text.primary}>{formatDate(o.created_at)}</Text>
         <Text variant="caption" numberOfLines={1}>{statusLine(o, list)}</Text>
-        <Text variant="micro" color={color.text.tertiary} numberOfLines={1}>{`${washedLabel(o.washed_hours_ago)}${o.tags.length ? ` · ${o.tags.join(', ')}` : ''}`}</Text>
+        <Text variant="micro" color={color.text.tertiary} numberOfLines={1}>{`${washedLabel(o.washed_hours_ago)}${o.tags.length ? `, ${o.tags.join(', ')}` : ''}`}</Text>
       </View>
       <Icon name="chevron-right" size={18} color={color.text.tertiary} />
     </Pressable>
@@ -79,12 +79,16 @@ export default function History() {
     }, []),
   );
 
-  const periods = exps.map((e) => ({ start: e.start_at, end: e.end_at, tint: tintOf(e) }));
+  // 끝을 정하지 않은 기간(쓰는 중)은 오늘까지만 칠한다
+  const today = toLocalDateString(new Date());
+  const endOf = (e: Experiment) => (isOpenEnded(e.end_at) ? today : e.end_at);
+  const periods = exps.map((e) => ({ start: e.start_at, end: endOf(e), tint: tintOf(e) }));
   const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
-  const inMonth = exps.filter((e) => e.start_at.slice(0, 7) <= monthKey && monthKey <= e.end_at.slice(0, 7));
+  const inMonth = exps.filter((e) => e.start_at.slice(0, 7) <= monthKey && monthKey <= endOf(e).slice(0, 7));
+  const doneCount = (list ?? []).filter((o) => o.status === 'done').length;
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
 
-  // 최근 순으로, 같은 해보기에 든 기록은 한 덩어리로
+  // 최근 순으로, 같은 제품을 쓴 기간의 기록은 한 덩어리로
   const sections: { exp: Experiment | null; items: Observation[] }[] = [];
   for (const o of list ?? []) {
     const exp = exps.find((e) => e.id === o.experiment_id) ?? null;
@@ -109,9 +113,12 @@ export default function History() {
       {inMonth.map((e) => (
         <View key={e.id} style={s.legend}>
           <View style={[s.swatch, { backgroundColor: tintOf(e) }]} />
-          <Text variant="caption" color={color.text.secondary}>{`${ro(e.product_name || e.title)} 바꾼 기간`}</Text>
+          <Text variant="caption" color={color.text.secondary}>{`${ro(e.product_name || e.title)} 쓴 기간`}</Text>
         </View>
       ))}
+      {doneCount >= 2 && (
+        <Button variant="secondary" label="겹쳐서 비교하기" onPress={() => router.push('/compare')} />
+      )}
 
       {list && list.length === 0 && (
         <>
@@ -124,10 +131,10 @@ export default function History() {
         <View key={`${sec.exp.id}-${i}`} style={[s.band, { backgroundColor: tintOf(sec.exp) }]}>
           <Pressable onPress={() => router.push(`/experiments/${sec.exp!.id}`)} accessibilityRole="button" style={{ gap: 2 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text variant="label" color={inkOf(sec.exp)} style={{ fontWeight: '700', flex: 1 }} numberOfLines={1}>{`${ro(sec.exp.product_name || sec.exp.title)} 바꾼 기간`}</Text>
-              <Text variant="caption" color={inkOf(sec.exp)}>{sec.exp.status === 'running' ? `진행 중 · ${experimentProgress(sec.exp).day}일째 ›` : '끝났어요 ›'}</Text>
+              <Text variant="label" color={inkOf(sec.exp)} style={{ fontWeight: '700', flex: 1 }} numberOfLines={1}>{`${ro(sec.exp.product_name || sec.exp.title)} 쓴 기간`}</Text>
+              <Text variant="caption" color={inkOf(sec.exp)}>{sec.exp.status === 'running' ? `${experimentProgress(sec.exp).day}일째 쓰는 중 ›` : '지난 기록 ›'}</Text>
             </View>
-            <Text variant="caption" color={color.text.secondary}>{`${md(sec.exp.start_at)} ~ ${md(sec.exp.end_at)} · 기록 ${sec.items.length}번`}</Text>
+            <Text variant="label">{sec.exp.status === 'running' ? `${md(sec.exp.start_at)}부터 ${sec.items.length}번 찍었어요` : `${md(sec.exp.start_at)}~${md(endOf(sec.exp))} 동안 ${sec.items.length}번 찍었어요`}</Text>
           </Pressable>
           {sec.items.map((o) => <Row key={o.id} o={o} list={list ?? []} onTint />)}
         </View>

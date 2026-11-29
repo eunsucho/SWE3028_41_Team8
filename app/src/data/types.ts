@@ -33,7 +33,11 @@ export type Consent = {
   agreed_at: string;
 };
 
-export type Profile = { id: string; nickname: string | null; concerns: string[]; consent: Partial<Consent> };
+export type Profile = {
+  id: string; nickname: string | null; concerns: string[]; consent: Partial<Consent>;
+  /** 촬영 알림 설정 (domain/experiment readReminderPrefs로 읽는다) */
+  notification_prefs?: unknown;
+};
 
 export type NewObservation = {
   imageUri: string;
@@ -109,7 +113,8 @@ export interface Backend {
 
   listExperiments(): Promise<Experiment[]>;
   createExperiment(input: NewExperiment): Promise<Experiment>;
-  setExperimentStatus(id: string, status: ExperimentState): Promise<void>;
+  /** endAt을 주면 끝나는 날도 그날로 바꾼다 (새 제품으로 바꿀 때) */
+  setExperimentStatus(id: string, status: ExperimentState, endAt?: string): Promise<void>;
   getExperimentDetail(id: string): Promise<ExperimentDetail | null>;
 
   /** 성분·제품·유형별 추천 (Supabase 카탈로그 표, 로그인 없이도 읽힌다) */

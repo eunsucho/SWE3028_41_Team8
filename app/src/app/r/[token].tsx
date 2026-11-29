@@ -33,7 +33,7 @@ export default function SharedReportScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: '두피 기록 · 두피로그' }} />
+      <Stack.Screen options={{ title: '두피로그 두피 기록' }} />
       <Screen>
         <View style={s.page}>
           {state.kind === 'loading' && <View style={s.center}><ActivityIndicator color={palette.violet} /></View>}
@@ -75,8 +75,8 @@ function Report({ report }: { report: SharedReport }) {
 
       {sm.first ? (
         <View style={s.photos}>
-          <Photo visit={sm.first} label={`처음 · ${formatShortDate(new Date(sm.first.created_at))}`} />
-          <Photo visit={sm.current} label={`이번 · ${formatShortDate(new Date(sm.current.created_at))}`} />
+          <Photo visit={sm.first} label={`처음 ${formatShortDate(new Date(sm.first.created_at))}`} />
+          <Photo visit={sm.current} label={`이번 ${formatShortDate(new Date(sm.current.created_at))}`} />
         </View>
       ) : (
         <Photo visit={sm.current} label={formatShortDate(new Date(sm.current.created_at))} />
@@ -96,7 +96,7 @@ function Report({ report }: { report: SharedReport }) {
 
       {sm.history.length > 1 && (
         <View style={s.history}>
-          <Text variant="headline">{`${focusLabel(sm.focus)} 변화 · 방문 ${sm.history.length}번`}</Text>
+          <Text variant="headline">{`방문 ${sm.history.length}번 동안 ${focusLabel(sm.focus)} 변화`}</Text>
           <View style={s.chips}>
             {sm.history.map((h, i) => (
               <View key={h.id} style={{ alignItems: 'center', gap: 4 }}>

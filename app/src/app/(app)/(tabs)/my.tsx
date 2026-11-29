@@ -4,13 +4,16 @@ import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Character } from '@/components/Art';
 
-import { Button, Screen, SectionGap, Text } from '@/components/ui';
+import { Button, Chip, Screen, SectionGap, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
 import { useSession } from '@/state/session';
+import { CADENCE_LABEL, readReminderPrefs, reminderLabel, WEEKDAY_LABEL, type ReminderCadence, type ReminderPrefs } from '@/domain/experiment';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import type { ScalpType } from '@/domain/scalpType';
 import { color, palette, radius, space } from '@/theme/tokens';
+
+const HOURS = [7, 9, 12, 18, 20, 21, 22];
 
 export default function My() {
   const { session, profile, refreshProfile } = useSession();
@@ -26,14 +29,21 @@ export default function My() {
     }, []),
   );
 
+  const prefs = readReminderPrefs(profile?.notification_prefs);
+  const reminderOn = prefs.on && Boolean(consent?.push);
+
+  async function savePrefs(next: ReminderPrefs) {
+    await backend.updateProfile({ notification_prefs: next, consent: { ...profile?.consent, push: next.on || Boolean(consent?.push) } });
+    await refreshProfile();
+    await syncReminders().catch(() => {});
+  }
+
   async function setPush(on: boolean) {
     if (on && !(await requestReminderPermission())) {
       setDone('휴대폰 설정에서 두피로그 알림을 허용해 주세요.');
       return;
     }
-    await backend.updateProfile({ consent: { ...profile?.consent, push: on } });
-    await refreshProfile();
-    await syncReminders().catch(() => {});
+    await savePrefs({ ...prefs, on });
   }
 
   async function wipe() {
@@ -41,7 +51,7 @@ export default function My() {
     setBusy(true);
     try {
       await backend.deleteAllMyData();
-      setDone('기록·사진·해보기를 모두 지웠어요.');
+      setDone('기록과 사진을 모두 지웠어요.');
     } catch {
       setDone('지우지 못했어요. 인터넷 연결을 확인해 주세요.');
     } finally {
@@ -77,11 +87,34 @@ export default function My() {
           <Text variant="caption" color={palette.violet} style={st.group}>알림</Text>
           <View style={st.row}>
             <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">해보기 촬영일 알림</Text>
-              <Text variant="caption" color={color.text.secondary}>촬영하는 요일 저녁 8시</Text>
+              <Text variant="bodyStrong">촬영 알림</Text>
+              <Text variant="label">{reminderOn ? reminderLabel(prefs) : '꺼져 있어요'}</Text>
             </View>
-            <Switch value={Boolean(consent?.push)} onValueChange={setPush} trackColor={{ true: palette.violet, false: color.bg.muted }} />
+            <Switch value={reminderOn} onValueChange={setPush} trackColor={{ true: palette.violet, false: color.bg.muted }} />
           </View>
+          {reminderOn && (
+            <View style={{ gap: space.sm }}>
+              <Text variant="label">얼마나 자주 찍을까요?</Text>
+              <View style={st.wrap}>
+                {(Object.keys(CADENCE_LABEL) as ReminderCadence[]).map((c) => (
+                  <Chip key={c} label={CADENCE_LABEL[c]} selected={prefs.cadence === c} onPress={() => savePrefs({ ...prefs, cadence: c })} />
+                ))}
+              </View>
+              <Text variant="label">무슨 요일에 알려드릴까요?</Text>
+              <View style={st.wrap}>
+                {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+                  <Chip key={d} label={WEEKDAY_LABEL[d]} selected={prefs.weekday === d} onPress={() => savePrefs({ ...prefs, weekday: d })} />
+                ))}
+              </View>
+              <Text variant="label">몇 시에 알려드릴까요?</Text>
+              <View style={st.wrap}>
+                {HOURS.map((h) => (
+                  <Chip key={h} label={`${h}시`} selected={prefs.hour === h} onPress={() => savePrefs({ ...prefs, hour: h })} />
+                ))}
+              </View>
+              <Text variant="label">한 달에 두 번은 찍어야 월별 변화를 볼 수 있어요.</Text>
+            </View>
+          )}
           <SectionGap />
         </>
       )}
@@ -118,5 +151,6 @@ function Row({ label, value, onPress }: { label: string; value?: string; onPress
 const st = StyleSheet.create({
   profile: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: palette.lavender, borderRadius: radius.lg, padding: space.md },
   group: { fontWeight: '600', marginBottom: -space.xs },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.border.default },
 });

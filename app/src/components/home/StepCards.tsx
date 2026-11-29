@@ -50,7 +50,7 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
             <Pressable key={st.key} onPress={() => openStep(st.key)} accessibilityRole="button" accessibilityLabel={`${i + 1}단계 ${st.title}, ${status}`}
               style={[s.card, now && s.now]}>
               <Illustration name={st.art} size={58} style={{ alignSelf: 'center' }} />
-              <Text variant="micro" color={now ? palette.violet : color.text.primary}>{`${i + 1}단계 · ${st.title}`}</Text>
+              <Text variant="micro" color={now ? palette.violet : color.text.primary}>{`${i + 1}단계 ${st.title}`}</Text>
               <Text variant="bodyStrong" numberOfLines={1}>{st.desc}</Text>
               <View style={{ marginTop: 4 }}>
                 <Pill label={status} bg={st.key === nowStep ? palette.violet : color.bg.subtle} fg={st.key === nowStep ? '#FFFFFF' : color.text.secondary} />

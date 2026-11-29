@@ -6,7 +6,7 @@ import { LineChart } from '@/components/LineChart';
 import { ScalpImage } from '@/components/ScalpImage';
 import { Button, NavBar, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type ExperimentDetail, type Observation } from '@/data';
-import { formatShortDate, parseLocalDate, summarizeExperiment } from '@/domain/experiment';
+import { formatShortDate, isOpenEnded, parseLocalDate, summarizeExperiment } from '@/domain/experiment';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { recommendFor, useCatalogVersion } from '@/data/catalog';
 import { score100, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
@@ -52,10 +52,10 @@ export default function Summary() {
 
   const text = [
     '두피 기록 요약 (두피로그)',
-    `${range} · 촬영 ${done.length}번`,
+    `${range}, ${done.length}번 촬영`,
     `두피 유형: ${TYPE_NAME[type]} (사진으로 본 결과)`,
     `지금 상태: ${today.title.replace('\n', ' ')}`,
-    ...tried.map((t) => `해 본 것: ${t.exp.product_name || t.exp.title} (${formatShortDate(parseLocalDate(t.exp.start_at))}~) — ${t.line}`),
+    ...tried.map((t) => `써 본 것: ${t.exp.product_name || t.exp.title} (${formatShortDate(parseLocalDate(t.exp.start_at))}부터) ${t.line}`),
     '본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.',
   ].join('\n');
 
@@ -64,15 +64,15 @@ export default function Summary() {
       footer={<Button label="공유하기" onPress={() => Share.share({ message: text }).catch(() => {})} />}>
       <View style={s.paper}>
         <Text variant="title2">두피 기록 요약</Text>
-        <Text variant="caption" color={color.text.secondary}>{`${range} · 촬영 ${done.length}번`}</Text>
+        <Text variant="caption" color={color.text.secondary}>{`${range}, ${done.length}번 촬영`}</Text>
         <Row k="두피 유형" v={`${TYPE_NAME[type]} (사진으로 본 결과)`} />
         <Row k="신경 쓰이는 것" v={focus.map((f) => SYMPTOM[f].label).join(', ')} />
         <Row k="지금 상태" v={today.title.replace('\n', ' ')} />
         {tried.length > 0 && <View style={s.hr} />}
-        {tried.length > 0 && <Text variant="headline">해 본 것</Text>}
+        {tried.length > 0 && <Text variant="headline">써 본 것</Text>}
         {tried.map((t) => (
           <View key={t.exp.id} style={{ gap: 2 }}>
-            <Text variant="caption" color={color.text.secondary}>{`${formatShortDate(parseLocalDate(t.exp.start_at))} ~ ${formatShortDate(parseLocalDate(t.exp.end_at))}`}</Text>
+            <Text variant="caption" color={color.text.secondary}>{isOpenEnded(t.exp.end_at) ? `${formatShortDate(parseLocalDate(t.exp.start_at))}부터 쓰는 중` : `${formatShortDate(parseLocalDate(t.exp.start_at))}~${formatShortDate(parseLocalDate(t.exp.end_at))}`}</Text>
             <Text variant="bodyStrong">{t.exp.product_name || t.exp.title}</Text>
             <Text variant="caption" color={palette.rose}>{t.line}</Text>
           </View>

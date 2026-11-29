@@ -1,10 +1,11 @@
 import * as Notifications from 'expo-notifications';
-import { Redirect, router, Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { loadCatalog } from '@/data/catalogLoader';
-import { experimentIdFromResponse, syncReminders } from '@/notifications/reminders';
+import { openCapture } from '@/capture/openCapture';
+import { isShootReminder, syncReminders } from '@/notifications/reminders';
 import { hasRequiredConsent, useSession } from '@/state/session';
 import { color } from '@/theme/tokens';
 
@@ -18,17 +19,16 @@ export default function AppLayout() {
     if (ready) loadCatalog().catch(() => {});
   }, [ready]);
 
-  // 들어올 때마다 실험 알림을 지금 상태에 맞춘다
+  // 들어올 때마다 촬영 알림을 지금 설정에 맞춘다
   useEffect(() => {
     if (ready) syncReminders().catch(() => {});
   }, [ready]);
 
-  // 촬영일 알림을 누르면 그 실험 화면으로
+  // 촬영 알림을 누르면 바로 촬영으로
   useEffect(() => {
     if (!ready || Platform.OS === 'web') return;
     const open = (r: Notifications.NotificationResponse | null) => {
-      const id = experimentIdFromResponse(r);
-      if (id) router.push(`/experiments/${id}`);
+      if (isShootReminder(r)) openCapture();
     };
     open(Notifications.getLastNotificationResponse());
     const sub = Notifications.addNotificationResponseReceivedListener(open);

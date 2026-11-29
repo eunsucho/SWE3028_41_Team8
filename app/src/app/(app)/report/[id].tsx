@@ -80,7 +80,7 @@ export default function Report() {
       <View style={s.hero}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기"><Icon name="close" /></Pressable>
-          <Text variant="caption" color={color.text.secondary}>{`${formatDate(obs.created_at)} · ${washedLabel(obs.washed_hours_ago)}`}</Text>
+          <Text variant="caption" color={color.text.secondary}>{`${formatDate(obs.created_at)}, ${washedLabel(obs.washed_hours_ago)}`}</Text>
         </View>
         <View style={{ alignItems: 'center', gap: 4, marginTop: space.sm }}>
           <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>
@@ -102,7 +102,7 @@ export default function Report() {
           )}
           <View style={{ alignItems: 'center' }}>
             <Character type={r.scalp_type} size={hasPrev ? 120 : 140} />
-            <Text variant="micro" style={{ fontWeight: '700' }}>{`${shortDate(obs.created_at)} · ${TYPE_NAME[r.scalp_type ?? 'normal']}`}</Text>
+            <Text variant="micro" style={{ fontWeight: '700' }}>{`${shortDate(obs.created_at)} ${TYPE_NAME[r.scalp_type ?? 'normal']}`}</Text>
           </View>
         </View>
       </View>
@@ -137,17 +137,17 @@ export default function Report() {
         <Pressable onPress={() => router.replace(`/experiments/${exp.experiment.id}`)} style={[s.next, { backgroundColor: palette.lavender }]} accessibilityRole="button">
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>
-              {isBaseline ? '해보기 기준 기록' : '해보기에 반영됨'}
+              {isBaseline ? '바꾸기 전 기록' : '쓰는 제품 기록에 들어갔어요'}
             </Text>
-            <Text variant="bodyStrong" numberOfLines={1}>{`${expName} · ${experimentProgress(exp.experiment).day}일째`}</Text>
+            <Text variant="bodyStrong" numberOfLines={1}>{`${expName} ${experimentProgress(exp.experiment).day}일째`}</Text>
           </View>
           <Icon name="chevron-right" size={20} color={color.text.tertiary} />
         </Pressable>
       ) : (
         <Pressable onPress={() => router.push('/experiments/new')} style={[s.next, { backgroundColor: palette.lavender }]} accessibilityRole="button">
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>해보기</Text>
-            <Text variant="bodyStrong">샴푸나 습관을 바꾸고 변화 보기</Text>
+            <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>바꾼 것</Text>
+            <Text variant="bodyStrong">샴푸나 습관을 바꿨다면 알려주세요</Text>
           </View>
           <Icon name="chevron-right" size={20} color={color.text.tertiary} />
         </Pressable>

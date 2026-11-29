@@ -31,7 +31,7 @@ const FALLBACK_TEXT: Record<string, string> = {
 function Reason({ k, kind }: { k: string; kind: 'help' | 'strong' | 'weak' }) {
   const ing = ingredient(k);
   const good = kind === 'help';
-  const sub = kind === 'help' ? `${ing?.short ?? ''} · 내 고민에 도움` : kind === 'weak' ? `${ing?.short ?? ''} · 참고` : ing?.short ?? '';
+  const sub = kind === 'help' ? `${ing?.short ?? ''}, 내 고민에 도움돼요` : kind === 'weak' ? `${ing?.short ?? ''}, 참고만 해 주세요` : ing?.short ?? '';
   return (
     <View style={s.reason}>
       <View style={[s.mark, { backgroundColor: good ? palette.lavender : palette.pinkSubtle }]}>
@@ -125,7 +125,7 @@ export default function Match() {
         </View>
 
         <Text style={s.verdict}>{CONCERN_VERDICT_TITLE[m.verdict]}</Text>
-        <Text variant="caption" color={INK[m.verdict]} style={{ fontWeight: '600', textAlign: 'center' }}>{`내 고민: ${concern.label} · 성분 기준`}</Text>
+        <Text variant="caption" color={INK[m.verdict]} style={{ fontWeight: '600', textAlign: 'center' }}>{`내 고민 '${concern.label}'에 맞춰 성분을 봤어요`}</Text>
         {m.verdict !== 'none' && (
           <View style={s.counts}>
             <View style={s.count}><Text variant="caption">도움 성분</Text><Text variant="bodyStrong" color={palette.violet}>{` ${helpfulN}`}</Text></View>

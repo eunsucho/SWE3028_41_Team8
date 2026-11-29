@@ -1,8 +1,8 @@
-// 실험 모드 규칙: "바꾼 뒤 4주, 시작할 때와 비교해 무엇이 달라졌나"
+// 쓰는 제품·습관 기간 규칙: "바꾼 뒤로 시작할 때와 비교해 무엇이 달라졌나". 기간에 끝이 정해져 있지 않다 (11/29).
 // 화면과 무관하게 테스트한다 (domain/__tests__/experiment.test.ts).
-import type { Experiment, Observation } from '@/data/types';
+import type { Observation } from '@/data/types';
 import type { AnalysisResult, Change } from './items';
-import { CHANGE_THRESHOLD, conditionMatch, judgeChange } from './judge';
+import { CHANGE_THRESHOLD, judgeChange } from './judge';
 import { buildHeadline } from './report';
 import { COMPARE_TYPES, DEGREE_LABEL, degreeLevel, TYPE_NAME, typeDegrees, type TypeScores } from './scalpDegree';
 import type { ScalpType } from './scalpType';
@@ -15,6 +15,10 @@ export const MAX_THRESHOLD = 1;
 export const MIN_COMPARABLE = 3;
 /** 현재 상태 = 최근 같은 조건 기록 몇 번의 평균인지 */
 export const RECENT_WINDOW = 2;
+/** 끝을 정하지 않은 기간의 end_at (DB 칸이 not null이라 먼 날짜로 둔다). 새 것을 알려주면 그날로 줄인다 */
+export const OPEN_END = '2099-12-31';
+export const isOpenEnded = (endAt: string) => endAt >= '2090-01-01';
+
 /** 기준 기록을 찾는 범위: 시작일을 포함해 그 전 며칠 (ADR 0011) */
 export const BASELINE_LOOKBACK_DAYS = 7;
 
@@ -81,9 +85,9 @@ export type ExperimentSummary = {
   baseline: ItemScores;
   current: ItemScores;
   changes: Partial<Record<ScalpType, Change>>;
-  /** 기준과 감은 시간이 비슷해서 비교에 쓴 기록 (오래된 순) */
+  /** 비교에 쓴 기록 (오래된 순). 감은 시간이 달라도 빼지 않는다 (11/29) */
   comparable: Observation[];
-  /** 분석은 됐지만 감은 시간이 달라 뺀 기록 */
+  /** 예전에는 감은 시간이 다르면 뺐다. 지금은 늘 비어 있다 */
   excluded: Observation[];
 };
 
@@ -98,8 +102,8 @@ export function summarizeExperiment(observations: Observation[], baselineIds: st
   const threshold = noiseThreshold(baselineScores);
   const baselineWashed = baselines[0]?.washed_hours_ago ?? null;
 
-  const comparable = records.filter((o) => conditionMatch(baselineWashed, o.washed_hours_ago));
-  const excluded = records.filter((o) => !conditionMatch(baselineWashed, o.washed_hours_ago));
+  const comparable = records;
+  const excluded: Observation[] = [];
   const current = averageScores(comparable.slice(-RECENT_WINDOW).map((o) => scoresOf(o.result)));
 
   const changes: Partial<Record<ScalpType, Change>> = {};
@@ -234,34 +238,62 @@ export function formatShortDate(d: Date): string {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
-// ───────────── 촬영일 알림 ─────────────
+// ───────────── 촬영 알림 (11/29: 해보기와 상관없이, 사용자가 고른 주기·요일·시간) ─────────────
 
-export type ReminderPlan = { weekday: number; hour: number; minute: number; title: string; body: string };
+export type ReminderCadence = 'weekly' | 'biweekly' | 'monthly';
+export type ReminderPrefs = { on: boolean; cadence: ReminderCadence; weekday: number; hour: number };
+export const DEFAULT_REMINDER: ReminderPrefs = { on: false, cadence: 'biweekly', weekday: 0, hour: 21 };
+export const CADENCE_LABEL: Record<ReminderCadence, string> = { weekly: '매주', biweekly: '2주마다', monthly: '한 달마다' };
 
-/**
- * 진행 중 실험의 촬영 요일마다 매주 알림. weekday는 알림 라이브러리 규칙(1=일 … 7=토).
- * 시각은 'HH:MM' (기본 20:00).
- */
-export function reminderPlan(exp: Pick<Experiment, 'title' | 'schedule_days' | 'status'>, time = '20:00'): ReminderPlan[] {
-  if (exp.status !== 'running') return [];
-  const [hour, minute] = time.split(':').map(Number);
-  return [...exp.schedule_days].sort((a, b) => a - b).map((d) => ({
-    weekday: d + 1,
-    hour,
-    minute,
-    title: '오늘은 두피 기록하는 날이에요',
-    body: `'${exp.title}' 해보기 · 머리 감은 지 비슷한 시간에 찍어 주세요`,
-  }));
+/** profiles.notification_prefs(jsonb)에서 읽기. 모르는 값은 기본값으로 */
+export function readReminderPrefs(raw: unknown): ReminderPrefs {
+  const r = (raw ?? {}) as Partial<ReminderPrefs>;
+  const cadence = r.cadence === 'weekly' || r.cadence === 'monthly' || r.cadence === 'biweekly' ? r.cadence : DEFAULT_REMINDER.cadence;
+  const weekday = Number.isInteger(r.weekday) && r.weekday! >= 0 && r.weekday! <= 6 ? r.weekday! : DEFAULT_REMINDER.weekday;
+  const hour = Number.isInteger(r.hour) && r.hour! >= 0 && r.hour! <= 23 ? r.hour! : DEFAULT_REMINDER.hour;
+  return { on: r.on === true, cadence, weekday, hour };
 }
 
-/** 실험 결과를 메신저로 보낼 글 */
-export function experimentShareText(title: string, totalDays: number, s: ExperimentSummary): string {
-  const lines = [`두피로그 · '${title}' ${totalDays}일 해보기`, experimentHeadline(s.changes)];
+// 2주마다는 고정된 기준 주(2026-01-04 일요일)부터 짝수 번째 주로 센다 → 앱을 다시 열어도 같은 날짜가 나온다
+
+/** 다음 알림 날짜 count개 (now 이후). 한 달마다 = 매달 첫 번째 그 요일 */
+export function nextReminderDates(p: ReminderPrefs, now: Date = new Date(), count = 6): Date[] {
+  const out: Date[] = [];
+  const at = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), p.hour, 0, 0, 0);
+  if (p.cadence === 'monthly') {
+    for (let m = 0; out.length < count && m < count + 2; m++) {
+      const first = new Date(now.getFullYear(), now.getMonth() + m, 1);
+      const d = addDays(first, (p.weekday - first.getDay() + 7) % 7);
+      if (at(d) > now) out.push(at(d));
+    }
+    return out;
+  }
+  const step = p.cadence === 'weekly' ? 1 : 2;
+  let d = addDays(now, (p.weekday - now.getDay() + 7) % 7);
+  if (at(d) <= now) d = addDays(d, 7);
+  while (out.length < count) {
+    const weeks = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 4)) / (7 * 86_400_000));
+    if (step === 1 || ((weeks % 2) + 2) % 2 === 0) out.push(at(d));
+    d = addDays(d, 7);
+  }
+  return out;
+}
+
+/** "2주마다 일요일 밤 9시" */
+export function reminderLabel(p: ReminderPrefs): string {
+  const h = p.hour;
+  const part = h < 12 ? `오전 ${h === 0 ? 12 : h}시` : h < 18 ? `오후 ${h === 12 ? 12 : h - 12}시` : `밤 ${h - 12}시`;
+  return `${CADENCE_LABEL[p.cadence]} ${WEEKDAY_LABEL[p.weekday]}요일 ${part}`;
+}
+
+/** 쓰는 기간 결과를 메신저로 보낼 글 */
+export function experimentShareText(title: string, days: number, s: ExperimentSummary): string {
+  const lines = [`두피로그: '${title}' 쓴 지 ${days}일`, experimentHeadline(s.changes)];
   for (const key of COMPARE_TYPES) {
     const ch = s.changes[key];
     if (!ch || ch === 'same') continue;
     lines.push(`- ${TYPE_NAME[key]}: ${DEGREE_LABEL[levelOf(s.baseline[key]!)]} → ${DEGREE_LABEL[levelOf(s.current[key]!)]}`);
   }
-  lines.push(`같은 조건 기록 ${s.comparable.length}번으로 비교 · 의료 진단이 아니에요`);
+  lines.push(`기록 ${s.comparable.length}번으로 비교했어요. 의료 진단이 아니에요.`);
   return lines.join('\n');
 }

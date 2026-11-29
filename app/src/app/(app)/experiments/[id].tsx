@@ -16,7 +16,6 @@ import {
   countShootDays,
   experimentProgress,
   experimentShareText,
-  formatSchedule,
   formatShortDate,
   MIN_COMPARABLE,
   parseLocalDate,
@@ -24,14 +23,12 @@ import {
   toLocalDateString,
 } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
-import { syncReminders } from '@/notifications/reminders';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 export default function ExperimentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [detail, setDetail] = useState<ExperimentDetail | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [confirmEnd, setConfirmEnd] = useState(false);
   const [tab, setTab] = useState<'change' | 'photo'>('change');
   const [openInfo, setOpenInfo] = useState(false);
   useCatalogVersion();
@@ -49,7 +46,7 @@ export default function ExperimentScreen() {
   if (!detail) {
     return (
       <Screen header={<NavBar leading="back" onLeading={() => router.back()} />}>
-        <Text color={color.text.secondary}>{loaded ? '해보기를 찾을 수 없어요.' : '불러오는 중…'}</Text>
+        <Text color={color.text.secondary}>{loaded ? '찾을 수 없어요.' : '불러오는 중…'}</Text>
       </Screen>
     );
   }
@@ -57,38 +54,21 @@ export default function ExperimentScreen() {
   const { experiment: exp, observations, baselineIds } = detail;
   const running = exp.status === 'running';
   const progress = experimentProgress(exp);
-  // 기간이 끝났거나, 남은 촬영 요일이 없으면 결과를 확정할 때
-  const wrapUp = progress.finished || (!progress.isShootDay && !progress.nextShootDate);
   const summary = summarizeExperiment(observations, baselineIds);
   const isBaseline = new Set(baselineIds);
   const records = observations.filter((o) => !isBaseline.has(o.id));
-  const shotToday = records.some((o) => toLocalDateString(new Date(o.created_at)) === toLocalDateString(new Date()));
   // 기준 기록이 없으면 이 기간에 처음 찍는 기록이 기준이 된다 (ADR 0011)
   const noBaseline = summary.status === 'need_baseline';
   const firstBaseline = observations.find((o) => isBaseline.has(o.id) && o.status === 'done');
   const latest = summary.comparable[summary.comparable.length - 1];
   const showResult = summary.status === 'ok' || summary.status === 'too_few';
 
+  // 그만 쓰면 오늘까지로 정리한다 (끝을 미리 정하지 않음, 11/29)
   async function end() {
-    if (!confirmEnd) return setConfirmEnd(true);
-    await backend.setExperimentStatus(exp.id, 'finished');
+    await backend.setExperimentStatus(exp.id, 'finished', toLocalDateString(new Date()));
     backend.track('experiment_end', { day: progress.day });
-    await syncReminders().catch(() => {}); // 끝난 실험 알림 멈춤
-    setConfirmEnd(false);
     load();
   }
-
-  const statusLine = !running
-    ? '끝난 해보기예요'
-    : wrapUp
-      ? '촬영이 모두 끝났어요. 결과를 확정해 주세요'
-      : shotToday
-        ? '오늘 기록 완료'
-        : progress.isShootDay
-          ? '오늘은 찍는 날이에요'
-          : progress.nextShootDate
-            ? `다음 촬영: ${formatDate(progress.nextShootDate.toISOString())}`
-            : '남은 촬영 요일이 없어요';
 
   const product = findProduct(exp.product_name);
   const lastDone = [...observations].reverse().find((o) => o.status === 'done' && o.result);
@@ -100,30 +80,15 @@ export default function ExperimentScreen() {
     ...summary.comparable.map((o) => ({ label: shortDate(o.created_at), deg: (k: SymptomKey) => symptomDegrees(o.result)[k] ?? null })),
   ];
   const others = SYMPTOMS.filter((sy) => !focus.includes(sy.key));
-  // Figma E1/E2: 기간이 끝나면 결과에 따라 다음 걸음을 보여준다
-  const tones = focus.map((k) => {
-    const b = summary.baseline[SYMPTOM[k].type];
-    const c = summary.current[SYMPTOM[k].type];
-    return b != null && c != null ? changeWord(b, c, summary.threshold).tone : 'same';
-  });
-  const improved = tones.includes('better') && !tones.includes('worse');
-  const showWrap = (wrapUp || !running) && summary.status === 'ok';
-  const next = exp.change_type === 'habit'
-    ? { title: '샴푸를 바꿔 볼까요?', body: '습관만으로는 큰 변화가 없었어요. 다음 단계는 두피 유형에 맞는 샴푸예요.', label: '샴푸 해보기', go: () => router.push('/experiments/new?type=shampoo') }
-    : { title: '약국에서 물어볼까요?', body: '바꿔 본 것만으로는 큰 변화가 없었어요. 약사에게 기록을 보여주면 더 정확히 골라줄 수 있어요.', label: '약국에서 할 수 있는 것', go: () => router.push('/step/pharmacy') };
-
   return (
     <Screen
       footer={running ? (
         <>
-          {!wrapUp && (
-            <Button label="오늘 기록하기" icon="camera" onPress={openCapture} />
-          )}
-          <Button variant={wrapUp ? 'primary' : 'ghost'} onPress={end}
-            label={confirmEnd ? '한 번 더 누르면 해보기가 끝나요' : wrapUp ? '결과 확정하기' : '그만두기'} />
+          <Button label="오늘 기록하기" icon="camera" onPress={openCapture} />
+          <Button variant="ghost" onPress={end} label="이제 안 써요" />
         </>
       ) : (
-        <Button variant="secondary" label="새로 해보기" onPress={() => router.replace('/experiments/new')} />
+        <Button variant="secondary" label="바꾼 것 새로 알려주기" onPress={() => router.replace('/experiments/new')} />
       )}>
       {/* 위쪽: 바꾼 것 + 며칠째 (연보라) */}
       <View style={st.hero}>
@@ -134,12 +99,16 @@ export default function ExperimentScreen() {
           <View style={{ flex: 1, gap: 2, paddingTop: space.md }}>
             <Text variant="caption" color={color.text.secondary}>{CHANGE_TYPE_LABEL[exp.change_type]}</Text>
             <Text variant="title1" style={{ fontSize: 23, lineHeight: 30 }} numberOfLines={3}>{exp.product_name || exp.title}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 4 }}>
-              <Text variant="display" color={palette.violet}>{String(progress.day)}</Text>
-              <Text variant="headline" color={palette.violet}>일째</Text>
-            </View>
-            <Text variant="caption">
-              {running ? `${formatShortDate(parseLocalDate(exp.end_at))}까지 해봐요 · 매주 ${formatSchedule(exp.schedule_days)}` : `${progress.totalDays}일 해봤어요`}
+            {running && (
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 4 }}>
+                <Text variant="display" color={palette.violet}>{String(progress.day)}</Text>
+                <Text variant="headline" color={palette.violet}>일째 쓰는 중</Text>
+              </View>
+            )}
+            <Text variant="label">
+              {running
+                ? `${formatShortDate(parseLocalDate(exp.start_at))}부터 썼어요`
+                : `${formatShortDate(parseLocalDate(exp.start_at))}부터 ${formatShortDate(parseLocalDate(exp.end_at))}까지 썼어요`}
             </Text>
           </View>
           <Illustration name={ILLUS_OF[exp.change_type]} size={150} />
@@ -190,34 +159,16 @@ export default function ExperimentScreen() {
 
       {tab === 'change' && (
         <>
-          {showWrap && (improved ? (
-            <View style={st.wrap}>
-              <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
-              <Text variant="title2">{`${exp.product_name || exp.title}, 잘 맞았어요`}</Text>
-              <Text variant="body">{`${focus.map((k) => SYMPTOM[k].label).join('·')} 모두 처음보다 나아졌어요. 계속 쓰면서 가끔 찍어 보세요.`}</Text>
-              <View style={{ flexDirection: 'row', gap: space.xs, marginTop: space.xs }}>
-                <Button label="계속 쓸게요" style={{ flex: 1 }} onPress={() => (running ? end() : router.navigate('/'))} />
-                <Button variant="secondary" label="다른 걸 해볼래요" style={{ flex: 1 }} onPress={() => router.push('/experiments/new')} />
-              </View>
-            </View>
-          ) : (
-            <View style={[st.wrap, { backgroundColor: color.bg.subtle }]}>
-              <Text variant="caption" style={{ fontWeight: '700' }}>{`${progress.totalDays}일 해본 결과`}</Text>
-              <Text variant="title2">{next.title}</Text>
-              <Text variant="body">{next.body}</Text>
-              <Button label={next.label} style={{ marginTop: space.xs }} onPress={next.go} />
-            </View>
-          ))}
           {noBaseline && (
             <Card tone="accent">
-              <Text variant="headline">기준 기록이 아직 없어요</Text>
-              <Text variant="body">바꾸기 전 일주일 안에 찍은 기록이 없어서, 이번에 처음 찍는 기록과 비교할게요.</Text>
+              <Text variant="headline">바꾸기 전 기록이 없어요</Text>
+              <Text variant="body">오늘 찍는 기록부터 비교할게요.</Text>
             </Card>
           )}
           {summary.status === 'no_records' && (
             <Card tone="subtle">
               <Text variant="headline">아직 비교할 기록이 없어요</Text>
-              <Text variant="body">{`${washedLabel(summary.baselineWashed)} 무렵에 찍으면 ${firstBaseline ? shortDate(firstBaseline.created_at) : '시작'} 기록과 비교할 수 있어요.`}</Text>
+              <Text variant="body">{`한 번 더 찍으면 ${firstBaseline ? formatShortDate(new Date(firstBaseline.created_at)) : '처음'} 기록과 비교해 드릴게요.`}</Text>
             </Card>
           )}
           {showResult && (
@@ -266,7 +217,7 @@ export default function ExperimentScreen() {
               <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
                 onPress={() => {
                   backend.track('experiment_share');
-                  Share.share({ message: experimentShareText(exp.title, progress.totalDays, summary) }).catch(() => {});
+                  Share.share({ message: experimentShareText(exp.title, progress.day, summary) }).catch(() => {});
                 }} />
             </>
           )}
@@ -281,32 +232,26 @@ export default function ExperimentScreen() {
               <View style={{ flexDirection: 'row', gap: space.xs }}>
                 <View style={{ flex: 1, gap: 4 }}>
                   <ScalpImage imagePath={firstBaseline.image_path} />
-                  <Text variant="caption" color={color.text.secondary}>{`처음 · ${formatDate(firstBaseline.created_at)}`}</Text>
+                  <Text variant="caption" color={color.text.secondary}>{`처음 ${formatDate(firstBaseline.created_at)}`}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <ScalpImage imagePath={latest.image_path} />
-                  <Text variant="caption" color={color.text.secondary}>{`지금 · ${formatDate(latest.created_at)}`}</Text>
+                  <Text variant="caption" color={color.text.secondary}>{`지금 ${formatDate(latest.created_at)}`}</Text>
                 </View>
               </View>
               <SectionGap />
             </>
           )}
-          {observations.filter((o) => o.status === 'done').length >= 2 && (
-            <Button variant="secondary" label="겹쳐서 비교하기" onPress={() => router.push({ pathname: '/compare', params: { experimentId: exp.id } })} />
-          )}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <Text variant="headline">날짜별 사진</Text>
-            <Text variant="caption" color={color.text.secondary}>{`${observations.length}장 · 찍은 날 ${countShootDays(records)}번`}</Text>
+            <Text variant="label">{`${formatShortDate(parseLocalDate(exp.start_at))}부터 ${countShootDays(records)}번 찍었어요`}</Text>
           </View>
           {[...observations].reverse().map((o, i) => (
             <View key={o.id}>
               {i > 0 && <Divider />}
-              <RecordRow o={o} label={rowLabel(o, isBaseline.has(o.id), summary.comparable, summary.excluded)} />
+              <RecordRow o={o} label={rowLabel(o, isBaseline.has(o.id), summary.comparable)} />
             </View>
           ))}
-          {running && progress.nextShootDate && (
-            <Text variant="label">{`다음 촬영 ${formatShortDate(progress.nextShootDate)} · ${statusLine}`}</Text>
-          )}
         </>
       )}
     </Screen>
@@ -318,12 +263,11 @@ function shortDate(iso: string) {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-function rowLabel(o: Observation, baseline: boolean, comparable: Observation[], excluded: Observation[]) {
+function rowLabel(o: Observation, baseline: boolean, comparable: Observation[]) {
   if (o.status === 'error') return { text: '실패', tone: color.text.danger };
   if (o.status !== 'done') return { text: '분석 중', tone: color.text.tertiary };
   if (baseline) return { text: '기준', tone: color.text.accent };
   if (comparable.includes(o)) return { text: '비교대상', tone: color.text.primary };
-  if (excluded.includes(o)) return { text: '감은 시간 달라서 뺐어요', tone: color.text.tertiary };
   return { text: '', tone: color.text.tertiary };
 }
 

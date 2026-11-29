@@ -15,7 +15,7 @@ const SPOT_PAGE = MULTI_SPOT
   ? {
     img: require('../../../../assets/guide/spot.png'),
     title: '머리 다섯 곳을\n차례로 찍어요',
-    body: `${SPOTS.map((s) => s.name).join('·')} 순서로 찍어요. 몇 곳만 찍어도 괜찮아요.`,
+    body: `${SPOTS.map((s) => s.name).join(', ')} 순서로 찍어요. 몇 곳만 찍어도 괜찮아요.`,
     tags: ['다섯 곳', '매번 같은 자리'],
   }
   : {

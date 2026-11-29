@@ -13,8 +13,6 @@ import { SymptomCard } from '@/components/home/SymptomCard';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { useCatalogVersion } from '@/data/catalog';
-import { experimentProgress, toLocalDateString } from '@/domain/experiment';
-import { daysSince } from '@/domain/format';
 import { symptomDegrees, symptomSteps } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
@@ -66,11 +64,8 @@ export default function Home() {
   const steps = prev ? symptomSteps(symptomDegrees(prev.result), deg) : {};
 
   const running = exps.find((e) => e.status === 'running') ?? null;
-  const progress = running ? experimentProgress(running) : null;
-  const shotToday = daysSince(latest.created_at) === 0;
-  const nextShoot = progress
-    ? progress.isShootDay && !shotToday ? toLocalDateString(new Date()) : progress.nextShootDate ? toLocalDateString(progress.nextShootDate) : null
-    : null;
+  // 촬영 요일을 정하지 않으므로(11/29) 이번 주 줄에 다음 촬영일 표시는 없다
+  const nextShoot: string | null = null;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.bg.canvas }} contentContainerStyle={{ paddingBottom: space.xl }}>

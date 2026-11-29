@@ -20,7 +20,7 @@ export default function Tags() {
   const [washed, setWashed] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // 해보기 기간이면 이 기록은 저장할 때 자동으로 그 해보기에 들어간다 (ADR 0011). 여기서는 알려 주기만 한다
+  // 쓰는 제품이 있으면 이 기록은 저장할 때 자동으로 그 기간에 들어간다 (ADR 0011). 여기서는 알려 주기만 한다
   const [running, setRunning] = useState<Experiment | null>(null);
 
   useEffect(() => {

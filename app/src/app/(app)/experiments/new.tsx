@@ -1,84 +1,56 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Illustration, ILLUS_OF } from '@/components/Art';
-import { Icon } from '@/components/Icon';
 import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
 import { backend, type ChangeType, type Experiment } from '@/data';
-import {
-  addDays,
-  CHANGE_TYPE_LABEL,
-  CHANGE_TYPE_PLACEHOLDER,
-  experimentProgress,
-  formatSchedule,
-  formatShortDate,
-  toLocalDateString,
-  WEEKDAY_LABEL,
-} from '@/domain/experiment';
-import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
-import { useSession } from '@/state/session';
+import { CHANGE_TYPE_LABEL, CHANGE_TYPE_PLACEHOLDER, OPEN_END, toLocalDateString } from '@/domain/experiment';
 import { color, palette, radius, space, type } from '@/theme/tokens';
 
 const TYPES: ChangeType[] = ['shampoo', 'add_product', 'habit', 'custom'];
-const WEEKS = [2, 4, 6] as const;
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-// Figma E3: 습관 해보기는 무엇을 어떻게 하는지 먼저 보여준다
+// 습관을 고르면 무엇을 어떻게 하는지 먼저 보여준다 (Figma E3)
 const HABIT_STEPS = [
   { t: '저녁에 감기', d: '하루 동안 쌓인 기름과 먼지를 자기 전에 씻어내요.' },
   { t: '두피까지 바로 말리기', d: '젖은 채로 자면 두피가 축축해지기 때문에 찬바람으로 뿌리부터 말려주세요.' },
 ];
 
+/**
+ * 바꾼 것 알려주기 (11/29: '실험'이 아니라 지금 쓰는 제품·습관을 표시만 한다).
+ * 기간·촬영 요일을 정하지 않는다. 쓰는 중인 게 있으면 그건 오늘까지로 정리하고 새 것으로 바꾼다.
+ */
 export default function NewExperiment() {
-  // 해보기 단계 카드에서 들어오면 종류를 미리 골라 둔다 (?type=habit|shampoo)
+  // 단계 카드에서 들어오면 종류를 미리 골라 둔다 (?type=habit|shampoo)
   const params = useLocalSearchParams<{ type?: string; title?: string }>();
   const [changeType, setChangeType] = useState<ChangeType>(TYPES.includes(params.type as ChangeType) ? (params.type as ChangeType) : 'shampoo');
   // 첫 체험 궁합 화면에서 오면 지금 쓰는 샴푸 이름을 미리 채운다 (?title=)
   const [title, setTitle] = useState(params.title ?? '');
-  const [weeks, setWeeks] = useState<number>(4);
-  const [days, setDays] = useState<number[]>([1, 4]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState<Experiment | null>(null);
-  const { profile, refreshProfile } = useSession();
-  const canNotify = Platform.OS !== 'web';
-  const [remind, setRemind] = useState(canNotify);
 
   useEffect(() => {
     backend.listExperiments().then((list) => setRunning(list.find((e) => e.status === 'running') ?? null)).catch(() => {});
   }, []);
 
-  const start = new Date();
-  const end = addDays(start, weeks * 7 - 1);
-  const sessions = experimentProgress(
-    { start_at: toLocalDateString(start), end_at: toLocalDateString(end), schedule_days: days }, end,
-  ).plannedSessions;
-  const valid = title.trim().length > 0 && days.length > 0 && !running;
-
-  function toggleDay(d: number) {
-    setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d]);
-  }
+  const today = toLocalDateString(new Date());
+  const valid = title.trim().length > 0;
 
   async function submit() {
     setBusy(true);
     setError(null);
     try {
+      // 쓰는 중인 게 있으면 오늘까지로 정리하고 새 것으로 바꾼다
+      if (running) await backend.setExperimentStatus(running.id, 'finished', today);
       const exp = await backend.createExperiment({
         title: title.trim(),
         change_type: changeType,
         product_name: changeType === 'shampoo' || changeType === 'add_product' ? title.trim() : null,
-        start_at: toLocalDateString(start),
-        end_at: toLocalDateString(end),
-        schedule_days: days,
+        start_at: today,
+        end_at: OPEN_END,
+        schedule_days: [],
       });
-      backend.track('experiment_start', { weeks, days: days.length, type: changeType, remind });
-      if (remind && (await requestReminderPermission())) {
-        if (!profile?.consent?.push) {
-          await backend.updateProfile({ consent: { ...profile?.consent, push: true } });
-          await refreshProfile();
-        }
-      }
-      await syncReminders().catch(() => {});
+      backend.track('experiment_start', { type: changeType, switched: Boolean(running) });
       // 기준 사진을 따로 찍지 않는다: 시작 전 일주일 안 기록이나 기간 첫 기록이 기준 (ADR 0011)
       router.replace(`/experiments/${exp.id}`);
     } catch {
@@ -89,17 +61,17 @@ export default function NewExperiment() {
 
   return (
     <Screen
-      header={<NavBar title="새로 해보기" leading="close" onLeading={() => router.back()} />}
+      header={<NavBar title="바꾼 것 알려주기" leading="close" onLeading={() => router.back()} />}
       footer={
         <>
           {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
-          <Button label="시작하기" onPress={submit} disabled={!valid} loading={busy} />
+          <Button label="기록 시작하기" onPress={submit} disabled={!valid} loading={busy} />
         </>
       }>
       {running && (
         <Notice tone="warn">
           <Text variant="label">
-            {`지금 '${running.product_name || running.title}' 를 사용하는 중이에요.`}
+            {`지금 '${running.product_name || running.title}'를 쓰는 중이에요. 새로 알려주면 오늘부터 바뀌어요.`}
           </Text>
         </Notice>
       )}
@@ -128,38 +100,7 @@ export default function NewExperiment() {
         </View>
       )}
 
-      <View style={{ height: space.xs }} />
-      <Text variant="title2">얼마 동안 볼까요?</Text>
-      <View style={s.wrap}>
-        {WEEKS.map((w) => <Chip key={w} label={`${w}주`} selected={weeks === w} onPress={() => setWeeks(w)} />)}
-      </View>
-
-      <View style={{ height: space.xs }} />
-      <Text variant="title2">무슨 요일에 찍을까요?</Text>
-      <Text variant="caption">주 2번이면 충분해요.</Text>
-      <View style={s.wrap}>
-        {WEEK_ORDER.map((d) => <Chip key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggleDay(d)} />)}
-      </View>
-
-      {canNotify && (
-        <Pressable onPress={() => setRemind(!remind)} accessibilityRole="checkbox" accessibilityState={{ checked: remind }}
-          style={s.toggle}>
-          <View style={[s.box, remind && { backgroundColor: color.bg.inverse, borderColor: color.bg.inverse }]}>
-            {remind && <Icon name="check" size={14} color={color.text.inverse} />}
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text variant="label">촬영하는 날 저녁 8시에 알려 주세요</Text>
-          </View>
-        </Pressable>
-      )}
-
-      {days.length > 0 && (
-        <Notice>
-          <Text variant="label">
-            {`${formatShortDate(start)}~${formatShortDate(end)}, 매주 ${formatSchedule(days)}에 찍어요. 모두 ${sessions}번이에요.`}
-          </Text>
-        </Notice>
-      )}
+      <Text variant="label">찍을 때마다 바꾸기 전과 비교해서 알려드릴게요.</Text>
     </Screen>
   );
 }
@@ -168,7 +109,5 @@ const s = StyleSheet.create({
   steps: { backgroundColor: palette.yellowSubtle, borderRadius: radius.lg, padding: space.md, gap: space.sm },
   num: { width: 24, height: 24, borderRadius: 12, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: color.bg.subtle },
-  box: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: color.border.default },
   input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
 });
