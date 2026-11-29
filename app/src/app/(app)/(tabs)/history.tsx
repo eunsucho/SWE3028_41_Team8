@@ -37,7 +37,6 @@ function Insights({ list }: { list: Observation[] }) {
           <Text variant="caption">{`표시한 날 ${i.withCount}번과 아닌 날 ${i.withoutCount}번을 비교했어요`}</Text>
         </View>
       ))}
-      <Text variant="caption" color={color.text.tertiary}>함께 나타났을 뿐, 원인이라는 뜻은 아니에요.</Text>
     </Card>
   );
 }

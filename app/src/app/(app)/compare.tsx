@@ -53,7 +53,7 @@ export default function Compare() {
   return (
     <Screen header={<NavBar leading="close" onLeading={() => router.back()} />}>
       <Text variant="title1">겹쳐서 비교하기</Text>
-      <Text variant="body" style={{ marginTop: -space.sm }}>손잡이를 좌우로 밀어 보세요</Text>
+      <Text variant="body" style={{ marginTop: -space.sm }}>좌우로 밀어 차이를 살펴보세요</Text>
 
       <View style={s.box} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} {...pan.panHandlers}>
         {ob && urls[ob.id] ? <Image source={{ uri: urls[ob.id]! }} style={StyleSheet.absoluteFill} /> : null}
@@ -86,7 +86,6 @@ export default function Compare() {
               </View>
             );
           })}
-          <Text variant="caption">감은 시간이 다르면 기름기·각질은 정확히 비교하기 어려워요.</Text>
         </View>
       )}
     </Screen>

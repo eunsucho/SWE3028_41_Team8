@@ -88,18 +88,18 @@ export default function Match() {
 
   const footer = goodish ? (
     <>
-      <Button label="이 샴푸로 4주 확인하기" onPress={startSame} />
-      <Button variant="ghost" label="도움 성분 더 보기" onPress={seeIngredients} />
+      <Button label="이 샴푸로 기록 시작하기" onPress={startSame} />
+      <Button variant="ghost" label="내 고민에 도움되는 성분 더 보기" onPress={seeIngredients} />
     </>
   ) : m.verdict === 'none' ? (
     <>
-      <Button label="지금 샴푸로 4주 확인하기" onPress={startSame} />
+      <Button label="지금 샴푸로 기록 시작하기" onPress={startSame} />
       {fallback && <Button variant="ghost" label="다른 방법 보기" onPress={() => router.push(`/step/${fallback}`)} />}
     </>
   ) : (
     <>
       <Button label="도움 성분 든 샴푸 보기" onPress={seeIngredients} />
-      <Button variant="ghost" label="지금 샴푸로 4주 확인하기" onPress={startSame} />
+      <Button variant="ghost" label="지금 샴푸로 기록 시작하기" onPress={startSame} />
     </>
   );
 
@@ -107,7 +107,7 @@ export default function Match() {
     <Screen footer={footer}>
       <View style={[s.hero, { backgroundColor: BG[m.verdict] }]}>
         <View style={s.top}>
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로" style={s.back}>
+          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로가기" style={s.back}>
             <Icon name="chevron-left" />
           </Pressable>
           <StepDots step={4} tint={INK[m.verdict]} />
@@ -144,7 +144,7 @@ export default function Match() {
         {m.verdict !== 'none' && !m.helpful.length && !cautionN && (
           <Text>이 고민에 도움 되는 성분도, 주의할 성분도 없어요.</Text>
         )}
-        <Text variant="caption" color={color.text.tertiary} style={{ marginTop: space.xs }}>성분만 본 궁합이에요. 실제로 맞는지는 4주 동안 찍어서 확인해요.</Text>
+        <Text variant="caption" color={color.text.tertiary} style={{ marginTop: space.xs }}>회원님의 두피 유형과 제품의 성분으로만 본 궁합이에요.</Text>
       </View>
     </Screen>
   );

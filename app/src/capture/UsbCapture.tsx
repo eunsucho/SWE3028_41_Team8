@@ -103,7 +103,7 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
               <View style={s.empty}>
                 <Icon name="camera" color="rgba(255,255,255,0.5)" size={40} />
                 <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>
-                  {'OTG 젠더로 현미경을 꽂으면\n여기에 화면이 나와요'}
+                  {'현미경을 폰에 연결하면 화면이 나와요'}
                 </Text>
               </View>
             )}

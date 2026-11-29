@@ -8,8 +8,8 @@ export const MULTI_SPOT = process.env.EXPO_PUBLIC_MULTI_SPOT !== '0';
 export type SpotKey = 'crown' | 'front' | 'left' | 'right' | 'back';
 
 export const SPOTS: { key: SpotKey; name: string; hint: string }[] = [
-  { key: 'crown', name: '정수리', hint: '가마 바로 옆' },
-  { key: 'front', name: '앞머리', hint: '가르마 끝, 이마 위' },
+  { key: 'crown', name: '정수리', hint: '양쪽 귀를 이은 선의 가운데' },
+  { key: 'front', name: '앞머리', hint: '이마 바로 위, 머리카락이 시작되는 곳' },
   { key: 'left', name: '왼쪽', hint: '귀 위로 손가락 두 마디' },
   { key: 'right', name: '오른쪽', hint: '귀 위로 손가락 두 마디' },
   { key: 'back', name: '뒤통수', hint: '목덜미 위, 머리가 시작하는 곳' },

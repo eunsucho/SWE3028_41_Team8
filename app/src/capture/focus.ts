@@ -77,9 +77,9 @@ export function pushSample(tr: FocusTracker, s: FrameSample): FocusState {
 }
 
 export const FOCUS_TEXT: Record<FocusLevel, string> = {
-  dark: '너무 어두워요. 현미경 불빛이 켜졌는지 봐 주세요',
-  bright: '너무 밝아요. 렌즈를 두피에 붙여 주세요',
-  blurry: '배율을 천천히 돌려 초점을 맞춰 주세요',
-  close: '조금만 더 돌려 보세요',
-  sharp: '선명해요. 촬영 버튼을 눌러 주세요',
+  dark: '너무 어두워요. \n현미경 불빛이 켜졌는지 봐 주세요.',
+  bright: '너무 밝아요. \n렌즈를 두피에 붙여 주세요.',
+  blurry: '배율을 천천히 돌려 초점을 맞춰 주세요.',
+  close: '배율을 조금만 더 돌려주세요.',
+  sharp: '충분히 선명해요. \n촬영 버튼을 눌러 주세요',
 };

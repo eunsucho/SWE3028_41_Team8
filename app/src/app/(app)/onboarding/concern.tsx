@@ -105,7 +105,7 @@ export default function Concern() {
             })}
           </Animated.ScrollView>
         </View>
-        <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>위아래로 굴려 하나 골라요</Text>
+        <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>나의 두피 고민을 선택해주세요</Text>
       </View>
 
       <View style={s.bottom}>

@@ -23,9 +23,9 @@ const HAIR_MS = 1_600;
 const DONE_PAUSE_MS = 700;
 
 const ERROR_COPY = {
-  quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착하고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
+  quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착시키고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
   not_scalp: { title: '두피 사진이 아닌 것 같아요', body: '현미경 렌즈를 정수리 두피에 대고 다시 찍어 주세요.', action: 'reshoot' },
-  server_error: { title: '분석하지 못했어요', body: '사진은 저장돼 있어요. 다시 시도해 주세요.', action: 'retry' },
+  server_error: { title: '분석하지 못했어요', body: '사진은 저장되어 있으니 다시 시도해 주세요.', action: 'retry' },
 } as const;
 
 export default function Analyzing() {
@@ -108,7 +108,7 @@ export default function Analyzing() {
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
               <ActivityIndicator color={palette.violet} />
-              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>보통 10초 안에 끝나요</Text>
+              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>두피를 분석 중이에요</Text>
             </View>
             <Text variant="title1" style={{ textAlign: 'center' }}>{'두피를 살펴보고\n있어요'}</Text>
             <Text style={{ textAlign: 'center' }}>기름기·붉은기·각질·비듬·뾰루지를 보고 있어요.</Text>

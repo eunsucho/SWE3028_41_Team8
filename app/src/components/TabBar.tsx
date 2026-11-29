@@ -36,7 +36,7 @@ export function TabBar({ state }: { state: { index: number; routes: { name: stri
       {item(TABS[1])}
       <View style={s.item}>
         <Pressable onPress={openCapture}style={({ pressed }) => [s.camera, pressed && { opacity: 0.85 }]}
-          accessibilityRole="button" accessibilityLabel="두피 찍기">
+          accessibilityRole="button" accessibilityLabel="두피 촬영">
           <Icon name="camera" color="#FFFFFF" size={26} />
         </Pressable>
       </View>

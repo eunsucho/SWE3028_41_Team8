@@ -30,6 +30,6 @@ export async function pickPhoto(): Promise<PickResult> {
 }
 
 export const PICK_MESSAGE = {
-  denied: '사진 보관함 접근이 꺼져 있어요. 설정 → Expo Go(또는 두피로그) → 사진에서 허용해 주세요.',
-  error: '사진을 열지 못했어요. 다시 시도해 주세요.',
+  denied: '사진 보관함 접근이 꺼져 있어요. 설정 → 두피로그 → ‘사진’ 항목을 허용해 주세요.',
+  error: '사진을 열지 못했어요. \n다시 시도해 주세요.',
 } as const;

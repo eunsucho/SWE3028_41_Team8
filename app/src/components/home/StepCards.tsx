@@ -36,8 +36,8 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ gap: 2 }}>
-        <Text variant="title2">이렇게 하나씩 해봐요</Text>
-        <Text variant="body">{scalpType && !nowStep ? rec.message : '4주 해보고 그대로면 다음 단계로 넘어가요.'}</Text>
+        <Text variant="title2">증상에 맞춰 단계별 행동을 알려드려요</Text>
+        <Text variant="body">{scalpType && !nowStep ? rec.message : '4주동안 실천해보고 나아지지 않으면 다음 단계로 넘어가요.'}</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }}
         contentContainerStyle={{ paddingHorizontal: space.lg, gap: GAP }}
@@ -45,7 +45,7 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
         {STEPS.map((st, i) => {
           const now = st.key === nowStep || (!nowStep && i === currentIndex);
           const done = doneSteps.has(st.key) && st.key !== nowStep;
-          const status = st.key === nowStep ? '하는 중' : done ? '해봤어요' : st.key === 'clinic' ? '필요하면' : '다음';
+          const status = st.key === nowStep ? '하는 중' : done ? '해봤어요' : st.key === 'clinic' ? '필요시' : '다음';
           return (
             <Pressable key={st.key} onPress={() => openStep(st.key)} accessibilityRole="button" accessibilityLabel={`${i + 1}단계 ${st.title}, ${status}`}
               style={[s.card, now && s.now]}>

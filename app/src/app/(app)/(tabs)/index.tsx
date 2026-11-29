@@ -53,7 +53,7 @@ export default function Home() {
       <Screen>
         <View style={s.firstHero}><LivelyCharacter type="normal" size={200} /></View>
         <Text variant="title1">{'내 두피,\n처음 찍어볼까요?'}</Text>
-        <Text>{MULTI_SPOT ? '현미경으로 머리 다섯 곳을 찍어요.\n중간에 멈춰도 괜찮아요.' : '현미경으로 정수리 한 곳만 찍으면 돼요.\n1분이면 끝나요.'}</Text>
+        <Text>{MULTI_SPOT ? '두피 상태는 자리마다 달라요.\n정수리부터 뒤통수까지 다섯 곳을 살펴서 두피 전체를 점검해 드릴게요.' : '현미경으로 정수리 한 곳만 찍으면 돼요.\n1분이면 끝나요.'}</Text>
         <Button label="두피 찍기" icon="camera" onPress={openCapture} />
       </Screen>
     );

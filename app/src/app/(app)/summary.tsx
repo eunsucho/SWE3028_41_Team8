@@ -56,7 +56,7 @@ export default function Summary() {
     `두피 유형: ${TYPE_NAME[type]} (사진으로 본 결과)`,
     `지금 상태: ${today.title.replace('\n', ' ')}`,
     ...tried.map((t) => `해 본 것: ${t.exp.product_name || t.exp.title} (${formatShortDate(parseLocalDate(t.exp.start_at))}~) — ${t.line}`),
-    '사진으로 살펴본 참고 기록이에요. 의료 진단이 아니에요.',
+    '본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.',
   ].join('\n');
 
   return (

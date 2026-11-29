@@ -95,7 +95,7 @@ export default function Login() {
               <Text variant="bodyStrong" color={palette.ink} style={{ fontWeight: '700' }}>이메일로 시작하기</Text>
             </Pressable>
             {error && <Text variant="caption" color={palette.pink} style={{ textAlign: 'center' }}>{error}</Text>}
-            <Text variant="micro" color="rgba(255,255,255,0.55)" style={{ textAlign: 'center' }}>두피로그는 의료 진단이 아니에요. 사진으로 살펴본 참고 기록이에요.</Text>
+            <Text variant="micro" color="rgba(255,255,255,0.55)" style={{ textAlign: 'center' }}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>
           </View>
         </CharacterStage>
       </SafeAreaView>
@@ -135,7 +135,7 @@ export default function Login() {
       )}
       {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
       {info && <Text variant="caption" color={color.text.accent}>{info}</Text>}
-      {!showEmail && <Text variant="micro" color={color.text.tertiary}>두피로그는 의료 진단이 아니에요. 사진으로 살펴본 참고 기록이에요.</Text>}
+      {!showEmail && <Text variant="micro" color={color.text.tertiary}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>}
     </Screen>
   );
 }

@@ -34,7 +34,7 @@ function poly(rs: number[]) {
 
 /**
  * 증상 다섯 가지를 오각형으로 (상세 리포트·손님 웹 리포트).
- * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지, 바깥으로 갈수록 많아요. 안쪽 선 = 조금·꽤·많아요 경계(정도 1·2·3).
+ * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지, 바깥쪽일수록 증상이 많아요. 안쪽 선 = 조금·꽤·많아요 경계(정도 1·2·3).
  * 채운 모양 = 오늘, 점선 = 비교 기록(지난번/처음). 변화 말은 흔들림 기준을 넘을 때만.
  */
 export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: SymptomScores; prev?: SymptomScores; prevLabel?: string }) {
@@ -87,7 +87,7 @@ export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: Symp
       <View style={{ flexDirection: 'row', gap: 14, marginTop: -4 }}>
         <Legend swatch={<View style={{ width: 14, height: 10, borderRadius: 3, backgroundColor: palette.violet, opacity: 0.6 }} />} label="오늘" />
         {prev && <Legend swatch={<View style={{ width: 14, height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: color.text.secondary }} />} label={prevLabel} />}
-        <Text variant="micro">바깥으로 갈수록 많아요</Text>
+        <Text variant="micro">바깥쪽일수록 증상이 많아요</Text>
       </View>
     </View>
   );

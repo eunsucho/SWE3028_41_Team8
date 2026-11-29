@@ -122,7 +122,7 @@ function Report({ report }: { report: SharedReport }) {
         </View>
       )}
 
-      <Text variant="micro" color={color.text.tertiary}>사진으로 살펴본 참고 기록이에요. 의료 진단이 아니에요. 증상이 계속되면 피부과에 가 보세요.</Text>
+      <Text variant="micro" color={color.text.tertiary}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>
     </>
   );
 }

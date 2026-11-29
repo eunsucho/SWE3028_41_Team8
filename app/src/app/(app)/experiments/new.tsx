@@ -26,8 +26,7 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 // Figma E3: 습관 해보기는 무엇을 어떻게 하는지 먼저 보여준다
 const HABIT_STEPS = [
   { t: '저녁에 감기', d: '하루 동안 쌓인 기름과 먼지를 자기 전에 씻어내요.' },
-  { t: '두피까지 바로 말리기', d: '젖은 채로 자면 두피가 축축해져요. 찬바람으로 뿌리부터 말려요.' },
-  { t: '다른 건 그대로', d: '샴푸·제품은 바꾸지 않아야 습관 효과만 볼 수 있어요.' },
+  { t: '두피까지 바로 말리기', d: '젖은 채로 자면 두피가 축축해지기 때문에 찬바람으로 뿌리부터 말려주세요.' },
 ];
 
 export default function NewExperiment() {
@@ -83,7 +82,7 @@ export default function NewExperiment() {
       // 기준 사진을 따로 찍지 않는다: 시작 전 일주일 안 기록이나 기간 첫 기록이 기준 (ADR 0011)
       router.replace(`/experiments/${exp.id}`);
     } catch {
-      setError('해보기를 만들지 못했어요. 다시 시도해 주세요.');
+      setError('만들지 못했어요. 다시 시도해 주세요.');
       setBusy(false);
     }
   }
@@ -100,7 +99,7 @@ export default function NewExperiment() {
       {running && (
         <Notice tone="warn">
           <Text variant="label">
-            {`지금 '${running.product_name || running.title}' 해보는 중이에요. 한 번에 하나만 바꿔야 비교할 수 있어요.`}
+            {`지금 '${running.product_name || running.title}' 를 사용하는 중이에요.`}
           </Text>
         </Notice>
       )}
@@ -113,7 +112,7 @@ export default function NewExperiment() {
         {TYPES.map((t) => <Chip key={t} label={CHANGE_TYPE_LABEL[t]} selected={changeType === t} onPress={() => setChangeType(t)} />)}
       </View>
       <TextInput style={s.input} value={title} onChangeText={setTitle} maxLength={40}
-        placeholder={CHANGE_TYPE_PLACEHOLDER[changeType]} placeholderTextColor={color.text.tertiary} accessibilityLabel="바꾼 것 이름" />
+        placeholder={CHANGE_TYPE_PLACEHOLDER[changeType]} placeholderTextColor={color.text.tertiary} accessibilityLabel="무엇을 바꿨나요?" />
 
       {changeType === 'habit' && (
         <View style={s.steps}>
@@ -131,7 +130,6 @@ export default function NewExperiment() {
 
       <View style={{ height: space.xs }} />
       <Text variant="title2">얼마 동안 볼까요?</Text>
-      <Text variant="caption">두피가 바뀌려면 4주쯤 걸려요.</Text>
       <View style={s.wrap}>
         {WEEKS.map((w) => <Chip key={w} label={`${w}주`} selected={weeks === w} onPress={() => setWeeks(w)} />)}
       </View>

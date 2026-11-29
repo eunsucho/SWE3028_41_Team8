@@ -61,7 +61,7 @@ export default function Shampoo() {
             onPress={() => router.replace({ pathname: '/experiments/new', params: { type: 'shampoo', title: typed } })}>
             <Icon name="plus" size={18} color={palette.violet} />
             <View style={{ flex: 1, gap: 1 }}>
-              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }} numberOfLines={1}>{`'${typed}' 이름으로 4주 확인하기`}</Text>
+              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }} numberOfLines={1}>{`'${typed}' (으)로 기록 시작하기`}</Text>
               <Text variant="micro">이름만 적고 바로 시작할 수 있어요</Text>
             </View>
           </Pressable>

@@ -54,7 +54,7 @@ export default function IngredientDetail() {
         )}
       </View>
       {i.caution && <Section title="주의" body={i.caution} tone={palette.rose} />}
-      {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={`${i.pharmacy} 두피로그는 진단하지 않아요.`} tone={palette.rose} />}
+      {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={`${i.pharmacy} 본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.`} tone={palette.rose} />}
       {/* 약국 성분에는 제품 목록을 달지 않는다 (약사법 제44조·제61조의2) */}
       {isFinderIngredient(i.key) && n > 0 && (
         <Button label={`이 성분이 든 샴푸 ${n}개 보기`} onPress={() => router.push({ pathname: '/shampoos', params: { keys: i.key } })} />

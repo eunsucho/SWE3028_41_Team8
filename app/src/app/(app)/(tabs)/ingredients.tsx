@@ -124,7 +124,7 @@ function Row({ i }: { i: Ingredient }) {
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{i.name}</Text>
         <Text variant="caption" color={color.text.secondary}>
-          {i.kind === 'pharmacy' ? '약국 성분 · 약사에게 물어보세요' : `${i.short}${n ? ` · 샴푸 ${n}개` : ''}`}
+          {i.kind === 'pharmacy' ? '약국 성분이므로 약사에게 물어보세요.' : `${i.short}${n ? ` · 샴푸 ${n}개` : ''}`}
         </Text>
       </View>
       <Text variant="headline" color={color.text.tertiary}>›</Text>

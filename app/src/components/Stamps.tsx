@@ -69,7 +69,7 @@ export function MonthStamps({ month, observations, periods }:
             const tint = tintOf(c.ymd);
             return (
               <Pressable key={c.ymd} disabled={!o} onPress={() => o && openReport(o)} style={[st.cell, tint && { backgroundColor: tint }]}
-                accessibilityLabel={`${c.date.getMonth() + 1}월 ${c.date.getDate()}일${o ? ', 찍은 날' : ''}`}>
+                accessibilityLabel={`${c.date.getMonth() + 1}월 ${c.date.getDate()}일${o ? ', 촬영일' : ''}`}>
                 {o ? <Character type={o.result?.scalp_type} size={34} /> : (
                   <View style={[st.dot, c.ymd === today && st.todayDot]}>
                     <Text variant="micro" color={c.ymd <= today ? color.text.secondary : color.text.tertiary}>{c.date.getDate()}</Text>
@@ -102,7 +102,7 @@ export function StampCalendar({ start, end, observations }: { start: string; end
             const past = c.ymd <= today;
             return (
               <Pressable key={c.ymd} disabled={!o} onPress={() => o && openReport(o)} style={st.cell}
-                accessibilityLabel={`${c.date.getMonth() + 1}월 ${c.date.getDate()}일${o ? ', 찍은 날' : ''}`}>
+                accessibilityLabel={`${c.date.getMonth() + 1}월 ${c.date.getDate()}일${o ? ', 촬영일' : ''}`}>
                 {o ? <Character type={o.result?.scalp_type} size={34} /> : (
                   <View style={[st.dot, past && { backgroundColor: color.bg.muted }, c.ymd === today && st.todayDot]}>
                     <Text variant="micro" color={c.ymd === today ? palette.ink : color.text.tertiary}>{c.date.getDate()}</Text>

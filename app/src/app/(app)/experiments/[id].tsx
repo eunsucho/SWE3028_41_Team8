@@ -322,7 +322,7 @@ function rowLabel(o: Observation, baseline: boolean, comparable: Observation[], 
   if (o.status === 'error') return { text: '실패', tone: color.text.danger };
   if (o.status !== 'done') return { text: '분석 중', tone: color.text.tertiary };
   if (baseline) return { text: '기준', tone: color.text.accent };
-  if (comparable.includes(o)) return { text: '비교에 씀', tone: color.text.primary };
+  if (comparable.includes(o)) return { text: '비교대상', tone: color.text.primary };
   if (excluded.includes(o)) return { text: '감은 시간 달라서 뺐어요', tone: color.text.tertiary };
   return { text: '', tone: color.text.tertiary };
 }

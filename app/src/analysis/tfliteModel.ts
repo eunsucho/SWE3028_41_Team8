@@ -51,7 +51,7 @@ export class TfliteScalpModel implements DeviceModel {
           const url = asset.localUri ?? asset.uri;
           return await loadTensorflowModel({ url }, []);
         } catch (e) {
-          throw new Error(`TFLite 모델(${variant.key})을 불러오지 못했어요 (Expo Go에서는 안 되고 개발용 빌드가 필요): ${(e as Error).message}`);
+          throw new Error(`TFLite 모델(${variant.key})을 불러오지 못했어요 (Expo Go에서 불가, 개발용 빌드가 필요해요): ${(e as Error).message}`);
         }
       })();
       this.loading.set(variant.key, p);

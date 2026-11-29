@@ -126,7 +126,7 @@ function CardBack({ exp, detail, product, focus }: { exp: Experiment; detail: Ex
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs }}>
-        {[['찍은 날', palette.pink], ['지난 날', palette.lavenderStrong], ['남은 날', color.bg.subtle]].map(([l, c]) => (
+        {[['촬영일', palette.pink], ['지난일수', palette.lavenderStrong], ['남은일수', color.bg.subtle]].map(([l, c]) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} />
             <Text variant="micro" color={color.text.secondary}>{l}</Text>

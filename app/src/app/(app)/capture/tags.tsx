@@ -14,13 +14,10 @@ const WASHED = [
   { hours: 48, label: '이틀 이상' },
 ] as const;
 
-const TAGS = ['음주', '수면 부족', '스트레스', '운동', '염색·펌'] as const;
-const NONE = '해당 없음';
 
 export default function Tags() {
   const { uri } = useLocalSearchParams<{ uri: string }>();
   const [washed, setWashed] = useState<number | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // 해보기 기간이면 이 기록은 저장할 때 자동으로 그 해보기에 들어간다 (ADR 0011). 여기서는 알려 주기만 한다
@@ -33,19 +30,14 @@ export default function Tags() {
     }).catch(() => {});
   }, []);
 
-  function toggle(t: string) {
-    if (t === NONE) return setTags(tags.includes(NONE) ? [] : [NONE]);
-    const rest = tags.filter((x) => x !== NONE);
-    setTags(rest.includes(t) ? rest.filter((x) => x !== t) : [...rest, t]);
-  }
 
   async function submit() {
     if (washed == null || !uri) return;
     setBusy(true);
     setError(null);
     try {
-      const obs = await backend.createObservation({ imageUri: uri, washedHoursAgo: washed, tags: tags.filter((t) => t !== NONE) });
-      backend.track('analysis_requested', { washed, tags: tags.length, experiment: Boolean(obs.experiment_id) });
+      const obs = await backend.createObservation({ imageUri: uri, washedHoursAgo: washed, tags: [] });
+      backend.track('analysis_requested', { washed,  experiment: Boolean(obs.experiment_id) });
       router.replace(`/analyzing/${obs.id}`);
     } catch {
       setError('사진을 올리지 못했어요. 인터넷 연결을 확인해 주세요.');
@@ -75,7 +67,7 @@ export default function Tags() {
 
       {running && (
         <Notice>
-          <Text variant="body">{`'${running.product_name || running.title}' 해보기 기록으로 저장돼요.`}</Text>
+          <Text variant="body">{`'${running.product_name || running.title}' 쓰는 기간 기록으로 저장돼요.`}</Text>
         </Notice>
       )}
 
@@ -83,11 +75,6 @@ export default function Tags() {
       <Text variant="body">감은 시간이 비슷한 기록끼리 비교해요.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {WASHED.map((w) => <Chip key={w.hours} label={w.label} selected={washed === w.hours} onPress={() => setWashed(w.hours)} />)}
-      </View>
-      <View style={{ height: space.xs }} />
-      <Text variant="title2">최근 며칠, 해당하는 게 있나요?</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
-        {[...TAGS, NONE].map((t) => <Chip key={t} label={t} selected={tags.includes(t)} onPress={() => toggle(t)} />)}
       </View>
     </Screen>
   );

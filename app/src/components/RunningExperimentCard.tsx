@@ -14,15 +14,15 @@ export function RunningExperimentCard({ exp }: { exp: Experiment }) {
     <Pressable accessibilityRole="button" onPress={() => router.push(`/experiments/${exp.id}`)}>
       <Card tone="accent">
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text variant="caption" color={color.text.accent}>{`진행 중 · ${p.day}일째 / ${p.totalDays}일`}</Text>
+          <Text variant="caption" color={color.text.accent}>{`${p.day}일째 진행중이에요 / ${p.totalDays}일`}</Text>
           <Icon name="chevron-right" size={18} color={color.text.tertiary} />
         </View>
         <Text variant="headline">{exp.title}</Text>
         <Text variant="body">
           {p.finished || (!p.isShootDay && !p.nextShootDate)
-            ? '다 찍었어요. 결과를 확인해 보세요.'
+            ? '촬영이 끝났어요.\n결과를 확인해 보세요.'
             : p.isShootDay
-              ? `오늘은 찍는 날이에요 · 매주 ${formatSchedule(exp.schedule_days)}`
+              ? `오늘은 두피 점검해보는 날이에요! ${formatSchedule(exp.schedule_days)}`
               : p.nextShootDate
                 ? `다음 촬영 ${formatShortDate(p.nextShootDate)} · 매주 ${formatSchedule(exp.schedule_days)}`
                 : `매주 ${formatSchedule(exp.schedule_days)}`}
