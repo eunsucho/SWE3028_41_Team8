@@ -1,31 +1,35 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
+import { SPOT_ART } from '@/capture/spotArt';
+import { SpotGrid } from '@/capture/SpotGuide';
 import { MULTI_SPOT, SPOTS } from '@/capture/spots';
 import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
-import { color, palette, radius } from '@/theme/tokens';
+import { color, palette, radius, space } from '@/theme/tokens';
 
 // Figma 촬영 가이드 v2 (K·G 화면): 한 장에 하나씩, 그림 + 짧은 말. 넘기면서 본다.
 // 촬영은 USB 현미경으로만 한다 (2026-11-22). 3단계 그림 = 팀 현미경 사진 + 배율 조절 링(은색 홈 부분) 회전 화살표
 // 처음 촬영할 때만 나온다 (capture/openCapture.ts). 다시 보기는 마이 탭.
-const SPOT_PAGE = MULTI_SPOT
+// 1단계 자리 그림 = 상세 탭 '자리별 분석'과 같은 머리 일러스트 (Figma 19쪽 촬영 흐름 C0~C2, 11/29)
+type Step = { img?: ImageSourcePropType; spots?: true; title: string; body: string; tags: string[] };
+const SPOT_PAGE: Step = MULTI_SPOT
   ? {
-    img: require('../../../../assets/guide/spot.png'),
+    spots: true,
     title: '머리 다섯 곳을\n차례로 찍어요',
-    body: `${SPOTS.map((s) => s.name).join(', ')} 순서로 찍어요. 몇 곳만 찍어도 괜찮아요.`,
+    body: `${SPOTS.map((s) => s.name).join(', ')} 순서로 찍어요. 정수리 한 곳만 찍는 간편 촬영도 있어요.`,
     tags: ['다섯 곳', '매번 같은 자리'],
   }
   : {
-    img: require('../../../../assets/guide/spot.png'),
+    img: SPOT_ART.crown,
     title: '양쪽 귀를 이은 선의\n한가운데',
     body: '양쪽 귀 꼭대기를 이은 선이 머리 위에서 만나는 곳이에요. 매번 여기를 찍어요.',
     tags: ['정수리', '같은 자리'],
   };
 
-const GUIDE = [
+const GUIDE: Step[] = [
   SPOT_PAGE,
   {
     img: require('../../../../assets/guide/part.png'),
@@ -61,6 +65,7 @@ export default function Guide() {
     if (r.kind === 'picked') router.replace({ pathname: '/capture/tags', params: { uri: r.uri } });
     else if (r.kind === 'denied' || r.kind === 'error') setPickError(PICK_MESSAGE[r.kind]);
   }
+  const { width } = useWindowDimensions();
   const step = GUIDE[i];
   const last = i === GUIDE.length - 1;
 
@@ -77,7 +82,11 @@ export default function Guide() {
           <Button variant="ghost" label="찍어 둔 사진 올리기" icon="image" onPress={upload} />
         </>
       }>
-      <Image source={step.img} style={s.img} resizeMode="cover" accessibilityIgnoresInvertColors />
+      {step.spots ? (
+        <View style={s.spots}><SpotGrid width={width - space.lg * 2} mark="number" /></View>
+      ) : (
+        <Image source={step.img} style={s.img} resizeMode="cover" accessibilityIgnoresInvertColors />
+      )}
       <View style={s.dots}>
         {GUIDE.map((_, n) => <View key={n} style={[s.dot, n === i && s.dotOn]} />)}
       </View>
@@ -92,6 +101,7 @@ export default function Guide() {
 
 const s = StyleSheet.create({
   img: { width: '100%', aspectRatio: 1, borderRadius: radius.xl, backgroundColor: color.bg.muted },
+  spots: { paddingVertical: space.md },
   dots: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.border.default },
   dotOn: { width: 22, backgroundColor: palette.ink },

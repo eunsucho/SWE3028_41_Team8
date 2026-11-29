@@ -4,7 +4,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
@@ -22,8 +22,8 @@ type Props = {
   onPickFromLibrary: () => void;
   /** 앨범 고르기 실패 등 위에서 내려오는 안내 */
   message?: string | null;
-  /** 여러 자리 촬영일 때 지금 찍는 자리 (capture/spots.ts) */
-  spot?: { name: string; hint: string; index: number; total: number };
+  /** 지금 찍는 자리 (capture/spots.ts). total = 이번에 찍을 자리 수(간편 1 · 정밀 5), art = 자리 머리 그림 */
+  spot?: { name: string; hint: string; index: number; total: number; art?: ImageSourcePropType };
 };
 
 export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, spot }: Props) {
@@ -75,13 +75,14 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
           </Pressable>
           {spot && (
             <View style={s.spot}>
+              {spot.art && <Image source={spot.art} style={s.spotArt} accessibilityIgnoresInvertColors />}
               <Text variant="bodyStrong" color="#fff" style={{ fontWeight: '700' }}>{spot.name}</Text>
               <Text variant="caption" color="rgba(255,255,255,0.7)">{spot.hint}</Text>
-              <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+              {spot.total > 1 && <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
                 {Array.from({ length: spot.total }, (_, i) => (
                   <View key={i} style={[s.spotDot, i < spot.index && { backgroundColor: palette.violetSoft }, i === spot.index && { backgroundColor: '#fff', width: 16 }]} />
                 ))}
-              </View>
+              </View>}
             </View>
           )}
           <View style={{ width: 40 }} />
@@ -145,6 +146,7 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
   spot: { alignItems: 'center', gap: 1 },
+  spotArt: { width: 48, height: 48, borderRadius: 12, marginBottom: 4 },
   spotDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, justifyContent: 'center', gap: space.md },

@@ -7,13 +7,25 @@ export const MULTI_SPOT = process.env.EXPO_PUBLIC_MULTI_SPOT !== '0';
 
 export type SpotKey = 'crown' | 'front' | 'left' | 'right' | 'back';
 
-export const SPOTS: { key: SpotKey; name: string; hint: string }[] = [
-  { key: 'crown', name: '정수리', hint: '양쪽 귀를 이은 선의 가운데' },
-  { key: 'front', name: '앞머리', hint: '이마 바로 위, 머리카락이 시작되는 곳' },
-  { key: 'left', name: '왼쪽', hint: '귀 위로 손가락 두 마디' },
-  { key: 'right', name: '오른쪽', hint: '귀 위로 손가락 두 마디' },
-  { key: 'back', name: '뒤통수', hint: '목덜미 위, 머리가 시작하는 곳' },
+/** hint = 촬영 화면 위 짧은 안내, guide = 자리 안내 화면(capture/spot.tsx) 설명 문장 */
+export const SPOTS: { key: SpotKey; name: string; hint: string; guide: string }[] = [
+  { key: 'crown', name: '정수리', hint: '양쪽 귀를 이은 선의 가운데', guide: '양쪽 귀 꼭대기를 이은 선의 한가운데에 현미경을 대 주세요.' },
+  { key: 'front', name: '앞머리', hint: '이마 바로 위, 머리카락이 시작되는 곳', guide: '이마 바로 위, 머리카락이 시작되는 곳에 현미경을 대 주세요.' },
+  { key: 'left', name: '왼쪽', hint: '귀 위로 손가락 두 마디', guide: '왼쪽 귀 위로 손가락 두 마디만큼 올라간 곳에 현미경을 대 주세요.' },
+  { key: 'right', name: '오른쪽', hint: '귀 위로 손가락 두 마디', guide: '오른쪽 귀 위로 손가락 두 마디만큼 올라간 곳에 현미경을 대 주세요.' },
+  { key: 'back', name: '뒤통수', hint: '목덜미 위, 머리가 시작하는 곳', guide: '목덜미 위, 머리카락이 시작되는 곳에 현미경을 대 주세요.' },
 ];
+
+/** 촬영 방법 (촬영 흐름 C0, Figma 19쪽 380:73). quick = 정수리 한 곳, full = 다섯 곳. 저장은 둘 다 정수리 한 장 */
+export type CaptureMode = 'quick' | 'full';
+export const isCaptureMode = (v: unknown): v is CaptureMode => v === 'quick' || v === 'full';
+
+/** "앞머리" → "앞머리를", "왼쪽" → "왼쪽을" (받침 따라 을/를) */
+export function withObject(word: string) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  const batchim = code >= 0 && code <= 11171 && code % 28 !== 0;
+  return `${word}${batchim ? '을' : '를'}`;
+}
 
 const COUNT_WORD = ['', '한', '두', '세', '네', '다섯'];
 /** 1 → "한 곳" */
