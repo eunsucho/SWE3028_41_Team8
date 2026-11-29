@@ -5,8 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { openCapture } from '@/capture/openCapture';
 import { Icon } from '@/components/Icon';
 import { ScalpThumb } from '@/components/ScalpImage';
-import { MonthStamps } from '@/components/Stamps';
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { Button, Card, NavBar, Screen, Text } from '@/components/ui';
 import { insightSentence, tagInsights } from '@/domain/insights';
 import { backend, type Experiment, type Observation } from '@/data';
 import { experimentProgress, isOpenEnded, toLocalDateString } from '@/domain/experiment';
@@ -66,11 +65,13 @@ function Row({ o, list, onTint }: { o: Observation; list: Observation[]; onTint?
   );
 }
 
-/** 기록 탭 (2026-11-25): 한 달 도장 달력(바꾼 기간은 칸을 칠함) → 바꾼 기간별로 묶은 기록 → 태그 경향 */
-export default function History() {
+/**
+ * 전체 촬영 기록 (마이 › 전체 촬영 기록 보기, 홈 월별 변화 › 전체). 11/29 기록 탭이 상세 탭으로 바뀌면서 탭에서 빠짐,
+ * 한 달 달력은 홈으로 옮김 (Figma 19번). 바꾼 기간별로 묶은 기록 → 태그 경향
+ */
+export default function Records() {
   const [list, setList] = useState<Observation[] | null>(null);
   const [exps, setExps] = useState<Experiment[]>([]);
-  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
 
   useFocusEffect(
     useCallback(() => {
@@ -82,11 +83,7 @@ export default function History() {
   // 끝을 정하지 않은 기간(쓰는 중)은 오늘까지만 칠한다
   const today = toLocalDateString(new Date());
   const endOf = (e: Experiment) => (isOpenEnded(e.end_at) ? today : e.end_at);
-  const periods = exps.map((e) => ({ start: e.start_at, end: endOf(e), tint: tintOf(e) }));
-  const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
-  const inMonth = exps.filter((e) => e.start_at.slice(0, 7) <= monthKey && monthKey <= endOf(e).slice(0, 7));
   const doneCount = (list ?? []).filter((o) => o.status === 'done').length;
-  const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
 
   // 최근 순으로, 같은 제품을 쓴 기간의 기록은 한 덩어리로
   const sections: { exp: Experiment | null; items: Observation[] }[] = [];
@@ -98,24 +95,9 @@ export default function History() {
   }
 
   return (
-    <Screen>
-      <Text variant="title1" style={{ marginTop: space.md }}>기록</Text>
-      {list && <Text variant="body" style={{ marginTop: -space.sm }}>{`지금까지 ${list.length}번 찍었어요`}</Text>}
+    <Screen header={<NavBar title="전체 촬영 기록" onLeading={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
+      {list && <Text variant="body">{`지금까지 ${list.length}번 찍었어요`}</Text>}
 
-      <View style={s.monthHead}>
-        <Text variant="headline">{`${month.getFullYear()}년 ${month.getMonth() + 1}월`}</Text>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <Pressable onPress={() => shift(-1)} hitSlop={10} accessibilityRole="button" accessibilityLabel="지난달"><Icon name="chevron-left" size={20} color={color.text.secondary} /></Pressable>
-          <Pressable onPress={() => shift(1)} hitSlop={10} accessibilityRole="button" accessibilityLabel="다음 달"><Icon name="chevron-right" size={20} color={color.text.secondary} /></Pressable>
-        </View>
-      </View>
-      <MonthStamps month={month} observations={list ?? []} periods={periods} />
-      {inMonth.map((e) => (
-        <View key={e.id} style={s.legend}>
-          <View style={[s.swatch, { backgroundColor: tintOf(e) }]} />
-          <Text variant="caption" color={color.text.secondary}>{`${ro(e.product_name || e.title)} 쓴 기간`}</Text>
-        </View>
-      ))}
       {doneCount >= 2 && (
         <Button variant="secondary" label="겹쳐서 비교하기" onPress={() => router.push('/compare')} />
       )}
@@ -150,9 +132,6 @@ export default function History() {
 }
 
 const s = StyleSheet.create({
-  monthHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.xs },
-  legend: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -space.xs },
-  swatch: { width: 12, height: 12, borderRadius: 3 },
   band: { borderRadius: radius.lg, padding: space.sm, gap: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.xs, borderRadius: radius.md },
   rowOnTint: { backgroundColor: '#FFFFFF' },

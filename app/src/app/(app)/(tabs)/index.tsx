@@ -8,18 +8,21 @@ import { openCapture } from '@/capture/openCapture';
 import { LivelyCharacter } from '@/components/Art';
 import { ChangeCard } from '@/components/home/ChangeCard';
 import { HomeHero } from '@/components/home/HomeHero';
-import { StepCards } from '@/components/home/StepCards';
+import { MonthCard } from '@/components/home/MonthCard';
+import { MonthlyChangeCard } from '@/components/home/MonthlyChangeCard';
 import { SymptomCard } from '@/components/home/SymptomCard';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { useCatalogVersion } from '@/data/catalog';
+import { chartSymptom } from '@/domain/detail';
 import { symptomDegrees, symptomSteps } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 /**
- * 홈 = 지금 내 두피 (Figma 16번 X1 v5, 2026-11-25):
- * 보라 구간(유형·오늘 상태·이번 주 7칸) → 오늘 두피(증상 막대·지난번 대비 ±) → 해보기 카드 → 단계 안내.
- * 지난 기록·바꾼 기간은 기록 탭.
+ * 홈 = 지금 상태 + 월별 변화 (Figma 19번 H1, 2026-11-29. 측정 기준 = 한 달):
+ * 보라 구간(유형·오늘 한 줄·캐릭터) → 오늘 두피(증상 막대·지난번 대비 ±) → 쓰는 제품(그림)
+ * → 월별 변화(한 달 평균 꺾은선) → 한 달 달력(바꾼 기간·이번 주/달 횟수). 단계 안내는 상세 탭으로 옮김.
+ * 순서는 11/29 피드백으로 시안에서 바꿈 (쓰는 제품을 위로, 달력을 맨 아래로).
  */
 export default function Home() {
   const [list, setList] = useState<Observation[] | null>(null);
@@ -28,7 +31,7 @@ export default function Home() {
 
   useFocusEffect(
     useCallback(() => {
-      backend.listObservations(50).then(setList).catch(() => setList([]));
+      backend.listObservations(150).then(setList).catch(() => setList([]));
       backend.listExperiments().then(setExps).catch(() => {});
     }, []),
   );
@@ -64,16 +67,15 @@ export default function Home() {
   const steps = prev ? symptomSteps(symptomDegrees(prev.result), deg) : {};
 
   const running = exps.find((e) => e.status === 'running') ?? null;
-  // 촬영 요일을 정하지 않으므로(11/29) 이번 주 줄에 다음 촬영일 표시는 없다
-  const nextShoot: string | null = null;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.bg.canvas }} contentContainerStyle={{ paddingBottom: space.xl }}>
-      <HomeHero type={type} deg={deg} observations={done} nextShoot={nextShoot} />
+    <ScrollView style={{ flex: 1, backgroundColor: color.bg.subtle }} contentContainerStyle={{ paddingBottom: space.xl }}>
+      <HomeHero type={type} deg={deg} />
       <View style={s.body}>
-        <SymptomCard deg={deg} steps={steps} onPress={() => router.push(`/report/${latest.id}`)} />
+        <SymptomCard deg={deg} steps={steps} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
         <ChangeCard running={running} />
-        <StepCards experiments={exps} scalpType={type} />
+        <MonthlyChangeCard observations={done} symptom={chartSymptom(deg, type)} />
+        <MonthCard observations={list ?? []} experiments={exps} />
       </View>
     </ScrollView>
   );
@@ -81,5 +83,5 @@ export default function Home() {
 
 const s = StyleSheet.create({
   firstHero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
-  body: { paddingHorizontal: space.lg, paddingTop: 20, gap: 20 },
+  body: { paddingHorizontal: space.lg, paddingTop: 16, gap: 14 },
 });

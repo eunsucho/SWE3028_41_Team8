@@ -25,7 +25,12 @@ function openStep(k: StepKey) {
   else router.push(`/step/${k}`);
 }
 
-export function StepCards({ experiments, scalpType }: { experiments: Experiment[]; scalpType: ScalpType | null }) {
+/**
+ * "이렇게 하나씩 해봐요" 단계 카드 (11/29부터 상세 탭, Figma 19번 D1).
+ * severity(가장 높은 증상 단계 0~3)가 관리 필요(2)면 약국, 집중 관리(3)면 피부과 카드를 색칠하고 '권해요'.
+ */
+export function StepCards({ experiments, scalpType, title, sub, severity = null }:
+  { experiments: Experiment[]; scalpType: ScalpType | null; title?: string; sub?: string; severity?: number | null }) {
   const running = experiments.find((e) => e.status === 'running') ?? null;
   const past = experiments.filter((e) => e.status !== 'running');
   const rec = recommendFor(scalpType);
@@ -36,8 +41,8 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ gap: 2 }}>
-        <Text variant="title2">증상에 맞춰 단계별 행동을 알려드려요</Text>
-        <Text variant="body">{scalpType && !nowStep ? rec.message : '4주동안 실천해보고 나아지지 않으면 다음 단계로 넘어가요.'}</Text>
+        <Text variant="title2">{title ?? '증상에 맞춰 단계별 행동을 알려드려요'}</Text>
+        <Text variant="body">{sub ?? (scalpType && !nowStep ? rec.message : '4주동안 실천해보고 나아지지 않으면 다음 단계로 넘어가요.')}</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }}
         contentContainerStyle={{ paddingHorizontal: space.lg, gap: GAP }}
@@ -45,15 +50,18 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
         {STEPS.map((st, i) => {
           const now = st.key === nowStep || (!nowStep && i === currentIndex);
           const done = doneSteps.has(st.key) && st.key !== nowStep;
-          const status = st.key === nowStep ? '하는 중' : done ? '해봤어요' : st.key === 'clinic' ? '필요시' : '다음';
+          const urge = (severity ?? 0) >= 3 ? 'clinic' : (severity ?? 0) >= 2 ? 'pharmacy' : null;
+          const urged = st.key === urge && st.key !== nowStep;
+          const status = st.key === nowStep ? '하는 중' : urged ? '권해요' : done ? '해봤어요' : st.key === 'clinic' ? '필요시' : '다음';
           return (
             <Pressable key={st.key} onPress={() => openStep(st.key)} accessibilityRole="button" accessibilityLabel={`${i + 1}단계 ${st.title}, ${status}`}
-              style={[s.card, now && s.now]}>
+              style={[s.card, now && s.now, urged && (urge === 'clinic' ? s.urgeClinic : s.urgePharmacy)]}>
               <Illustration name={st.art} size={58} style={{ alignSelf: 'center' }} />
               <Text variant="micro" color={now ? palette.violet : color.text.primary}>{`${i + 1}단계 ${st.title}`}</Text>
               <Text variant="bodyStrong" numberOfLines={1}>{st.desc}</Text>
               <View style={{ marginTop: 4 }}>
-                <Pill label={status} bg={st.key === nowStep ? palette.violet : color.bg.subtle} fg={st.key === nowStep ? '#FFFFFF' : color.text.secondary} />
+                <Pill label={status} bg={st.key === nowStep ? palette.violet : urged ? (urge === 'clinic' ? palette.rose : palette.yellowText) : color.bg.subtle}
+                  fg={st.key === nowStep || urged ? '#FFFFFF' : color.text.secondary} />
               </View>
             </Pressable>
           );
@@ -66,4 +74,6 @@ export function StepCards({ experiments, scalpType }: { experiments: Experiment[
 const s = StyleSheet.create({
   card: { width: CARD_W, borderRadius: radius.lg, borderWidth: 1, borderColor: color.border.default, padding: 10, gap: 2, backgroundColor: '#FFFFFF' },
   now: { backgroundColor: palette.lavender, borderColor: palette.violetSoft, borderWidth: 2 },
+  urgePharmacy: { backgroundColor: palette.yellowSubtle, borderColor: palette.yellow, borderWidth: 2 },
+  urgeClinic: { backgroundColor: palette.pinkSubtle, borderColor: palette.pink, borderWidth: 2 },
 });

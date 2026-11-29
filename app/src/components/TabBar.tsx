@@ -8,9 +8,9 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './ui';
 
 // 홈 · 기록 · [카메라] · 성분 · 마이 (2026-11-25). 해보기 탭은 없애고 홈(진행 중 카드)·기록(지난 기간)으로 나눴다.
-const TABS: { name: string; href: '/' | '/history' | '/ingredients' | '/my'; label: string; icon: IconName }[] = [
+const TABS: { name: string; href: '/' | '/detail' | '/ingredients' | '/my'; label: string; icon: IconName }[] = [
   { name: 'index', href: '/', label: '홈', icon: 'home' },
-  { name: 'history', href: '/history', label: '기록', icon: 'history' },
+  { name: 'detail', href: '/detail', label: '상세', icon: 'record' },
   { name: 'ingredients', href: '/ingredients', label: '성분', icon: 'drop' },
   { name: 'my', href: '/my', label: '마이', icon: 'my' },
 ];

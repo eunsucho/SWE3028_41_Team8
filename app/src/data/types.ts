@@ -20,6 +20,8 @@ export type Observation = {
   prev_observation_id: string | null;
   changes: Partial<Record<string, Change>>;
   condition_match: boolean | null;
+  /** 찍은 자리 (DB 기본값 'crown'). 지금은 정수리만 저장한다 (capture/spots.ts) */
+  site?: string | null;
 };
 
 export type Session = { userId: string; email: string | null; accessToken: string };

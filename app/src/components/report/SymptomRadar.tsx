@@ -37,7 +37,7 @@ function poly(rs: number[]) {
  * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지, 바깥쪽일수록 증상이 많아요. 안쪽 선 = 주의·관리 필요·집중 관리 경계(정도 1·2·3).
  * 채운 모양 = 오늘, 점선 = 비교 기록(지난번/처음). 변화 말은 흔들림 기준을 넘을 때만.
  */
-export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: SymptomScores; prev?: SymptomScores; prevLabel?: string }) {
+export function SymptomRadar({ deg, prev, prevLabel = '지난번', compact = false }: { deg: SymptomScores; prev?: SymptomScores; prevLabel?: string; compact?: boolean }) {
   const now = SYMPTOMS.map((sy) => radiusOf(deg[sy.key]));
   const before = prev ? SYMPTOMS.map((sy) => radiusOf(prev[sy.key])) : null;
   const a11y = SYMPTOMS.map((sy) => {
@@ -50,7 +50,7 @@ export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: Symp
 
   return (
     <View style={{ alignItems: 'center' }} accessible accessibilityLabel={a11y}>
-      <Svg width="100%" height={undefined} viewBox={`0 0 ${VW} ${VH}`} style={{ maxWidth: 400, aspectRatio: VW / VH }}>
+      <Svg width="100%" height={undefined} viewBox={`0 0 ${VW} ${VH}`} style={{ maxWidth: compact ? 260 : 400, aspectRatio: VW / VH }}>
         {[1, 2, 3].map((lv) => (
           <Polygon key={lv} points={poly(SYMPTOMS.map(() => radiusOf(lv)))} fill={lv === 3 ? palette.lavender : 'none'}
             stroke={color.border.default} strokeWidth={1} />
@@ -74,6 +74,10 @@ export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: Symp
           const x = anchor === 'start' ? p.x - 14 : anchor === 'end' ? p.x + 14 : p.x;
           const y = i === 0 ? p.y - 6 : p.y;
           return (
+            compact ? (
+              <SvgText key={sy.key} x={x} y={y + 5} textAnchor={anchor} fontSize={14} fontWeight="700"
+                fill={ch && ch.tone !== 'same' ? (ch.tone === 'better' ? palette.violet : palette.rose) : palette.ink}>{sy.label}</SvgText>
+            ) : (
             <SvgText key={sy.key} x={x} y={y} textAnchor={anchor} fontSize={13} fontWeight="700" fill={palette.ink}>
               <TSpan x={x}>{sy.label}</TSpan>
               <TSpan x={x} dy={16} fontSize={12} fontWeight="600" fill={palette.ink}>{v == null ? '—' : LEVEL_WORD[degreeLevel(v)]}</TSpan>
@@ -81,14 +85,15 @@ export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: Symp
                 <TSpan x={x} dy={15} fontSize={11} fontWeight="700" fill={ch.tone === 'better' ? palette.violet : palette.rose}>{ch.word}</TSpan>
               )}
             </SvgText>
+            )
           );
         })}
       </Svg>
-      <View style={{ flexDirection: 'row', gap: 14, marginTop: -4 }}>
+      {!compact && <View style={{ flexDirection: 'row', gap: 14, marginTop: -4 }}>
         <Legend swatch={<View style={{ width: 14, height: 10, borderRadius: 3, backgroundColor: palette.violet, opacity: 0.6 }} />} label="오늘" />
         {prev && <Legend swatch={<View style={{ width: 14, height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: color.text.secondary }} />} label={prevLabel} />}
         <Text variant="micro">바깥쪽일수록 증상이 많아요</Text>
-      </View>
+      </View>}
     </View>
   );
 }

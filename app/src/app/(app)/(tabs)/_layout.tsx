@@ -8,7 +8,7 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar state={props.state} />}>
       <Tabs.Screen name="index" options={{ title: '홈' }} />
-      <Tabs.Screen name="history" options={{ title: '기록' }} />
+      <Tabs.Screen name="detail" options={{ title: '상세' }} />
       <Tabs.Screen name="ingredients" options={{ title: '성분' }} />
       <Tabs.Screen name="my" options={{ title: '마이' }} />
     </Tabs>
