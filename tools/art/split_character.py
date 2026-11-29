@@ -4,17 +4,25 @@
 - body.png : 몸통·눈·입만 (머리카락 지움)
 - tuft.png : 가운데 머리카락 한 가닥, 흰색 (앱에서 tintColor로 색을 입히고 회전해서 여러 가닥으로 쓴다)
 
-    py -m pip install pillow numpy
+    py -m pip install pillow numpy scipy
     py split_character.py
+
+아래 좌표·두께는 400px 그림 기준이라 normal.png를 400px로 줄여서 나누고,
+나눈 두 장은 upscale_flat.py로 4배(1600px) 키워 저장한다 (큰 화면에서 깨지지 않게).
 """
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
+from scipy import ndimage
+
+from upscale_flat import upscale
+
+SCALE = 4
 
 CHAR = Path(__file__).resolve().parents[2] / "app" / "assets" / "char"
 
-src = np.asarray(Image.open(CHAR / "normal.png").convert("RGBA")).astype(np.int16)
+src = np.asarray(Image.open(CHAR / "normal.png").convert("RGBA").resize((400, 400), Image.Resampling.LANCZOS)).astype(np.int16)
 rgb, alpha = src[..., :3], src[..., 3]
 dark = (rgb.max(-1) < 90) & (alpha > 0)
 white = (rgb.min(-1) > 200) & (alpha > 0)
@@ -30,6 +38,9 @@ keep &= ~(edge & (rgb.max(-1) >= 170))  # 머리카락 색이 진한 경계 픽�
 body[~keep] = 0
 edge &= keep
 body[edge, :3] = 23  # 경계는 몸통 색(#17151C 근처)으로
+# 머리카락이 없는 얼굴 쪽(눈·입)은 원본 픽셀을 그대로 쓴다. 위 처리를 거치면 눈 가장자리에 구멍·울퉁불퉁함이 생겨 키우면 보인다
+face = ndimage.binary_fill_holes(body[..., 3] > 0) & (ys > 220)
+body[face] = src[face]
 
 # 머리 윗선 다시 긋기: 머리카락이 덮고 있던 구간은 윗선이 들쭉날쭉하고 머리카락 색이 섞여 있다.
 # 머리카락이 닿지 않은 양옆 기둥에서 윗선 높이(소수점까지)를 재고, 곡선으로 맞춰 가운데 구간을 매끈하게 다시 칠한다
@@ -72,4 +83,6 @@ tuft = np.zeros_like(src)
 tuft[..., :3] = 255
 tuft[..., 3] = tuft_a
 Image.fromarray(tuft.astype(np.uint8)).save(CHAR / "tuft.png")
+upscale(CHAR / "body.png", SCALE)
+upscale(CHAR / "tuft.png", SCALE)
 print("body.png, tuft.png 저장. 가닥 x", x0, x1, "아래 끝 y", low)
