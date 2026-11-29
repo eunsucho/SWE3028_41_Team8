@@ -85,18 +85,6 @@ export default function IngredientsTab() {
             </>
           )}
 
-          <Text variant="headline">조심하면 좋은 성분</Text>
-          <Text variant="caption" color={color.text.secondary} style={{ marginTop: -space.sm }}>민감한 두피라면 피하는 게 좋아요</Text>
-          {allIngredients().filter((i) => i.kind === 'caution').slice(0, 3).map((i) => (
-            <Pressable key={i.key} onPress={() => router.push(`/ingredient/${i.key}`)} style={s.caution} accessibilityRole="button">
-              <View style={s.bang}><Text variant="label" color={palette.rose} style={{ fontWeight: '700' }}>!</Text></View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="bodyStrong">{i.name}</Text>
-                <Text variant="caption" color={color.text.secondary}>{i.short}</Text>
-              </View>
-              <Text variant="micro" color={color.text.tertiary}>{`샴푸 ${productCount(i.key)}개`}</Text>
-            </Pressable>
-          ))}
           <SectionGap />
         </>
       )}
@@ -111,6 +99,24 @@ export default function IngredientsTab() {
       </ScrollView>
       {list.map((i) => <Row key={i.key} i={i} />)}
       {list.length === 0 && <Text>찾는 성분이 아직 사전에 없어요.</Text>}
+
+      {!q && (
+        <>
+          <SectionGap />
+          <Text variant="headline">조심하면 좋은 성분</Text>
+          <Text variant="caption" style={{ marginTop: -space.sm }}>두피가 예민하다면 전성분에서 확인해 보세요</Text>
+          {allIngredients().filter((i) => i.kind === 'caution').slice(0, 3).map((i) => (
+            <Pressable key={i.key} onPress={() => router.push(`/ingredient/${i.key}`)} style={s.caution} accessibilityRole="button">
+              <View style={s.bang}><Text variant="label" color={palette.rose} style={{ fontWeight: '700' }}>!</Text></View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="bodyStrong">{i.name}</Text>
+                <Text variant="caption" color={color.text.secondary}>{i.short}</Text>
+              </View>
+              <Text variant="micro" color={color.text.tertiary}>{`샴푸 ${productCount(i.key)}개`}</Text>
+            </Pressable>
+          ))}
+        </>
+      )}
     </Screen>
   );
 }
