@@ -8,6 +8,7 @@ import { CharacterStage } from '@/components/SpotCharacter';
 import { Button, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
 import { washedLabel } from '@/domain/format';
+import { useSession } from '@/state/session';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 // 서버가 오래 답이 없으면 무한 대기 대신 다시 시도를 보여준다
@@ -36,6 +37,8 @@ export default function Analyzing() {
   // 다시 시도 직후엔 저장된 옛 'error'를 읽을 수 있어 잠깐 직접 읽기 결과를 무시한다
   const pollPausedUntil = useRef(0);
   const [hair, setHair] = useState(1);
+  // 미용실 모드면 분석 뒤 결과 + 손님에게 보내기(S2)로 (ADR 0014)
+  const salonMode = Boolean(useSession().profile?.salon_name);
 
   useEffect(() => {
     if (!id) return;
@@ -63,14 +66,14 @@ export default function Analyzing() {
       const id = obs.id;
       // 첫 기록(직전 기록 없음, 해보기 밖)이면 첫 체험 v3: 유형 공개 → 고민 → 샴푸 → 궁합 (ADR 0013)
       const first = !obs.prev_observation_id && !obs.experiment_id;
-      const t = setTimeout(() => router.replace(first ? `/onboarding/result/${id}` : `/report/${id}`), DONE_PAUSE_MS);
+      const t = setTimeout(() => router.replace(salonMode ? `/salon/send/${id}` : first ? `/onboarding/result/${id}` : `/report/${id}`), DONE_PAUSE_MS);
       return () => clearTimeout(t);
     }
     if (obs?.status === 'error') backend.track('analysis_error', { code: obs.error_code });
     if (obs?.status !== 'uploaded') return;
     const t = setTimeout(() => setTimedOut(true), NOT_STARTED_MS);
     return () => clearTimeout(t);
-  }, [obs?.status, obs?.id, obs?.error_code, obs?.prev_observation_id, obs?.experiment_id, startedAt]);
+  }, [obs?.status, obs?.id, obs?.error_code, obs?.prev_observation_id, obs?.experiment_id, startedAt, salonMode]);
 
   const failed = obs?.status === 'error' || timedOut;
   const finished = obs?.status === 'done';

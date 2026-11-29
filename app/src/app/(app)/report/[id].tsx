@@ -17,10 +17,12 @@ import { ITEM_LABEL, type ItemKey } from '@/domain/items';
 import { describeTrust } from '@/domain/report';
 import { TYPE_NAME, typeDegrees } from '@/domain/scalpDegree';
 import { isNoticeable, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
+import { useSession } from '@/state/session';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 /** 촬영 결과 (2026-11-24 개편): 결론 + 지난번→오늘 캐릭터 → 증상 다섯 가지 → 자리별 사진 → 다음 할 일 */
 export default function Report() {
+  const { profile } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [obs, setObs] = useState<Observation | null>(null);
   const [showHeat, setShowHeat] = useState(true);
@@ -75,7 +77,12 @@ export default function Report() {
   const focusLabel = recommendFor(r.scalp_type).focus.map((k) => SYMPTOM[k].label).join('·');
   return (
     <Screen
-      footer={<Button label="확인" onPress={() => router.replace('/')} />}>
+      footer={profile?.salon_name ? (
+        <>
+          <Button label="손님에게 보내기" onPress={() => router.push(`/salon/send/${obs.id}`)} />
+          <Button variant="ghost" label="확인" onPress={() => router.replace('/')} />
+        </>
+      ) : <Button label="확인" onPress={() => router.replace('/')} />}>
       {/* 맨 위 (시안 A2): 결론 한 문장 + 지난번 → 오늘 캐릭터 */}
       <View style={s.hero}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

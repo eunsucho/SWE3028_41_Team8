@@ -12,7 +12,7 @@ import { parseAuthUrl } from '@/domain/authUrl';
 import { addDays, BASELINE_LOOKBACK_DAYS, parseLocalDate, pickBaseline, toLocalDateString } from '@/domain/experiment';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
 import type { CatalogRows } from './catalog';
-import type { Backend, Experiment, NewObservation, Observation, Profile, Session } from './types';
+import type { Backend, Experiment, NewObservation, Observation, Profile, ReportShare, SalonClient, SalonClientRow, Session } from './types';
 
 const BUCKET = 'scalp';
 // 분석 위치: device(기본, 폰 안) | server(예비, FastAPI 모델 서버). docs/adr/0008
@@ -164,7 +164,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
 
     async getProfile() {
-      const { data, error } = await sb.from('profiles').select('id, nickname, concerns, consent').maybeSingle();
+      const { data, error } = await sb.from('profiles').select('id, nickname, concerns, consent, salon_name, designer_name').maybeSingle();
       if (error) throw error;
       return data as Profile | null;
     },
@@ -251,6 +251,54 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         }
       }
       return null;
+    },
+
+    async listSalonClients() {
+      const [clients, visits] = await Promise.all([
+        sb.from('salon_clients').select('id, phone, name, consent_at, created_at'),
+        sb.from('observations').select('client_id, created_at').not('client_id', 'is', null).eq('status', 'done'),
+      ]);
+      if (clients.error) throw clients.error;
+      if (visits.error) throw visits.error;
+      const by = new Map<string, { n: number; last: string | null }>();
+      for (const v of (visits.data ?? []) as { client_id: string; created_at: string }[]) {
+        const cur = by.get(v.client_id) ?? { n: 0, last: null };
+        by.set(v.client_id, { n: cur.n + 1, last: !cur.last || v.created_at > cur.last ? v.created_at : cur.last });
+      }
+      const rows: SalonClientRow[] = ((clients.data ?? []) as SalonClient[]).map((c) => ({
+        ...c, visits: by.get(c.id)?.n ?? 0, last_visit_at: by.get(c.id)?.last ?? null,
+      }));
+      return rows.sort((a, b) => (b.last_visit_at ?? b.created_at).localeCompare(a.last_visit_at ?? a.created_at));
+    },
+
+    async getSalonClient(id) {
+      const { data: client, error } = await sb.from('salon_clients').select('id, phone, name, consent_at, created_at').eq('id', id).maybeSingle();
+      if (error) throw error;
+      if (!client) return null;
+      const obs = await sb.from('observations').select('*').eq('client_id', id).eq('status', 'done').order('created_at', { ascending: true }).limit(50);
+      if (obs.error) throw obs.error;
+      const observations = (obs.data ?? []) as Observation[];
+      const ids = observations.map((o) => o.id);
+      let shareRows: ReportShare[] = [];
+      if (ids.length) {
+        const sr = await sb.from('report_shares').select('token, observation_id, designer_note, next_visit_on, created_at, open_count')
+          .in('observation_id', ids).is('revoked_at', null).order('created_at', { ascending: false });
+        if (sr.error) throw sr.error;
+        shareRows = (sr.data ?? []) as ReportShare[];
+      }
+      return { client: client as SalonClient, observations, shares: shareRows };
+    },
+
+    async sendSalonReport(input) {
+      const { data, error } = await sb.rpc('send_salon_report', {
+        p_observation: input.observationId,
+        p_phone: input.phone,
+        p_name: input.name,
+        p_note: input.note,
+        p_next_visit: input.nextVisitOn,
+      });
+      if (error) throw new Error(error.message);
+      return data as string;
     },
 
     async deleteObservation(id) {

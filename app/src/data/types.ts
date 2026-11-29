@@ -20,6 +20,8 @@ export type Observation = {
   prev_observation_id: string | null;
   changes: Partial<Record<string, Change>>;
   condition_match: boolean | null;
+  /** 미용실 모드에서 이 기록을 묶은 손님 (ADR 0014). 개인 기록은 null */
+  client_id?: string | null;
 };
 
 export type Session = { userId: string; email: string | null; accessToken: string };
@@ -33,7 +35,44 @@ export type Consent = {
   agreed_at: string;
 };
 
-export type Profile = { id: string; nickname: string | null; concerns: string[]; consent: Partial<Consent> };
+export type Profile = {
+  id: string;
+  nickname: string | null;
+  concerns: string[];
+  consent: Partial<Consent>;
+  /** 있으면 미용실 모드 (ADR 0014) */
+  salon_name?: string | null;
+  designer_name?: string | null;
+};
+
+// ───────────── 미용실 모드 (ADR 0014, 인계 docs/handoff-salon.md) ─────────────
+
+/** salon_clients 한 행. 전화번호는 숫자만 */
+export type SalonClient = { id: string; phone: string; name: string | null; consent_at: string | null; created_at: string };
+
+/** S1 손님 목록 한 줄 */
+export type SalonClientRow = SalonClient & { visits: number; last_visit_at: string | null };
+
+/** 손님에게 보낸 링크 (report_shares 일부) */
+export type ReportShare = {
+  token: string;
+  observation_id: string;
+  designer_note: string | null;
+  next_visit_on: string | null;
+  created_at: string;
+  open_count: number;
+};
+
+/** S1 손님 화면: 손님 + 그 손님 완료 기록(오래된 순) + 보낸 링크(최근 순) */
+export type SalonClientDetail = { client: SalonClient; observations: Observation[]; shares: ReportShare[] };
+
+export type SalonSendInput = {
+  observationId: string;
+  phone: string; // 숫자만
+  name: string | null;
+  note: string | null;
+  nextVisitOn: string | null; // YYYY-MM-DD
+};
 
 export type NewObservation = {
   imageUri: string;
@@ -114,6 +153,13 @@ export interface Backend {
 
   /** 성분·제품·유형별 추천 (Supabase 카탈로그 표, 로그인 없이도 읽힌다) */
   getCatalog(): Promise<CatalogRows>;
+
+  /** 미용실 모드: 내 손님 전체 (방문 수·마지막 방문 포함, 최근 방문 순) */
+  listSalonClients(): Promise<SalonClientRow[]>;
+  getSalonClient(id: string): Promise<SalonClientDetail | null>;
+  /** 손님 저장(전화번호 기준, 동의 시각) → 기록 묶기 → 리포트 링크. 링크 토큰을 돌려준다.
+   *  실패 메시지: login_required · phone_invalid · note_too_long · observation_not_found · salon_name_required */
+  sendSalonReport(input: SalonSendInput): Promise<string>;
 
   /** 사용성 테스트용 행동 기록. 실패해도 앱 흐름은 막지 않는다 */
   track(name: string, props?: Record<string, string | number | boolean | null>): void;

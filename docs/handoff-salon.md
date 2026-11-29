@@ -18,6 +18,7 @@
 | --- | --- |
 | `ui` | 기본. push하면 Expo 미리보기 업데이트(preview 채널)가 자동으로 나가서 팀원 폰에 바로 반영됨 |
 | `feature/salon-web-report` | **이 작업.** `ui`(bb68bd9) 위 커밋 5개. 아직 `ui`에 안 합침, PR 없음 |
+| `feature/salon-module` | **미용사 모듈(S1·S2).** `feature/salon-web-report`(cd22880) 위. 커밋 전 |
 | `ui-polish` | 문구 정리 + 샴푸 찾기. 이미 `ui`에 합쳐짐 (지금 `ui` = `ui-polish`) |
 
 커밋 규칙(사용자 요청): 작성자 `eunsucho <eunsucho@unc.edu>`, **Co-Authored-By·Claude-Session 줄 넣지 않음**. `ui`에 바로 올리지 말고 작업 브랜치 → 확인 → 합치기.
@@ -62,25 +63,26 @@
 1. **웹 배포**: 첫 배포는 업로드 단계에서 실패("CDN firewall has aborted the upload with Bad Gateway"). 원인으로 보이는 .tflite를 웹 빌드에서 빼고(`30ee40c`) 다시 push해서 재배포가 돌았음 → expo.dev → dupilog → Workflows에서 "웹 리포트 올리기" 결과 확인. 또 실패하면 로그의 Deploy 단계를 볼 것. Hosting 서브도메인을 처음 한 번 정해야 할 수도 있음
 2. 배포 주소가 정해지면 S2에서 만드는 링크 주소(`https://<주소>/r/<토큰>`)에 그 값을 써야 함 (아직 앱에 없음 → 아래 S2)
 
-## 남은 일 (S1·S2, 문자는 빼고)
+## S1·S2 (브랜치 `feature/salon-module`, 문자 업체 연결은 빼고)
 
-여기까지 설계만 하고 코드는 아직 안 씀.
+### 데이터 계층
+- `types.ts`: `Profile.salon_name·designer_name`, `Observation.client_id`, `SalonClient`·`SalonClientRow`·`ReportShare`·`SalonClientDetail`·`SalonSendInput`
+- `supabaseBackend.ts`: `getProfile`에 두 칸, `listSalonClients()`(방문 수·마지막 방문, 최근 방문 순), `getSalonClient(id)`(손님 + 완료 기록 + 취소 안 된 보낸 링크), `sendSalonReport()` → `send_salon_report` RPC → 토큰
+- `config.ts`: `WEB_URL` (`EXPO_PUBLIC_WEB_URL`, 기본 `https://dupilog.expo.app`). 웹에서 앱을 열었으면 그 주소로 링크를 만든다
+- `state/salonVisit.ts`: S1에서 고른 손님을 촬영 끝날 때까지 기억(모듈 상태)
 
-### 데이터 계층 (`app/src/data/types.ts`, `supabaseBackend.ts`)
-- `Profile`에 `salon_name`, `designer_name` 추가, `getProfile` select에 두 칸 추가 (권한 확인함: 본인 profiles update 가능)
-- Backend에 추가
-  - `listSalonClients()`: `salon_clients` select + 손님별 방문 수·마지막 방문(`observations` where client_id not null)
-  - `getSalonClient(id)`: 손님 + 그 손님 기록(`observations.client_id = id`, done) + 보낸 링크(`report_shares`: token, observation_id, designer_note, next_visit_on, created_at, open_count)
-  - `sendSalonReport({ observationId, phone, name, note, nextVisit })` → `rpc('send_salon_report', …)` → 토큰. 오류 코드: login_required, phone_invalid(010…만), note_too_long, observation_not_found, salon_name_required
-- 웹 주소 설정: `config.ts`에 `WEB_URL`(`EXPO_PUBLIC_WEB_URL`, 기본값 = 배포 주소)
+### 화면
+- `salon/settings.tsx`: 매장 이름·디자이너 이름. 켜면 손님 찾기로
+- `salon/index.tsx` (S1): 번호·이름으로 찾기, 손님 줄(이름·번호·방문 수·지난 방문 n일 전), 없는 번호면 "새 손님 찍기"
+- `salon/client/[id].tsx` (S1): 손님 카드, 지난번 내가 남긴 말(가장 최근 공유의 designer_note), 두피 변화 사진 3장(유형 주목 증상 단계), 보낸 리포트 수·열람 수, "오늘 두피 찍기"
+- `salon/send/[id].tsx` (S2): 번호·이름(기억해 둔 손님이면 미리 채움, 단골 번호면 이름 채움), 손님 화면과 같은 한 줄(`summarizeShared`), 처음/오늘 사진, 증상 세 줄, 디자이너 한 줄, 다음 방문 2·3·4주, 동의 체크(필수) → 보내기 → 완료 화면에서 보낼 글 + "손님에게 보내기 (카톡·문자)"(`Share.share`), 웹은 글 복사, 손님 화면 미리 보기
+- 진입점: 마이 탭 "미용실 모드" 줄, 미용실 모드면 분석 뒤 S2로 바로(첫 체험 v3보다 먼저), 리포트에 "손님에게 보내기"
+- 규칙·테스트: `domain/salonSend.ts`, `__tests__/salonSend.test.ts` (11개). 전체 273개·타입·린트 통과
 
-### 화면 (`app/src/app/(app)/salon/…`)
-- `salon/settings.tsx`: 매장 이름·디자이너 이름 → `updateProfile`. 매장 이름이 생기면 미용실 모드
-- `salon/index.tsx` (S1): 전화번호 검색, 손님 목록(이름·방문 수·마지막 방문)
-- `salon/client/[id].tsx` (S1): 손님 카드, "지난번 내가 남긴 말"(가장 최근 공유의 designer_note), 두피 변화 사진, "오늘 두피 찍기" → 그 손님을 기억해 두고(작은 모듈 상태) 기존 촬영 흐름(`openCapture`)
-- `salon/send/[id].tsx` (S2): 결과 요약 + 전화번호·이름(기억해 둔 손님이면 미리 채움)·동의 체크(필수)·디자이너 한 줄·다음 방문(2주/3주/4주) → 보내기 → 완료 화면에서 링크 **복사·공유하기**(`Share.share`로 카톡·문자에 직접 붙여 보냄. 문자 업체 연결 전 임시)
-- 진입점: 마이 탭에 "미용실 모드" 줄 (매장 이름 없으면 settings로), 리포트 화면(`report/[id].tsx`)에 미용실 모드면 "손님에게 보내기" 버튼
-- Figma 18번 S1·S2 시안을 따른다. 문구는 해요체·짧게, 중요한 정보는 회색 글씨로 쓰지 않는다
+### 아직 확인 못 한 것
+- 로그인한 계정으로 S1 → 촬영 → S2 → 링크 → S3 한 바퀴 (실기기 또는 웹)
+- 미용실 모드 계정의 홈·기록 탭에는 손님 기록이 섞여 보인다 (나누기는 다음 일)
+- 동의는 지금 보낼 때 체크로 받는다. 촬영 전으로 옮길지 결정 필요
 
 ### 그다음
 - 문자 발송: Twilio(빠른 시연) 또는 솔라피(국내 번호, Supabase SMS hook). 키는 채팅에 붙이지 말고 세션의 자격 증명 입력창으로

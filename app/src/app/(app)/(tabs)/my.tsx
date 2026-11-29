@@ -72,6 +72,12 @@ export default function My() {
       <Row label="기록 요약 만들기" value="약사·의사에게 보여주기" onPress={() => router.push('/summary')} />
       <SectionGap />
 
+      <Text variant="caption" color={palette.violet} style={st.group}>미용실 모드</Text>
+      <Row label={profile?.salon_name ? '손님 찾기' : '미용실 모드 켜기'}
+        value={profile?.salon_name ? [profile.salon_name, profile.designer_name && `${profile.designer_name} 디자이너`].filter(Boolean).join(' · ') : undefined}
+        onPress={() => router.push(profile?.salon_name ? '/salon' : '/salon/settings')} />
+      <SectionGap />
+
       {Platform.OS !== 'web' && (
         <>
           <Text variant="caption" color={palette.violet} style={st.group}>알림</Text>
