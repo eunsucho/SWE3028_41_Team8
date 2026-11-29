@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
+import { SPOT_ART } from '@/capture/spotArt';
 import { SPOTS, type SpotKey } from '@/capture/spots';
 import { Character } from '@/components/Art';
 import { StepCards } from '@/components/home/StepCards';
@@ -13,13 +14,6 @@ import { TYPE_NAME } from '@/domain/scalpDegree';
 import { symptomDegrees, VERDICT } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
-const SPOT_ART: Record<SpotKey, ImageSourcePropType> = {
-  crown: require('../../../assets/spots/crown.png'),
-  front: require('../../../assets/spots/front.png'),
-  left: require('../../../assets/spots/left.png'),
-  right: require('../../../assets/spots/right.png'),
-  back: require('../../../assets/spots/back.png'),
-};
 
 const SPOT_NAME = Object.fromEntries(SPOTS.map((s) => [s.key, s.name])) as Record<SpotKey, string>;
 
