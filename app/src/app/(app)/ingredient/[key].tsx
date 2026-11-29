@@ -3,7 +3,7 @@ import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { ingredient, isFinderIngredient, productCount, useCatalogVersion } from '@/data/catalog';
-import { GRADE_TEXT } from '@/data/ingredients';
+import { footnotesFor, GRADE_TEXT } from '@/data/ingredients';
 import { SYMPTOM } from '@/domain/symptoms';
 import { color, palette, space } from '@/theme/tokens';
 
@@ -22,6 +22,7 @@ export default function IngredientDetail() {
   }
   const filled = i.grade === 'A' ? 3 : i.grade === 'B' ? 2 : i.grade === 'C' ? 1 : 0;
   const n = productCount(i.key);
+  const notes = footnotesFor([i.short, i.what, i.evidence, i.caution]);
 
   return (
     <Screen header={<NavBar leading="back" onLeading={() => router.back()} />}>
@@ -55,6 +56,12 @@ export default function IngredientDetail() {
       </View>
       {i.caution && <Section title="주의" body={i.caution} tone={palette.rose} />}
       {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={`${i.pharmacy} 본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.`} tone={palette.rose} />}
+      {notes.length > 0 && (
+        <View style={s.section}>
+          <Text variant="caption" color={palette.violet} style={{ fontWeight: '600' }}>알아 두세요</Text>
+          {notes.map((t) => <Text key={t} variant="label">{t}</Text>)}
+        </View>
+      )}
       {/* 약국 성분에는 제품 목록을 달지 않는다 (약사법 제44조·제61조의2) */}
       {isFinderIngredient(i.key) && n > 0 && (
         <Button label={`이 성분이 든 샴푸 ${n}개 보기`} onPress={() => router.push({ pathname: '/shampoos', params: { keys: i.key } })} />
