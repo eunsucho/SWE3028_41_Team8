@@ -76,9 +76,7 @@ export default function My() {
       </View>
 
       <Text variant="caption" color={palette.violet} style={st.group}>내 두피</Text>
-      <Row label="촬영 자리 다시 보기" onPress={() => router.push('/capture/guide')} />
-      <Row label="전체 촬영 보기" onPress={() => router.push('/history')} />
-      <Row label="겹쳐서 비교하기" onPress={() => router.push('/compare')} />
+      <Row label="전체 촬영 기록 보기" onPress={() => router.push('/history')} />
       <Row label="기록 요약 만들기" value="약사·의사에게 보여주기" onPress={() => router.push('/summary')} />
       <SectionGap />
 
