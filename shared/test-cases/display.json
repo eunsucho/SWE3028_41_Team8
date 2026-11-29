@@ -1,14 +1,14 @@
 {
   "_comment": "두피 타입별 정도(0~3) → 화면 글자. 앱 Jest(app/src/domain/__tests__/display.test.ts)가 검증한다. 식: docs/screen-metrics.md 4절(화면 표시층), docs/handoff.md",
   "verdict": [
-    {"degree": 0, "text": "괜찮아요"},
-    {"degree": 0.49, "text": "괜찮아요"},
-    {"degree": 0.5, "text": "조금 있어요"},
-    {"degree": 1.49, "text": "조금 있어요"},
-    {"degree": 1.5, "text": "꽤 있어요"},
-    {"degree": 2.49, "text": "꽤 있어요"},
-    {"degree": 2.5, "text": "많아요"},
-    {"degree": 3, "text": "많아요"}
+    {"degree": 0, "text": "양호"},
+    {"degree": 0.49, "text": "양호"},
+    {"degree": 0.5, "text": "주의"},
+    {"degree": 1.49, "text": "주의"},
+    {"degree": 1.5, "text": "관리 필요"},
+    {"degree": 2.49, "text": "관리 필요"},
+    {"degree": 2.5, "text": "집중 관리"},
+    {"degree": 3, "text": "집중 관리"}
   ],
   "score100": [
     {"degree": 0, "score": 0},
@@ -28,11 +28,11 @@
   ],
   "today": [
     {"name": "모두 0.5 미만", "degrees": {"oil": 0.4, "redness": 0.1, "flake": 0.3, "dandruff": 0.49, "bump": 0},
-     "title": "다섯 가지 모두\n괜찮아요", "rest": "기름기·붉은기·각질·비듬·뾰루지를 살펴봤어요."},
+     "title": "다섯 가지 모두\n양호해요", "rest": "기름기·붉은기·각질·비듬·뾰루지를 살펴봤어요."},
     {"name": "하나만", "degrees": {"oil": 0.1, "redness": 0.1, "flake": 0.1, "dandruff": 0.7, "bump": 0.1},
-     "title": "비듬이\n조금 있어요", "rest": "나머지 네 가지는 괜찮아요."},
+     "title": "비듬\n주의", "rest": "나머지 네 가지는 양호해요."},
     {"name": "여럿이면 가장 높은 것이 제목, 나머지는 높은 순", "degrees": {"oil": 1.8, "redness": 0.6, "flake": 0.2, "dandruff": 0.1, "bump": 0.9},
-     "title": "기름기가\n꽤 있어요", "rest": "뾰루지·붉은기도 조금 보여요."}
+     "title": "기름기\n관리 필요", "rest": "뾰루지·붉은기도 주의가 필요해요."}
   ],
   "headline": [
     {"name": "변화 없음", "baseline": {"oily": 1.2, "sensitive": 0.8, "dry": 0.4, "dandruff": 0.2, "inflammatory": 0.1},

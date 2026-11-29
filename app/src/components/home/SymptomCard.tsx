@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { degreeLevel } from '@/domain/scalpDegree';
-import { SYMPTOMS, topSymptom, type SymptomKey, type SymptomScores } from '@/domain/symptoms';
+import { SYMPTOMS, topSymptom, VERDICT, type SymptomKey, type SymptomScores } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 const TRACK = 96;
@@ -16,7 +16,7 @@ function alpha(hex: string, a: number): string {
 
 /**
  * 홈 '오늘 두피' (Figma 16번 X1 v5): 증상 다섯 가지 막대.
- * 높이 = 단계(괜찮아요·조금·꽤·많아요). 가장 눈에 띄는 증상 칸만 옅게 칠한다.
+ * 높이 = 단계(양호·주의·관리 필요·집중 관리). 가장 눈에 띄는 증상 칸만 옅게 칠한다.
  * 글자는 이름과 지난번 대비 단계 변화(−1 좋아짐 보라, +1 나빠짐 분홍)뿐. 변화 없으면 아무것도 안 쓴다.
  */
 export function SymptomCard({ deg, steps, onPress }:
@@ -33,7 +33,7 @@ export function SymptomCard({ deg, steps, onPress }:
           const step = steps[sy.key];
           return (
             <View key={sy.key} style={[s.col, top?.key === sy.key && { backgroundColor: alpha(sy.color, 0.14) }]}
-              accessibilityLabel={`${sy.label} ${['괜찮아요', '조금', '꽤', '많아요'][lv]}${step ? `, 지난번보다 ${step < 0 ? '줄었어요' : '늘었어요'}` : ''}`}>
+              accessibilityLabel={`${sy.label} ${VERDICT[lv]}${step ? `, 지난번보다 ${step < 0 ? '줄었어요' : '늘었어요'}` : ''}`}>
               <View style={[s.track, { backgroundColor: alpha(sy.color, 0.18) }]}>
                 <View style={[s.fill, { height: h, backgroundColor: sy.color }]} />
               </View>

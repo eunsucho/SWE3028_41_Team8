@@ -7,7 +7,7 @@ import { degreeLevel, typeDegrees } from './scalpDegree';
 import type { ScalpType } from './scalpType';
 import { focusOf, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline, type SymptomKey, type SymptomScores } from './symptoms';
 
-export const LEVEL_SHORT = ['괜찮아요', '조금', '꽤', '많아요'] as const;
+export const LEVEL_SHORT = ['양호', '주의', '관리 필요', '집중 관리'] as const;
 
 export type SharedSummary = {
   type: ScalpType;

@@ -26,11 +26,11 @@ function batchim(word: string): boolean {
 
 /**
  * W1 본문 두 번째 문장: 사진에서 눈에 띈 증상 두 개까지, 심한 순.
- * '사진에서 기름기가 꽤 보이고, 붉은기는 조금 있어요.' / '사진에서 각질이 조금 보여요.' / '사진에서 다섯 가지 모두 괜찮아요.'
+ * '사진에서 기름기가 꽤 보이고, 붉은기는 조금 있어요.' / '사진에서 각질이 조금 보여요.' / '사진에서 다섯 가지 모두 양호해요.'
  */
 export function photoSentence(deg: SymptomScores): string {
   const seen = SYMPTOMS.filter((sy) => isNoticeable(deg[sy.key])).sort((a, b) => (deg[b.key] ?? 0) - (deg[a.key] ?? 0));
-  if (!seen.length) return '사진에서 다섯 가지 모두 괜찮아요.';
+  if (!seen.length) return '사진에서 다섯 가지 모두 양호해요.';
   const [a, b] = seen;
   const adv = (k: typeof a) => ADVERB[degreeLevel(deg[k.key] ?? 0)];
   const first = `사진에서 ${a.label}${batchim(a.label) ? '이' : '가'} ${adv(a)} 보`;

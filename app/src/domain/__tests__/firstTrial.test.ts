@@ -13,7 +13,7 @@ describe('typeReveal (W1 유형 공개)', () => {
   it('증상은 심한 순으로 두 개까지, 받침에 맞는 조사', () => {
     expect(photoSentence({ flake: 0.8 })).toBe('사진에서 각질이 조금 보여요.');
     expect(photoSentence({ oil: 0.6, dandruff: 2.7, bump: 1.6 })).toBe('사진에서 비듬이 많이 보이고, 뾰루지는 꽤 있어요.');
-    expect(photoSentence({ oil: 0.1, redness: 0.2 })).toBe('사진에서 다섯 가지 모두 괜찮아요.');
+    expect(photoSentence({ oil: 0.1, redness: 0.2 })).toBe('사진에서 다섯 가지 모두 양호해요.');
   });
 });
 

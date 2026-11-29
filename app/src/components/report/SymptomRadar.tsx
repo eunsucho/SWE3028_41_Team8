@@ -8,13 +8,13 @@ import { changeWord, SYMPTOMS, type SymptomScores } from '@/domain/symptoms';
 import { color, palette } from '@/theme/tokens';
 
 // 홈 막대와 같은 말
-const LEVEL_WORD = ['괜찮아요', '조금', '꽤', '많아요'] as const;
+const LEVEL_WORD = ['양호', '주의', '관리 필요', '집중 관리'] as const;
 
 const VW = 360; // viewBox 가로 (양옆 글씨 자리)
 const VH = 320;
 const C = VW / 2;
 const CY = VH / 2 + 6;
-const R = 92; // 정도 3(많아요)의 반지름
+const R = 92; // 정도 3(집중 관리)의 반지름
 const LABEL_R = R + 34;
 const MIN = 0.1; // 정도 0이어도 점이 가운데에 몰려 사라지지 않게
 
@@ -34,7 +34,7 @@ function poly(rs: number[]) {
 
 /**
  * 증상 다섯 가지를 오각형으로 (상세 리포트·손님 웹 리포트).
- * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지, 바깥쪽일수록 증상이 많아요. 안쪽 선 = 조금·꽤·많아요 경계(정도 1·2·3).
+ * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지, 바깥쪽일수록 증상이 많아요. 안쪽 선 = 주의·관리 필요·집중 관리 경계(정도 1·2·3).
  * 채운 모양 = 오늘, 점선 = 비교 기록(지난번/처음). 변화 말은 흔들림 기준을 넘을 때만.
  */
 export function SymptomRadar({ deg, prev, prevLabel = '지난번' }: { deg: SymptomScores; prev?: SymptomScores; prevLabel?: string }) {

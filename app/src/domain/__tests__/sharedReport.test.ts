@@ -40,7 +40,7 @@ describe('summarizeShared', () => {
     const sm = summarizeShared({ ...base, visits: [visit('a', '2026-11-28', 1.0)] });
     expect(sm.first).toBeNull();
     expect(sm.firstDeg).toBeNull();
-    expect(sm.title).toBe('붉은기가 조금 있어요');
+    expect(sm.title).toBe('붉은기 주의');
   });
 
   it('민감성은 붉은기를 먼저 보고, 방문별 단계를 낸다', () => {

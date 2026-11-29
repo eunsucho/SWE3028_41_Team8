@@ -18,9 +18,10 @@ describe('symptoms', () => {
   });
 
   it('판정 말과 점수', () => {
-    expect(verdictOf(0.2)).toBe('괜찮아요');
-    expect(verdictOf(1.2)).toBe('조금 있어요');
-    expect(verdictOf(2.6)).toBe('많아요');
+    expect(verdictOf(0.2)).toBe('양호');
+    expect(verdictOf(1.2)).toBe('주의');
+    expect(verdictOf(1.8)).toBe('관리 필요');
+    expect(verdictOf(2.6)).toBe('집중 관리');
     expect(score100(1.5)).toBe(50);
   });
 
@@ -49,8 +50,8 @@ describe('symptoms', () => {
   });
 
   it('오늘 상태 한 줄', () => {
-    expect(todayHeadline({ redness: 1.2, oil: 0.2 }).title).toBe('붉은기가\n조금 있어요');
-    expect(todayHeadline({ oil: 0.1 }).title).toBe('다섯 가지 모두\n괜찮아요');
+    expect(todayHeadline({ redness: 1.2, oil: 0.2 }).title).toBe('붉은기\n주의');
+    expect(todayHeadline({ oil: 0.1 }).title).toBe('다섯 가지 모두\n양호해요');
   });
   it('지난번 대비 단계 변화: 단계가 바뀌고 흔들림보다 클 때만', () => {
     // 붉은기 1.8(꽤) → 1.2(조금) = -1, 기름기 0.2 → 0.3 은 흔들림 안, 비듬 0.4 → 0.6 은 단계는 바뀌어도 차이 0.2라 뺀다
