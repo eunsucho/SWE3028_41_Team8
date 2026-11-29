@@ -1,10 +1,10 @@
 import { Redirect } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Character } from '@/components/Art';
-import { CharacterStage, ORIGINAL_TUFTS } from '@/components/SpotCharacter';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { useSession } from '@/state/session';
@@ -24,6 +24,35 @@ function authErrorMessage(e: unknown): string {
 // 카카오 로그인은 기본으로 켜져 있다. 끄려면 EXPO_PUBLIC_KAKAO=0 (docs/setup.md)
 const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO !== '0';
 
+/** 캐릭터 그림(assets/char/normal.png) 맨 아래 몸통: 너비의 88.75%, 색 #131016 */
+const BODY_W = 0.8875;
+const BODY_COLOR = '#131016';
+
+/** 첫 화면 바탕: 연보라 계열 위→아래 그라데이션 + 흐린 동그라미 몇 개 (화려하지 않게) */
+function StageBackdrop({ width, height }: { width: number; height: number }) {
+  return (
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FBFAFF" />
+          <Stop offset="0.55" stopColor={palette.lavender} />
+          <Stop offset="1" stopColor={palette.lavenderStrong} />
+        </LinearGradient>
+        <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor={palette.violetPale} stopOpacity="0.55" />
+          <Stop offset="1" stopColor={palette.violetPale} stopOpacity="0" />
+        </RadialGradient>
+      </Defs>
+      <Rect width={width} height={height} fill="url(#bg)" />
+      <Circle cx={width * 0.92} cy={height * 0.1} r={width * 0.42} fill="url(#glow)" />
+      <Circle cx={width * 0.04} cy={height * 0.36} r={width * 0.3} fill="url(#glow)" />
+      <Circle cx={width * 0.18} cy={height * 0.09} r={5} fill={palette.violetSoft} opacity={0.35} />
+      <Circle cx={width * 0.82} cy={height * 0.3} r={4} fill={palette.pink} opacity={0.35} />
+      <Circle cx={width * 0.1} cy={height * 0.22} r={3} fill={palette.yellow} opacity={0.5} />
+    </Svg>
+  );
+}
+
 export default function Login() {
   const { session } = useSession();
   const [email, setEmail] = useState('');
@@ -34,12 +63,8 @@ export default function Login() {
   const [info, setInfo] = useState<string | null>(null);
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [showEmail, setShowEmail] = useState(!KAKAO_ENABLED);
-  // 첫 화면: 머리카락 세 가닥이 하나씩 자라난다
-  const [hair, setHair] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setHair((h) => (h >= 3 ? h : h + 1)), 450);
-    return () => clearInterval(t);
-  }, []);
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   if (session) return <Redirect href="/" />;
 
@@ -77,15 +102,21 @@ export default function Login() {
     }
   }
 
-  // 첫 화면 (카카오): 큰 캐릭터가 아래에서 올라온 구도, 버튼은 몸통 위
+  // 첫 화면 (카카오, 11/29 피드백): 연보라 그라데이션 바탕 → 가운데 제목 → 원본 캐릭터 한 장(움직임 없음, 너비에 꽉 차게)
+  // → 캐릭터 몸통을 화면 맨 아래까지 이어 그리고 버튼은 그 몸통 위. 눈·입·머리카락은 버튼에 가리지 않는다
   if (!showEmail) {
+    const charSize = Math.min(win.width, win.height * 0.48);
     return (
-      <SafeAreaView style={s.stage} edges={['top', 'bottom']}>
-        <View style={s.stageHead}>
-          <Text variant="title1" style={{ textAlign: 'center' }}>{'샴푸를 바꾼 효과,\n내 두피로 확인'}</Text>
+      <View style={s.stage}>
+        <StageBackdrop width={win.width} height={win.height} />
+        <View style={[s.stageHead, { paddingTop: insets.top }]}>
+          <Text variant="title1" style={{ textAlign: 'center' }}>{'내 두피를 알아가는 기록,\n두피로그'}</Text>
         </View>
-        <CharacterStage filled={hair} total={3} colors={ORIGINAL_TUFTS} flex={1.3} scale={1.35} maxSize={560}>
-          <View style={s.onBody}>
+        <View style={{ alignSelf: 'center', width: charSize }}>
+          <Character type="normal" size={charSize} />
+        </View>
+        {/* 몸통 이어 그리기: 그림 맨 아래 몸통 폭(5.6%~94.4%)·색 그대로 */}
+        <View style={[s.onBody, { width: charSize * BODY_W, marginTop: -1, paddingBottom: insets.bottom + space.md }]}>
             {KAKAO_ENABLED && backend.signInWithKakao && (
               <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
                 {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
@@ -95,10 +126,9 @@ export default function Login() {
               <Text variant="bodyStrong" color={palette.ink} style={{ fontWeight: '700' }}>이메일로 시작하기</Text>
             </Pressable>
             {error && <Text variant="caption" color={palette.pink} style={{ textAlign: 'center' }}>{error}</Text>}
-            <Text variant="micro" color="rgba(255,255,255,0.55)" style={{ textAlign: 'center' }}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>
-          </View>
-        </CharacterStage>
-      </SafeAreaView>
+            <Text variant="micro" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>
+        </View>
+      </View>
     );
   }
 
@@ -143,9 +173,9 @@ export default function Login() {
 const s = StyleSheet.create({
   // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
   stage: { flex: 1, backgroundColor: palette.lavender },
-  // 위 글씨 영역 : 캐릭터 영역 = 0.7 : 1.3 (첫 화면은 캐릭터를 더 크게, 더 위로). 글씨는 위 영역 가운데
-  stageHead: { flex: 0.7, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.xl },
-  onBody: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm },
+  // 제목은 캐릭터 위 남은 공간의 가운데
+  stageHead: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  onBody: { alignSelf: 'center', backgroundColor: BODY_COLOR, paddingHorizontal: space.md, paddingTop: space.xs, gap: space.sm },
   hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
   emailOnBody: { height: 54, borderRadius: radius.full, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   kakao: { height: 54, borderRadius: radius.full, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },
