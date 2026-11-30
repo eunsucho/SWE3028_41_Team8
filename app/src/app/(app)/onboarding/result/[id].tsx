@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LivelyCharacter } from '@/components/Art';
+import { FriendCharacter, tuftsOf } from '@/components/FriendCharacter';
 import { SymptomCard } from '@/components/home/SymptomCard';
 import { Icon } from '@/components/Icon';
 import { StepDots } from '@/components/onboarding/StepDots';
@@ -52,15 +52,19 @@ export default function FirstResult() {
           {r ? (
             <View style={s.heroBody}>
               <View style={s.chip}>
-                <Text variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>첫 촬영으로 본 내 두피 유형</Text>
+                <Text variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>두피 친구가 생겼어요</Text>
               </View>
               <Text style={s.title}>{reveal.title}</Text>
               <Text variant="body" color="rgba(255,255,255,0.85)" style={s.body}>{reveal.body}</Text>
+              <Text variant="body" color="#FFFFFF" style={[s.body, { fontWeight: '700' }]}>앞으로 이 친구와 함께 기록해요.</Text>
             </View>
           ) : (
             <View style={s.heroBody}><Text color="#FFFFFF">불러오는 중…</Text></View>
           )}
-          <View style={s.char} pointerEvents="none"><LivelyCharacter type={type} size={200} /></View>
+          <View style={s.char} pointerEvents="none">
+            {/* 친구가 생기는 순간: 회색 실루엣 → 몸이 진해지고 → 유형 색 머리카락이 하나씩 돋는다 */}
+            {r ? <FriendCharacter colors={tuftsOf(type)} size={230} silhouette delay={500} /> : <FriendCharacter colors={tuftsOf(type)} size={230} silhouette bald breathe={false} />}
+          </View>
         </View>
 
         {r && (
