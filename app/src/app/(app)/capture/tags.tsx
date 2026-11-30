@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { Button, Chip, NavBar, Notice, Screen, Text } from '@/components/ui';
+import { wasKeptAnyway } from '@/capture/scalpCheck';
 import { backend, type Experiment } from '@/data';
 import { toLocalDateString } from '@/domain/experiment';
+import { HABITS, habitsToTags, toggleHabit } from '@/domain/habits';
 import { color, palette, space } from '@/theme/tokens';
 
 const WASHED = [
@@ -18,6 +20,8 @@ const WASHED = [
 export default function Tags() {
   const { uri } = useLocalSearchParams<{ uri: string }>();
   const [washed, setWashed] = useState<number | null>(null);
+  // 평소 습관 (고르지 않아도 된다)
+  const [habits, setHabits] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // 쓰는 제품이 있으면 이 기록은 저장할 때 자동으로 그 기간에 들어간다 (ADR 0011). 여기서는 알려 주기만 한다
@@ -36,8 +40,8 @@ export default function Tags() {
     setBusy(true);
     setError(null);
     try {
-      const obs = await backend.createObservation({ imageUri: uri, washedHoursAgo: washed, tags: [] });
-      backend.track('analysis_requested', { washed,  experiment: Boolean(obs.experiment_id) });
+      const obs = await backend.createObservation({ imageUri: uri, washedHoursAgo: washed, tags: habitsToTags(habits), keepAnyway: wasKeptAnyway(uri) });
+      backend.track('analysis_requested', { washed, habits: habitsToTags(habits).length, experiment: Boolean(obs.experiment_id) });
       router.replace(`/analyzing/${obs.id}`);
     } catch {
       setError('사진을 올리지 못했어요. 인터넷 연결을 확인해 주세요.');
@@ -75,6 +79,12 @@ export default function Tags() {
       <Text variant="body">감은 시간이 비슷한 기록끼리 비교해요.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {WASHED.map((w) => <Chip key={w.hours} label={w.label} selected={washed === w.hours} onPress={() => setWashed(w.hours)} />)}
+      </View>
+
+      <Text variant="title2">평소 습관이 있나요?</Text>
+      <Text variant="body">해당되는 걸 모두 골라 주세요. 건너뛰어도 돼요.</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+        {HABITS.map((h) => <Chip key={h} label={h} selected={habits.includes(h)} onPress={() => setHabits((cur) => toggleHabit(cur, h))} />)}
       </View>
     </Screen>
   );

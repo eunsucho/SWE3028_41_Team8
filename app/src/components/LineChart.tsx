@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
-import { VERDICT_BANDS } from '@/domain/symptoms';
+import { SCORE_MAX, SCORE_MIN, VERDICT_BANDS } from '@/domain/symptoms';
 import { color, palette } from '@/theme/tokens';
 
 export type ChartSeries = {
@@ -10,9 +10,9 @@ export type ChartSeries = {
   color: string;
   /** 이름·숫자 글자색 (노랑처럼 옅은 선은 진하게) */
   textColor: string;
-  /** 0~100. 비면 그 점은 건너뛴다 */
+  /** 40~100점 (높을수록 좋음). 비면 그 점은 건너뛴다 */
   values: (number | null)[];
-  /** 마지막 점 옆 꼬리표 (예: "−11", "그대로") */
+  /** 마지막 점 옆 꼬리표 (예: "+6", "그대로") */
   endTag?: string | null;
   endTagTone?: 'better' | 'worse' | 'same';
 };
@@ -34,7 +34,7 @@ export function LineChart({ series, xLabels, bands = [], height = 190, showValue
   const plotW = Math.max(0, w - left - right);
   const plotH = height - top - bottom;
   const x = (i: number) => left + 10 + ((plotW - 20) * i) / (n - 1);
-  const y = (v: number) => top + plotH * (1 - Math.min(100, Math.max(0, v)) / 100);
+  const y = (v: number) => top + plotH * (1 - (Math.min(SCORE_MAX, Math.max(SCORE_MIN, v)) - SCORE_MIN) / (SCORE_MAX - SCORE_MIN));
 
   // 선 이름이 겹치지 않게 첫 값 위치를 조금씩 밀어낸다
   const firstY = series.map((s) => {

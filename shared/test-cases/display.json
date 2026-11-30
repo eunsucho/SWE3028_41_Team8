@@ -10,21 +10,21 @@
     {"degree": 2.5, "text": "집중 관리"},
     {"degree": 3, "text": "집중 관리"}
   ],
-  "score100": [
-    {"degree": 0, "score": 0},
-    {"degree": 0.5, "score": 17},
-    {"degree": 1, "score": 33},
-    {"degree": 1.5, "score": 50},
-    {"degree": 2.25, "score": 75},
-    {"degree": 3, "score": 100}
+  "symptomScore": [
+    {"degree": 0, "score": 100},
+    {"degree": 0.5, "score": 90},
+    {"degree": 1, "score": 80},
+    {"degree": 1.5, "score": 70},
+    {"degree": 2.25, "score": 55},
+    {"degree": 3, "score": 40}
   ],
   "change": [
     {"before": 1.0, "after": 0.7, "word": "그대로", "tone": "same", "delta": null, "_note": "정확히 0.3 → 그대로 (부동소수 오차 무시)"},
     {"before": 0.3, "after": 0.6, "word": "그대로", "tone": "same", "delta": null},
-    {"before": 1.0, "after": 0.6, "word": "조금 줄었어요", "tone": "better", "delta": "−13"},
-    {"before": 2.5, "after": 1.2, "word": "줄었어요", "tone": "better", "delta": "−43"},
-    {"before": 0.5, "after": 1.0, "word": "조금 늘었어요", "tone": "worse", "delta": "+16"},
-    {"before": 0.2, "after": 1.5, "word": "늘었어요", "tone": "worse", "delta": "+43"}
+    {"before": 1.0, "after": 0.6, "word": "조금 줄었어요", "tone": "better", "delta": "+8"},
+    {"before": 2.5, "after": 1.2, "word": "줄었어요", "tone": "better", "delta": "+26"},
+    {"before": 0.5, "after": 1.0, "word": "조금 늘었어요", "tone": "worse", "delta": "−10"},
+    {"before": 0.2, "after": 1.5, "word": "늘었어요", "tone": "worse", "delta": "−26"}
   ],
   "today": [
     {"name": "모두 0.5 미만", "degrees": {"oil": 0.4, "redness": 0.1, "flake": 0.3, "dandruff": 0.49, "bump": 0},

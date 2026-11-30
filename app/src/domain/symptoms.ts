@@ -3,6 +3,7 @@
 import { palette } from '@/theme/tokens';
 import type { AnalysisResult } from './items';
 import { judgeChange } from './judge';
+import { BASE_SCORE, healthScore, MAX_SCORE, SCORE_PER_DEGREE } from './score';
 import { degreeLevel, RECORD_THRESHOLD, typeDegrees } from './scalpDegree';
 import type { ScalpType } from './scalpType';
 
@@ -39,19 +40,49 @@ export function isNoticeable(degree: number | null | undefined): boolean {
   return degree != null && degreeLevel(degree) >= 1;
 }
 
-/** 그래프용 점수 0~100 (정도 0~3을 늘린 것) */
-export function score100(degree: number): number {
-  return Math.round((degree / 3) * 100);
+/**
+ * 화면 점수 40~100 (높을수록 좋음). 정도 0 → 100점, 1 → 80점, 2 → 60점, 3 → 40점 (= 100 − 20×정도).
+ * 판정 말·좋아짐/나빠짐은 정도(0~3)로 하고, 이 점수는 그래프와 점수 차이에만 쓴다. 눈금은 domain/score.ts
+ */
+export function symptomScore(degree: number): number {
+  return healthScore(degree);
 }
 
-/** 판정 구간 경계를 0~100 점수로 (그래프 배경 띠) */
+/** 정도 차이 → 점수 차이의 크기 (예: 흔들림 기준 0.3 → 6점) */
+export function scoreGap(degreeGap: number): number {
+  return Math.round(degreeGap * SCORE_PER_DEGREE);
+}
+
+/** 그래프 세로 눈금의 아래·위 끝 */
+export const SCORE_MIN = BASE_SCORE;
+export const SCORE_MAX = MAX_SCORE;
+
+/** 판정 구간 경계를 점수로 (그래프 배경 띠). 점수가 높을수록 좋아서 양호가 위쪽이다 */
 export const VERDICT_BANDS = [
-  { from: 0, to: score100(0.5), label: '양호' },
-  { from: score100(0.5), to: score100(1.5), label: '주의' },
-  { from: score100(1.5), to: 100, label: '관리 필요' },
+  { from: symptomScore(0.5), to: SCORE_MAX, label: '양호' },
+  { from: symptomScore(1.5), to: symptomScore(0.5), label: '주의' },
+  { from: SCORE_MIN, to: symptomScore(1.5), label: '관리 필요' },
 ] as const;
 
 export type SymptomScores = Partial<Record<SymptomKey, number>>;
+
+// ───────────── 화면에 그리는 6가지 (증상 5가지 + 탈모) ─────────────
+// 탈모는 참고 지표라서 오늘 한 줄·가장 눈에 띄는 증상·성분 고르기·비교 문장 계산에는 넣지 않는다 (SYMPTOMS는 5가지 그대로).
+// 홈 막대·상세 육각형·상세 줄처럼 "보여 주는" 곳만 이 목록(DISPLAY_SYMPTOMS)을 쓴다.
+export type DisplayKey = SymptomKey | 'hair';
+export type DisplaySymptom = Omit<Symptom, 'key' | 'type'> & { key: DisplayKey; type: Symptom['type'] | 'hair_loss' };
+export const HAIR_SYMPTOM: DisplaySymptom = { key: 'hair', label: '탈모', type: 'hair_loss', color: palette.sky, text: palette.skyText };
+export const DISPLAY_SYMPTOMS: DisplaySymptom[] = [...SYMPTOMS, HAIR_SYMPTOM];
+export const DISPLAY_SYMPTOM: Record<DisplayKey, DisplaySymptom> = Object.fromEntries(DISPLAY_SYMPTOMS.map((s) => [s.key, s])) as Record<DisplayKey, DisplaySymptom>;
+export type DisplayScores = Partial<Record<DisplayKey, number>>;
+
+/** 분석 결과 → 화면 6가지 정도(0~3): 증상 5가지 + 탈모 */
+export function displayDegrees(result: AnalysisResult | null | undefined): DisplayScores {
+  const out: DisplayScores = { ...symptomDegrees(result) };
+  const hair = typeDegrees(result?.items).hair_loss;
+  if (hair != null) out.hair = hair;
+  return out;
+}
 
 /** 분석 결과 → 증상 5가지 정도(0~3) */
 export function symptomDegrees(result: AnalysisResult | null | undefined): SymptomScores {
@@ -86,10 +117,10 @@ export function changeWord(before: number, after: number, threshold = RECORD_THR
   return { word: '그대로', tone: 'same' };
 }
 
-/** "−11" 같은 점수 차이 (0~100 기준). 그대로(judgeChange가 same)면 null */
+/** "+6" 같은 점수 차이 (40~100 기준, 높을수록 좋아서 좋아지면 +). 그대로(judgeChange가 same)면 null */
 export function deltaLabel(before: number, after: number, threshold = RECORD_THRESHOLD): string | null {
   if (judgeChange(before, after, threshold) === 'same') return null;
-  const d = score100(after) - score100(before);
+  const d = symptomScore(after) - symptomScore(before);
   return d > 0 ? `+${d}` : `−${Math.abs(d)}`;
 }
 
@@ -130,18 +161,22 @@ function hasBatchim(word: string): boolean {
   return c >= 0 && c <= 11171 && c % 28 !== 0;
 }
 
+/** 홈 '오늘 두피' 카드의 변화 글자. 점수는 홈에 직접 쓰지 않고 이 말만 쓴다 */
+export const CHANGE_BADGE = { improved: '개선', worsened: '악화' } as const;
+
 /**
- * 지난번 대비 증상별 단계 변화 (홈 '오늘 두피' 카드의 −1/+1).
- * 단계(양호·주의·관리 필요·집중 관리)가 달라졌고, 정도 차이가 흔들림 기준(RECORD_THRESHOLD)보다 클 때만 넣는다.
+ * 지난번 대비 증상별 변화 (홈 '오늘 두피' 카드의 개선·악화).
+ * 정도 차이가 흔들림 기준(RECORD_THRESHOLD = 0.3 ≈ 6점)보다 클 때만 넣는다. 기준 안쪽이면 아무것도 쓰지 않는다.
+ * 상세 화면의 '지난번보다 줄었어요/늘었어요'와 같은 기준(judgeChange)이다.
  */
-export function symptomSteps(prev: SymptomScores, cur: SymptomScores, threshold = RECORD_THRESHOLD): Partial<Record<SymptomKey, number>> {
-  const out: Partial<Record<SymptomKey, number>> = {};
-  for (const sy of SYMPTOMS) {
+export function symptomChanges(prev: DisplayScores, cur: DisplayScores, threshold = RECORD_THRESHOLD): Partial<Record<DisplayKey, 'improved' | 'worsened'>> {
+  const out: Partial<Record<DisplayKey, 'improved' | 'worsened'>> = {};
+  for (const sy of DISPLAY_SYMPTOMS) {
     const a = prev[sy.key];
     const b = cur[sy.key];
-    if (a == null || b == null || Math.abs(b - a) <= threshold) continue;
-    const step = degreeLevel(b) - degreeLevel(a);
-    if (step !== 0) out[sy.key] = step;
+    if (a == null || b == null) continue;
+    const ch = judgeChange(a, b, threshold);
+    if (ch !== 'same') out[sy.key] = ch;
   }
   return out;
 }

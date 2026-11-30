@@ -1,15 +1,24 @@
 {
-  "model_version": "ordinal-hairmix-pvtv2b0-e11",
+  "model_version": "hairmix-p0.5-scalpaug-fp16",
   "input": {
-    "shape": [1, 480, 640, 3],
+    "shape": [
+      1,
+      480,
+      640,
+      3
+    ],
     "dtype": "float32",
     "layout": "NHWC",
     "range": "RGB 0-255",
     "normalization": "ImageNet mean/std (모델 안에 포함)"
   },
   "output": {
-    "shape": [1, 6, 4],
-    "meaning": "softmax 확률 [정상, 경미, 중등도, 중증]",
+    "shape": [
+      1,
+      6,
+      4
+    ],
+    "meaning": "출력 0: 유형별 severity 로짓 [1,6,4] (softmax 전). 앱이 hairmix_p05_scalpaug_calib.json의 a·b로 softmax(z·a + b) 보정해 [정상, 경미, 중등도, 중증] 확률을 만든다. 출력 1: 두피 로짓 [1] (sigmoid → 두피 확률, 기준 0.3, 앱은 아직 안 씀)",
     "item_order": [
       "micro_keratin",
       "excess_sebum",
@@ -20,31 +29,19 @@
     ]
   },
   "variants": {
-    "w8": {
-      "file": "ordinal_hairmix_w8.tflite",
-      "model_version": "ordinal-hairmix-pvtv2b0-e11-w8",
-      "quantization": "가중치만 int8 (DEQUANTIZE 59개로 float32로 풀어 계산). hybrid 커널을 쓰지 않는다"
-    },
-    "fp32": {
-      "file": "ordinal_hairmix_fp32.tflite",
-      "model_version": "ordinal-hairmix-pvtv2b0-e11-fp32",
-      "quantization": "없음 (int8 가중치를 float32로 되돌린 것)"
+    "fp16": {
+      "file": "hairmix_p05_scalpaug_fp16.tflite",
+      "model_version": "hairmix-p0.5-scalpaug-fp16",
+      "quantization": "가중치 float16 (계산은 float32)"
     }
   },
   "source": {
-    "checkpoint": "ordinal_hairmix.pt",
+    "run": "cls_mtl/runs/hairmix_p0.5_scalpaug",
+    "checkpoint": "best.pt",
     "model_name": "pvt_v2_b0",
-    "epoch": 11,
-    "train_name": "hairmix_p0.5",
-    "made_from": "비전팀 ordinal_hairmix_int8dyn.tflite (dynamic int8)를 tools/model-convert/rewrite_int8dyn.py로 다시 씀. 두 파일 모두 가중치 값은 int8dyn과 같다"
-  },
-  "check": {
-    "why": "int8dyn은 기본 커널(XNNPACK 없이)에서 hybrid FULLY_CONNECTED 결과가 틀리다: 합성 입력 10개 중 단계 불일치 26/60칸, 확률 차이 최대 0.9999. 폰(LiteRT 1.4.0)에서는 실행 자체가 실패했다 (11/23)",
-    "against": "fp32 기본 커널, 합성 입력 10개 (TF 2.20 / Windows)",
-    "w8": { "max_prob_diff": 0.0, "grade_mismatch": "0/60" },
-    "fp32_xnnpack": { "max_prob_diff": 0.0, "grade_mismatch": "0/60" },
-    "int8dyn_xnnpack": { "max_prob_diff": 0.0095, "grade_mismatch": "0/60" },
-    "int8dyn_builtin": { "max_prob_diff": 0.9999, "grade_mismatch": "26/60" },
-    "ops": ["ADD", "BATCH_MATMUL", "CONV_2D", "DEPTHWISE_CONV_2D", "DEQUANTIZE (w8만)", "FULLY_CONNECTED", "GELU", "MEAN", "MUL", "PAD", "RESHAPE", "RSQRT", "SLICE", "SOFTMAX", "SQUARED_DIFFERENCE", "SUB", "TRANSPOSE"]
+    "epoch": 24,
+    "train_name": "hairmix_p0.5_scalpaug",
+    "calibration": "hairmix_p05_scalpaug_calib.json (cls_mtl calibrate.py, 유형별 vector scaling + 두피 기준 0.3)",
+    "made_from": "model_fp16.tflite (litert-torch + ai-edge-quantizer). 가중치가 파일 끝(offset)에 있어 폰 런타임이 못 읽으므로 tools/model-convert/inline_buffers.py로 inline으로 다시 썼다 (값은 같다, 2026-11-29)"
   }
 }

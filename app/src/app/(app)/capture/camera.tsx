@@ -31,11 +31,8 @@ export default function Camera() {
   const [busy, setBusy] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
 
-  const next = (uri: string) => {
-    if (mode !== 'full') return router.replace({ pathname: '/capture/tags', params: { uri } });
-    spotShots.set(spot, uri);
-    router.replace({ pathname: '/capture/spot', params: { done: String(spot + 1) } });
-  };
+  // 찍거나 고른 사진은 먼저 두피 판정(capture/check)을 거친 뒤 다음 단계(감은 시간·습관 또는 다음 자리)로 간다
+  const next = (uri: string) => router.replace({ pathname: '/capture/check', params: { uri, mode: mode ?? 'quick', spot: String(spot) } });
 
   /** 앨범에서 사진 한 장 고르기 (현미경 전용 앱으로 찍어 둔 사진 등). 고르면 촬영과 같은 다음 단계로 */
   async function pickFromLibrary() {

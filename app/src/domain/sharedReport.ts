@@ -5,7 +5,7 @@ import type { SharedReport, SharedVisit } from '@/data/sharedReport';
 import { formatShortDate } from './experiment';
 import { degreeLevel, typeDegrees } from './scalpDegree';
 import type { ScalpType } from './scalpType';
-import { focusOf, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline, type SymptomKey, type SymptomScores } from './symptoms';
+import { displayDegrees, focusOf, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline, type DisplayScores, type SymptomKey } from './symptoms';
 
 export const LEVEL_SHORT = ['양호', '주의', '관리 필요', '집중 관리'] as const;
 
@@ -14,8 +14,8 @@ export type SharedSummary = {
   title: string;
   current: SharedVisit;
   first: SharedVisit | null; // 방문이 한 번뿐이면 null
-  deg: SymptomScores;
-  firstDeg: SymptomScores | null;
+  deg: DisplayScores;
+  firstDeg: DisplayScores | null;
   focus: SymptomKey;
   history: { id: string; date: string; level: number | null }[];
   nextVisit: string | null; // '12/19 (금)'
@@ -26,8 +26,8 @@ export function summarizeShared(r: SharedReport): SharedSummary {
   const current = visits[visits.length - 1];
   const first = visits.length > 1 ? visits[0] : null;
   const type: ScalpType = current.result?.scalp_type ?? 'normal';
-  const deg = symptomDegrees(current.result);
-  const firstDeg = first ? symptomDegrees(first.result) : null;
+  const deg = displayDegrees(current.result);
+  const firstDeg = first ? displayDegrees(first.result) : null;
   const title = first
     ? symptomHeadline(typeDegrees(first.result?.items), typeDegrees(current.result?.items), undefined, '처음')
     : todayHeadline(deg).title.replace('\n', ' ');

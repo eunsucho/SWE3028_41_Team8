@@ -26,6 +26,27 @@ class UsbCameraModule : Module() {
       }
     }
 
+    // 모델 성능 실험용: 이 앱 프로세스의 메모리 (KB). TFLite 모델은 네이티브 메모리에 올라가서 JS로는 볼 수 없다
+    // rss/hwm은 /proc/self/status의 VmRSS/VmHWM, pss는 안드로이드가 공유 메모리를 나눠 센 값, nativeHeap은 C/C++ 힙
+    Function("getMemoryInfo") {
+      val info = android.os.Debug.MemoryInfo()
+      android.os.Debug.getMemoryInfo(info)
+      fun status(key: String): Long? = try {
+        java.io.File("/proc/self/status").readLines()
+          .firstOrNull { it.startsWith("$key:") }
+          ?.filter { it.isDigit() }?.toLongOrNull()
+      } catch (e: Exception) {
+        null
+      }
+      mapOf(
+        "pssKb" to info.totalPss,
+        "nativePssKb" to info.nativePss,
+        "nativeHeapKb" to android.os.Debug.getNativeHeapAllocatedSize() / 1024,
+        "rssKb" to status("VmRSS"),
+        "peakRssKb" to status("VmHWM"),
+      )
+    }
+
     View(UsbCameraView::class) {
       Events("onStatus", "onError", "onFrameStats", "onSnapButton")
 

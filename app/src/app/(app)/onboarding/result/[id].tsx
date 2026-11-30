@@ -65,7 +65,7 @@ export default function FirstResult() {
 
         {r && (
           <View style={{ paddingHorizontal: space.lg, marginTop: space.lg }}>
-            <SymptomCard deg={deg} steps={{}} onPress={() => router.push(`/report/${obs!.id}`)} />
+            <SymptomCard deg={deg} changes={{}} onPress={() => router.push(`/report/${obs!.id}`)} />
           </View>
         )}
       </ScrollView>

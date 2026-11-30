@@ -4,14 +4,14 @@ import Svg, { Circle, Line, Polygon, Text as SvgText, TSpan } from 'react-native
 
 import { Text } from '@/components/ui';
 import { degreeLevel } from '@/domain/scalpDegree';
-import { changeWord, SYMPTOMS, type SymptomScores } from '@/domain/symptoms';
+import { changeWord, DISPLAY_SYMPTOMS as SYMPTOMS, type DisplayScores } from '@/domain/symptoms';
 import { color, palette } from '@/theme/tokens';
 
 // 홈 막대와 같은 말
 const LEVEL_WORD = ['양호', '주의', '관리 필요', '집중 관리'] as const;
 
 const VW = 360; // viewBox 가로 (양옆 글씨 자리)
-const VH = 320;
+const VH = 344; // 꼭짓점이 여섯이라 아래 꼭짓점 글씨 자리를 더 둔다
 const C = VW / 2;
 const CY = VH / 2 + 6;
 const R = 92; // 정도 3(집중 관리)의 반지름
@@ -33,11 +33,11 @@ function poly(rs: number[]) {
 }
 
 /**
- * 증상 다섯 가지를 오각형으로 (상세 리포트·손님 웹 리포트).
- * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지, 바깥쪽일수록 증상이 많아요. 안쪽 선 = 주의·관리 필요·집중 관리 경계(정도 1·2·3).
+ * 증상 다섯 가지 + 탈모를 육각형으로 (상세 리포트·손님 웹 리포트).
+ * 꼭짓점 = 기름기·붉은기·각질·비듬·뾰루지·탈모, 바깥쪽일수록 증상이 많아요. 안쪽 선 = 주의·관리 필요·집중 관리 경계(정도 1·2·3).
  * 채운 모양 = 오늘, 점선 = 비교 기록(지난번/처음). 변화 말은 흔들림 기준을 넘을 때만.
  */
-export function SymptomRadar({ deg, prev, prevLabel = '지난번', compact = false }: { deg: SymptomScores; prev?: SymptomScores; prevLabel?: string; compact?: boolean }) {
+export function SymptomRadar({ deg, prev, prevLabel = '지난번', compact = false }: { deg: DisplayScores; prev?: DisplayScores; prevLabel?: string; compact?: boolean }) {
   const now = SYMPTOMS.map((sy) => radiusOf(deg[sy.key]));
   const before = prev ? SYMPTOMS.map((sy) => radiusOf(prev[sy.key])) : null;
   const a11y = SYMPTOMS.map((sy) => {

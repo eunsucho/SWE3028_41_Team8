@@ -13,6 +13,9 @@ export type ModelInput = {
 
 export interface DeviceModel {
   readonly modelVersion: string;
+  /** 마지막 predict()의 두피 확률(0~1)과 두피로 보는 기준. 모델이 두피 값을 안 내면 없음 */
+  readonly lastScalpProb?: number | null;
+  readonly scalpThreshold?: number;
   /** 항목 키 → [정상, 경미, 중등도, 중증] 확률 */
   predict(input: ModelInput): Promise<Record<string, number[]>>;
 }

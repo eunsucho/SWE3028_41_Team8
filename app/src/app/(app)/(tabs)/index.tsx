@@ -15,7 +15,7 @@ import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { useCatalogVersion } from '@/data/catalog';
 import { chartSymptom } from '@/domain/detail';
-import { symptomDegrees, symptomSteps } from '@/domain/symptoms';
+import { displayDegrees, symptomChanges } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 /**
@@ -62,9 +62,9 @@ export default function Home() {
   if (!latest) return <Screen><View /></Screen>;
 
   const type = latest.result?.scalp_type ?? 'normal';
-  const deg = symptomDegrees(latest.result);
+  const deg = displayDegrees(latest.result);
   const prev = (latest.prev_observation_id ? done.find((o) => o.id === latest.prev_observation_id) : done[1]) ?? null;
-  const steps = prev ? symptomSteps(symptomDegrees(prev.result), deg) : {};
+  const changes = prev ? symptomChanges(displayDegrees(prev.result), deg) : {};
 
   const running = exps.find((e) => e.status === 'running') ?? null;
 
@@ -72,7 +72,7 @@ export default function Home() {
     <ScrollView style={{ flex: 1, backgroundColor: color.bg.subtle }} contentContainerStyle={{ paddingBottom: space.xl }}>
       <HomeHero type={type} deg={deg} />
       <View style={s.body}>
-        <SymptomCard deg={deg} steps={steps} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
+        <SymptomCard deg={deg} changes={changes} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
         <ChangeCard running={running} />
         <MonthlyChangeCard observations={done} symptom={chartSymptom(deg, type)} />
         <MonthCard observations={list ?? []} experiments={exps} />

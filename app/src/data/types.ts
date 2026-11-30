@@ -47,6 +47,8 @@ export type NewObservation = {
   tags: string[];
   /** 넣지 않으면 오늘이 기간 안에 드는 진행 중 해보기에 자동으로 들어간다. null이면 어디에도 안 넣는다 */
   experimentId?: string | null;
+  /** 촬영 직후 두피 판정에서 "이 사진으로 선택"했다 → 본 분석에서 두피 판정으로 다시 막지 않는다 */
+  keepAnyway?: boolean;
 };
 
 export type ChangeType = 'shampoo' | 'habit' | 'add_product' | 'custom';
@@ -101,7 +103,8 @@ export interface Backend {
   /** 사진 업로드 → 관측 행 생성 → 분석 요청까지 한 번에 */
   createObservation(input: NewObservation): Promise<Observation>;
   /** 분석 실패 후 다시 시도 */
-  retryAnalysis(id: string): Promise<void>;
+  /** 분석을 다시 한다. keepAnyway = 두피가 아니라고 나온 사진을 그대로 분석 ("이 사진으로 계속") */
+  retryAnalysis(id: string, opts?: { keepAnyway?: boolean }): Promise<void>;
   getObservation(id: string): Promise<Observation | null>;
   listObservations(limit?: number): Promise<Observation[]>;
   subscribeObservation(id: string, cb: (o: Observation) => void): () => void;

@@ -5,7 +5,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { AppState, Platform } from 'react-native';
 
-import { analyzeOnDevice, setModelFallbackListener } from '@/analysis';
+import { analyzeOnDevice, lastScalpCheck, setModelFallbackListener } from '@/analysis';
 import { processOnDevice, type ResultPatch } from '@/analysis/pipeline';
 import { requestAnalysis } from '@/api/modelServer';
 import { parseAuthUrl } from '@/domain/authUrl';
@@ -93,9 +93,14 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
   const signedUrls = new Map<string, { url: string; expires: number }>();
 
   /** 폰 안 분석을 뒤에서 돌린다. 화면은 실시간 구독으로 결과를 받는다 */
-  function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago'>, imageUri: string) {
+  function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago'>, imageUri: string, opts: { keepAnyway?: boolean } = {}) {
     processOnDevice(obs.washed_hours_ago, {
-      analyze: () => analyzeOnDevice(imageUri),
+      analyze: async () => {
+        const result = await analyzeOnDevice(imageUri, undefined, { skipScalpCheck: opts.keepAnyway });
+        // 어떤 모델이 돌았고 두피 확률이 얼마였는지 남긴다 (두피 판정이 이상할 때 events 표에서 본다)
+        await sb.from('events').insert({ name: 'scalp_check', props: { observation_id: obs.id, status: result.status, keep_anyway: Boolean(opts.keepAnyway), ...lastScalpCheck() } }).then(() => {}, () => {});
+        return result;
+      },
       getPreviousDone: async () => {
         const { data, error } = await sb.from('observations').select('id, result, washed_hours_ago')
           .eq('user_id', obs.user_id).eq('status', 'done').lt('created_at', obs.created_at)
@@ -198,7 +203,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       if (error) throw error;
 
       if (ANALYSIS === 'device') {
-        runOnDevice(row as Observation, input.imageUri);
+        runOnDevice(row as Observation, input.imageUri, { keepAnyway: input.keepAnyway });
       } else {
         // 분석 요청이 실패해도 사진과 기록은 이미 저장됐다 → 분석 중 화면에서 다시 시도하게 한다
         await requestAnalysis({ observation_id: id, image_path: path }, data.session.access_token).catch(() => {});
@@ -206,7 +211,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return row as Observation;
     },
 
-    async retryAnalysis(id) {
+    async retryAnalysis(id, opts) {
       const obs = await getObservation(id);
       if (!obs) throw new Error('기록을 찾을 수 없어요');
       if (ANALYSIS === 'server') {
@@ -216,7 +221,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       // 다시 시도는 찍은 파일이 폰에 없을 수 있어 저장소 사진으로 분석한다
       const { data: signed, error } = await sb.storage.from(BUCKET).createSignedUrl(obs.image_path, 10 * 60);
       if (error) throw error;
-      runOnDevice(obs, signed.signedUrl);
+      runOnDevice(obs, signed.signedUrl, opts);
     },
 
     getObservation,

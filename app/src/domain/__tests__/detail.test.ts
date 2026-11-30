@@ -57,6 +57,12 @@ describe('증상 줄', () => {
     expect(rows.map((r) => r.label)).toEqual(['붉은기', '기름기', '각질']);
     expect(rows[0]).toMatchObject({ level: 2, change: { word: '지난번보다 줄었어요', tone: 'better' } });
     expect(rows[1].change).toBeNull();
+    expect(rows.map((r) => r.score)).toEqual([68, 82, 98]); // 점수 = 100 − 20×정도 (높을수록 좋음)
+  });
+  it('탈모도 한 줄로 나온다 (점수 포함)', () => {
+    const rows = symptomRowsView({ oil: 0.9, hair: 2.0 }, null);
+    expect(rows.map((r) => r.key)).toEqual(['hair', 'oil']);
+    expect(rows[0]).toMatchObject({ label: '탈모', level: 2, score: 60 });
   });
   it('지난번이 없으면 변화 말 없음', () => {
     expect(symptomRowsView({ oil: 1.2 }, null)[0].change).toBeNull();

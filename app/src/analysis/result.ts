@@ -65,3 +65,8 @@ export function buildResult(
 export function qualityLowResult(quality: Quality, crop: Crop | null, modelVersion: string): AnalysisResult {
   return { status: 'quality_low', model_version: modelVersion, rule_version: RULE_VERSION, quality, crop, latency_ms: 0 };
 }
+
+/** 두피 판정 헤드가 두피가 아니라고 했을 때 (다시 찍기를 권한다). 사진은 저장돼 있고 사용자는 이 사진으로 계속할 수도 있다 */
+export function notScalpResult(quality: Quality, crop: Crop | null, modelVersion: string, latencyMs = 0): AnalysisResult {
+  return { status: 'not_scalp', model_version: modelVersion, rule_version: RULE_VERSION, quality, crop, latency_ms: Math.round(latencyMs) };
+}

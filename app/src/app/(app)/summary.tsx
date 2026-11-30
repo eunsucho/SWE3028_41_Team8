@@ -9,7 +9,7 @@ import { backend, type Experiment, type ExperimentDetail, type Observation } fro
 import { formatShortDate, isOpenEnded, parseLocalDate, summarizeExperiment } from '@/domain/experiment';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { recommendFor, useCatalogVersion } from '@/data/catalog';
-import { score100, SYMPTOM, symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
+import { SYMPTOM, symptomDegrees, symptomHeadline, symptomScore, todayHeadline } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 type Tried = { exp: Experiment; line: string };
@@ -81,7 +81,7 @@ export default function Summary() {
         <Text variant="headline">{`${focus.map((f) => SYMPTOM[f].label).join('·')} 점수`}</Text>
         <LineChart xLabels={pick.map((o, i) => (i === 0 || i === pick.length - 1 ? formatShortDate(new Date(o.created_at)) : ''))} showValues={false}
           series={focus.map((k) => ({ label: SYMPTOM[k].label, color: SYMPTOM[k].color, textColor: SYMPTOM[k].text,
-            values: pick.map((o) => { const v = symptomDegrees(o.result)[k]; return v == null ? null : score100(v); }) }))} />
+            values: pick.map((o) => { const v = symptomDegrees(o.result)[k]; return v == null ? null : symptomScore(v); }) }))} />
         <View style={s.hr} />
         <Text variant="headline">처음과 지금</Text>
         <View style={{ flexDirection: 'row', gap: space.xs }}>

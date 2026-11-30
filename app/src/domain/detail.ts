@@ -5,7 +5,7 @@ import type { SpotKey } from '@/capture/spots';
 import type { Observation } from '@/data/types';
 import { judgeChange } from './judge';
 import { degreeLevel, RECORD_THRESHOLD } from './scalpDegree';
-import { focusOf, SYMPTOM, symptomDegrees, topSymptom, type SymptomKey, type SymptomScores } from './symptoms';
+import { DISPLAY_SYMPTOMS, focusOf, SYMPTOM, symptomDegrees, symptomScore, topSymptom, type DisplayKey, type DisplayScores, type SymptomKey, type SymptomScores } from './symptoms';
 import type { ScalpType } from './scalpType';
 
 export const SPOT_ORDER: SpotKey[] = ['crown', 'front', 'left', 'right', 'back'];
@@ -66,18 +66,19 @@ export function measurementLabel(iso: string): string {
   return `${p(d.getMonth() + 1)}.${p(d.getDate())} (${'일월화수목금토'[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export type SymptomRowView = { key: SymptomKey; label: string; level: number; change: { word: string; tone: 'better' | 'worse' } | null };
+export type SymptomRowView = { key: DisplayKey; label: string; level: number; /** 40~100점 (높을수록 좋음) */ score: number; change: { word: string; tone: 'better' | 'worse' } | null };
 
-/** 오각형 아래 증상 줄: 심한 순. 지난번 같은 자리와 비교해 흔들림 기준을 넘게 바뀐 것만 변화 말 */
-export function symptomRowsView(deg: SymptomScores, prev: SymptomScores | null): SymptomRowView[] {
-  return (Object.keys(SYMPTOM) as SymptomKey[])
-    .filter((k) => deg[k] != null)
-    .map((k) => {
+/** 육각형 아래 증상 줄(증상 5가지 + 탈모): 심한 순. 지난번 같은 자리와 비교해 흔들림 기준을 넘게 바뀐 것만 변화 말 */
+export function symptomRowsView(deg: DisplayScores, prev: DisplayScores | null): SymptomRowView[] {
+  return DISPLAY_SYMPTOMS
+    .filter((sy) => deg[sy.key] != null)
+    .map((sy) => {
+      const k = sy.key;
       const v = deg[k]!;
       const p = prev?.[k];
       const ch = p != null ? judgeChange(p, v, RECORD_THRESHOLD) : 'same';
       return {
-        key: k, label: SYMPTOM[k].label, level: degreeLevel(v), v,
+        key: k, label: sy.label, level: degreeLevel(v), score: symptomScore(v), v,
         change: ch === 'improved' ? { word: '지난번보다 줄었어요', tone: 'better' as const } : ch === 'worsened' ? { word: '지난번보다 늘었어요', tone: 'worse' as const } : null,
       };
     })

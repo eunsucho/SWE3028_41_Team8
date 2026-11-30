@@ -1,6 +1,6 @@
 import { ITEM_ORDER } from '@/domain/items';
 import { processOnDevice, type ResultPatch } from '../pipeline';
-import { buildResult, qualityLowResult } from '../result';
+import { buildResult, notScalpResult, qualityLowResult } from '../result';
 
 const q = { focus: 0.6, brightness: 0.5, vignette: 0.3, passed: true, reason: null };
 const flat = (p: number[]) => Object.fromEntries(ITEM_ORDER.map((k) => [k, p]));
@@ -26,6 +26,12 @@ describe('processOnDevice (폰 안 처리 순서 = 서버 pipeline)', () => {
     const { d, patches } = deps(async () => qualityLowResult({ ...q, passed: false, reason: 'focus' }, null, 'm'));
     expect(await processOnDevice(9, d)).toBe('error');
     expect(patches[1]).toMatchObject({ status: 'error', error_code: 'quality_low' });
+  });
+  it('두피가 아니라고 판정되면 error(not_scalp)로 남기고 비교하지 않는다 (다시 찍기 권유 화면용)', async () => {
+    const { d, patches } = deps(async () => notScalpResult(q, null, 'm', 120));
+    expect(await processOnDevice(9, d)).toBe('error');
+    expect(patches[1]).toMatchObject({ status: 'error', error_code: 'not_scalp', model_version: 'm' });
+    expect(patches[1].result).toMatchObject({ status: 'not_scalp', latency_ms: 120 });
   });
   it('분석이 터지면 server_error로 남기고 오류를 올린다', async () => {
     const { d, patches } = deps(async () => { throw new Error('boom'); });

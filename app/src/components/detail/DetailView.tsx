@@ -11,7 +11,7 @@ import { Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { measurementLabel, measurementLevel, SPOT_ORDER, spotLevel, symptomRowsView, type Measurement } from '@/domain/detail';
 import { TYPE_NAME } from '@/domain/scalpDegree';
-import { symptomDegrees, VERDICT } from '@/domain/symptoms';
+import { displayDegrees, VERDICT } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 
@@ -52,9 +52,9 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
   if (!m) return null;
   const cur = m.spots[spot] ?? m.spots[firstShot]!;
   const type = (m.spots.crown ?? cur).result?.scalp_type ?? 'normal';
-  const deg = symptomDegrees(cur.result);
+  const deg = displayDegrees(cur.result);
   const prevObs = prevM?.spots[spot] ?? null;
-  const prevDeg = prevObs ? symptomDegrees(prevObs.result) : null;
+  const prevDeg = prevObs ? displayDegrees(prevObs.result) : null;
   const rows = symptomRowsView(deg, prevDeg);
 
   async function remove() {
@@ -160,6 +160,7 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
                   <Text variant="caption" color={r.change.tone === 'better' ? palette.violet : palette.rose} style={{ fontWeight: '600', textAlign: 'right' }}>{r.change.word}</Text>
                 )}
               </View>
+              <Text variant="bodyStrong" style={{ width: 48, textAlign: 'right' }}>{`${r.score}점`}</Text>
               <View style={[s.verdict, { backgroundColor: r.level >= 2 ? palette.pinkSubtle : color.bg.subtle }]}>
                 <Text variant="caption" color={r.level >= 2 ? palette.rose : palette.ink} style={{ fontWeight: '600' }}>{VERDICT[r.level]}</Text>
               </View>
@@ -252,5 +253,6 @@ const s = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.border.default },
   dotOn: { width: 16, backgroundColor: palette.violet },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  verdict: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
+  // 칸을 맞추려고 판정 박스는 가장 긴 '관리 필요'에 맞춘 같은 너비 (양호·주의도 같은 크기)
+  verdict: { width: 76, alignItems: 'center', paddingVertical: 4, borderRadius: radius.full },
 });

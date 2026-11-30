@@ -121,19 +121,23 @@ docker run -p 8000:8000 --env-file server/.env dupilog-server
 | 모델 버전 이름 | `scalpnet-0.1` (결과에 기록됨) |
 | 검증용 사진 3장 + 파이썬 출력값 | 앱에서 같은 값이 나오는지 확인용. `py -m app.screen_metrics probs.json`으로 화면 값까지 미리 볼 수 있다 |
 
-### 지금 연결된 모델: ordinal_hairmix (TFLite, 2026-11-20)
+### 지금 연결된 모델: hairmix_p0.5_scalpaug fp16 (TFLite, 2026-11-29)
+
+앱은 이 모델 하나만 쓴다. 전에 쓰던 ordinal_hairmix(w8·fp32)와 int8 dynamic은 앱에서 뺐다 (원본은 `cls_mtl/runs/hairmix_p0.5_scalpaug/`와 이전 압축본에 있다).
 
 | | 내용 |
 | --- | --- |
-| 파일 (앱이 쓰는 것) | `app/assets/models/ordinal_hairmix_w8.tflite` (4MB, 가중치 int8 + DEQUANTIZE) → 실패하면 `ordinal_hairmix_fp32.tflite` (14MB). 메타는 `ordinal_hairmix.json`(버전 `…-e11-w8` / `…-e11-fp32`·입력·항목 순서·검증값). 둘 다 비전팀 int8dyn에서 만든 것이라 가중치 값이 같다 (2026-11-24, [tools/model-convert/README.md](../tools/model-convert/README.md)) |
-| int8dyn을 안 쓰는 이유 | 폰(LiteRT 1.4.0)에서 실행 실패, PC에서도 XNNPACK 없이는 hybrid `FULLY_CONNECTED` 결과가 틀림 (합성 입력 단계 불일치 26/60). 형식이 바뀌어 넘어가면 `events`에 `model_fallback`이 남는다 |
-| 모델 | timm `pvt_v2_b0` + Linear(256→24), 체크포인트 `ordinal_hairmix.pt` epoch 11 |
-| 입력 | `[1, 480, 640, 3]` float32 RGB 0~255. ImageNet 정규화·softmax는 모델 안에 포함 |
+| 파일 | `app/assets/models/hairmix_p05_scalpaug_fp16.tflite` (6.9MB, 가중치 float16). 메타 `ordinal_hairmix.json`(버전 `hairmix-p0.5-scalpaug-fp16`·입력·항목 순서), 보정값 `hairmix_p05_scalpaug_calib.json` |
+| 가중치 저장 방식 | 새 변환기가 가중치를 파일 끝(offset)에 두면 폰 런타임이 못 읽는다 (`Input tensor N lacks data`). `tools/model-convert/inline_buffers.py`로 inline으로 다시 쓴 파일을 넣는다 (값은 같음) |
+| 모델 | `pvt_v2_b0`, 체크포인트 `best.pt` epoch 24 (`cls_mtl/runs/hairmix_p0.5_scalpaug`) |
+| 입력 | `[1, 480, 640, 3]` float32 RGB 0~255. ImageNet 정규화는 모델 안에 포함 |
+| 출력 | 출력 0: 유형별 **severity 로짓** `[1,6,4]`, 출력 1: 두피 로짓 `[1]`. **softmax가 모델 안에 없다** → 앱이 `softmax(z·a + b)`(유형별 보정, calib.json)로 확률을 만든다 (`tfliteIO.ts logitsToProbs`). 두피 로짓(sigmoid ≥ 0.3이면 두피)은 아직 쓰지 않는다 |
+| 점수 | 정도(기댓값) E → 40~100점 = 100 − 20×E (`app/src/domain/score.ts`, 높을수록 좋음) |
 | 자르기 | 렌즈 원 안에 들어가는 가장 큰 4:3 직사각형(대각선 = 지름×0.95) → 640×480. 렌즈 테두리가 없는 사진은 가운데 4:3 (`app/src/analysis/tfliteIO.ts`) |
-| 출력 순서 | `micro_keratin, excess_sebum, inter_follicular_erythema, follicular_pustule, dandruff, hair_loss` (앱 화면 순서 `ITEM_ORDER`와 다르니 json 순서로 짝짓는다) |
-| 변환 | PyTorch → TFLite 직접 (litert-torch, ONNX 안 거침). 방법: [tools/model-convert/README.md](../tools/model-convert/README.md) |
-| 서버 (예비) | 같은 모델의 `.pt`를 그대로: `server/vision/ordinal_hairmix.py`, `ANALYZER=vision.ordinal_hairmix:OrdinalHairmix`. `pip install -r requirements-model.txt`, 가중치는 `server/vision/weights/ordinal_hairmix.pt`(Git 제외). 모델 구조·정규화는 변환 스크립트와 같은 파일(`ordinal_hairmix_net.py`), 자르기는 앱과 같은 케이스(`shared/test-cases/model_crop.json`) |
-| 켜기 | `app/.env`에 `EXPO_PUBLIC_DEVICE_MODEL=tflite`. 비우면 가짜 모델(Expo Go 링크용). 개발용 빌드: `npx eas-cli@latest build --profile development --platform android` (이 프로필은 tflite가 켜져 있음) |
+| 출력 순서 | `micro_keratin, excess_sebum, inter_follicular_erythema, follicular_pustule, dandruff, hair_loss` (calib.json `types`: 미세각질, 피지과다, 모낭사이홍반, 모낭홍반농포, 비듬, 탈모와 같은 순서) |
+| 성능 실험 | 앱 마이 탭 → 개발자 → 모델 성능 실험 (워밍업 3 + 측정 20, 추론·전체 시간·메모리·크기) |
+| 서버 (예비) | 서버의 `server/vision/ordinal_hairmix.py`는 **이전 모델**(ordinal_hairmix.pt) 기준이라 앱과 모델이 다르다. 쓰려면 새 모델에 맞춰 다시 만들어야 한다 |
+| 켜기 | 기본이 실제 모델이다 (2026-11-29부터. 예전에는 `EXPO_PUBLIC_DEVICE_MODEL=tflite`를 줘야 했고, 안 주면 가짜 모델이 돌았다). 가짜 모델은 `EXPO_PUBLIC_DEVICE_MODEL=mock` (Expo Go·웹용). 이 값은 Metro 서버가 번들을 만들 때 읽는다. 개발용 빌드: `npx eas-cli@latest build --profile development --platform android` (이 프로필은 tflite가 켜져 있음) |
 
 ### 앱 쪽 연결 (앱 담당)
 1. 런타임 설치: ONNX → `onnxruntime-react-native`, TFLite → `react-native-fast-tflite` (`npx expo install`).

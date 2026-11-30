@@ -9,7 +9,7 @@ import { LineChart } from '@/components/LineChart';
 import { ScalpImage, ScalpThumb } from '@/components/ScalpImage';
 import { Button, Card, Divider, NavBar, Notice, Pill, Screen, SectionGap, Text } from '@/components/ui';
 import { findProduct, ingredient, recommendFor, useCatalogVersion } from '@/data/catalog';
-import { changeWord, deltaLabel, score100, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, verdictOf, type SymptomKey } from '@/domain/symptoms';
+import { changeWord, deltaLabel, scoreGap, SYMPTOM, SYMPTOMS, symptomDegrees, symptomHeadline, symptomScore, verdictOf, type SymptomKey } from '@/domain/symptoms';
 import { backend, type ExperimentDetail, type Observation } from '@/data';
 import {
   CHANGE_TYPE_LABEL,
@@ -184,7 +184,7 @@ export default function ExperimentScreen() {
                   const tag = b != null && c != null ? deltaLabel(b, c, summary.threshold) : null;
                   return {
                     label: SYMPTOM[k].label, color: SYMPTOM[k].color, textColor: SYMPTOM[k].text,
-                    values: points.map((p) => { const v = p.deg(k); return v == null ? null : score100(v); }),
+                    values: points.map((p) => { const v = p.deg(k); return v == null ? null : symptomScore(v); }),
                     endTag: tag ?? '그대로', endTagTone: tag ? (tag.startsWith('−') ? 'better' : 'worse') : 'same',
                   };
                 })}
@@ -212,7 +212,7 @@ export default function ExperimentScreen() {
                 );
               })}
               <Text variant="micro" color={color.text.tertiary}>
-                {`점수가 낮을수록 좋아요. ±${score100(summary.threshold)}점보다 크게 바뀐 것만 알려드려요.`}
+                {`점수는 40~100점이고 높을수록 좋아요. ±${scoreGap(summary.threshold)}점보다 크게 바뀐 것만 알려드려요.`}
               </Text>
               <Button variant="ghost" label="결과 공유하기" style={{ alignSelf: 'flex-start', height: 40, paddingHorizontal: 0 }}
                 onPress={() => {

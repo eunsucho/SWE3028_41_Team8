@@ -1,6 +1,7 @@
 // USB 현미경 촬영 화면 (촬영은 이 화면 하나. 폰 카메라 촬영은 11/22에 뺐다).
 // 현미경 사진(640×480 등 직사각형)을 그대로 분석에 쓰므로 원형 가이드 없이 카메라 비율 그대로 보여 준다.
-// 초점 안내(focus.ts)를 보고 사용자가 셔터나 현미경 Snap 버튼으로 찍는다. 자동 촬영은 없다.
+// 초점·밝기를 화면에서 계산하지 않는다 (2026-11-29). 사용자가 보고 셔터나 현미경 Snap 버튼으로 찍고, 두피가 안 보이면 분석 뒤
+// 두피 판정 헤드가 다시 찍기를 권한다 (analysis/scalp.ts). 자동 촬영은 없다.
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -11,7 +12,6 @@ import { Icon } from '@/components/Icon';
 import { Text } from '@/components/ui';
 import { backend } from '@/data';
 import { palette, space } from '@/theme/tokens';
-import { FOCUS_TEXT, newFocusTracker, pushSample, type FocusState } from './focus';
 import { USB_STATUS_TEXT, UsbCameraView, type UsbCameraHandle, type UsbStatus } from './usbCamera';
 
 type Props = {
@@ -28,11 +28,9 @@ type Props = {
 
 export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, spot }: Props) {
   const camera = useRef<UsbCameraHandle>(null);
-  const tracker = useRef(newFocusTracker());
   const busyRef = useRef(false);
   const [status, setStatus] = useState<UsbStatus>('searching');
   const [aspect, setAspect] = useState(4 / 3);
-  const [focus, setFocus] = useState<FocusState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const streaming = connected && status === 'streaming';
@@ -45,7 +43,7 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
     try {
       const photo = await camera.current.takePicture();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-      backend.track('photo_taken', { source: 'usb', how, focus: tracker.current.level });
+      backend.track('photo_taken', { source: 'usb', how });
       onCaptured(photo.uri);
     } catch {
       setError('사진을 찍지 못했어요. 다시 눌러 주세요');
@@ -55,16 +53,11 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
     }
   }, [onCaptured]);
 
-  const onFrameStats = useCallback((sharpness: number, brightness: number) => {
-    setFocus(pushSample(tracker.current, { t: Date.now(), sharpness, brightness }));
-  }, []);
-
   const hint = !connected
     ? '현미경을 폰에 연결해 주세요'
     : !streaming
       ? USB_STATUS_TEXT[status]
-      : error ?? message ?? FOCUS_TEXT[focus?.level ?? 'blurry'];
-  const sharp = streaming && focus?.level === 'sharp';
+      : error ?? message ?? '렌즈를 두피에 붙이고 배율을 돌려 화면이 선명해지면 촬영 버튼을 눌러 주세요.';
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
@@ -89,16 +82,14 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
         </View>
 
         <View style={s.middle}>
-          <View style={[s.preview, { aspectRatio: aspect }, sharp && s.previewSharp]}>
+          <View style={[s.preview, { aspectRatio: aspect }]}>
             {connected ? (
               <UsbCameraView ref={camera} style={StyleSheet.absoluteFill}
                 onStatus={(st, info) => {
                   setStatus(st);
                   if (info.width > 0 && info.height > 0) setAspect(info.width / info.height);
-                  if (st !== 'streaming') { tracker.current = newFocusTracker(); setFocus(null); }
                 }}
                 onError={() => setStatus('closed')}
-                onFrameStats={onFrameStats}
                 onSnapButton={() => shoot('snap')} />
             ) : (
               <View style={s.empty}>
@@ -110,17 +101,7 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
             )}
           </View>
 
-          {streaming && (
-            <View style={s.meterRow}>
-              <Text variant="label" color={sharp ? palette.violetPale : 'rgba(255,255,255,0.75)'} style={{ fontWeight: '700', width: 52 }}>
-                {sharp ? '선명' : '초점'}
-              </Text>
-              <View style={s.meter}>
-                <View style={[s.meterFill, { width: `${Math.round((focus?.meter ?? 0) * 100)}%` }, sharp && { backgroundColor: palette.violetSoft }]} />
-              </View>
-            </View>
-          )}
-          <View style={[s.hint, sharp && { backgroundColor: palette.violet }]}>
+          <View style={s.hint}>
             <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>{hint}</Text>
           </View>
         </View>
@@ -133,7 +114,7 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
             <Text variant="micro" color="rgba(255,255,255,0.8)">앨범</Text>
           </View>
           <Pressable onPress={() => shoot('shutter')} disabled={!streaming || busy} accessibilityRole="button" accessibilityLabel="촬영"
-            style={[s.shutter, sharp && { borderColor: palette.violetSoft }, (!streaming || busy) && { opacity: 0.5 }]}>
+            style={[s.shutter, (!streaming || busy) && { opacity: 0.5 }]}>
             <View style={s.shutterInner} />
           </Pressable>
           <View style={s.side} />
@@ -151,11 +132,7 @@ const s = StyleSheet.create({
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, justifyContent: 'center', gap: space.md },
   preview: { width: '100%', backgroundColor: '#111', borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },
-  previewSharp: { borderColor: palette.violetSoft },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  meterRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg },
-  meter: { flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.2)', overflow: 'hidden' },
-  meterFill: { height: 10, borderRadius: 5, backgroundColor: '#fff' },
   hint: { alignSelf: 'center', backgroundColor: 'rgba(23,21,28,0.75)', borderRadius: 16, paddingHorizontal: 18, paddingVertical: 12, marginHorizontal: space.lg },
   shutterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: space.lg },
   side: { flex: 1, alignItems: 'center', gap: 4 },

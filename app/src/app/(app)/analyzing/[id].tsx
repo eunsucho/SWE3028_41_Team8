@@ -24,7 +24,8 @@ const DONE_PAUSE_MS = 700;
 
 const ERROR_COPY = {
   quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착시키고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
-  not_scalp: { title: '두피 사진이 아닌 것 같아요', body: '현미경 렌즈를 정수리 두피에 대고 다시 찍어 주세요.', action: 'reshoot' },
+  // 두피 판정 헤드가 두피가 아니라고 본 사진 (초점이 안 맞거나 렌즈가 떠 있을 때 포함). 다시 찍기를 권하고, 이 사진으로 계속할 수도 있다
+  not_scalp: { title: '두피가 잘 안 보여요', body: '렌즈를 두피에 밀착시키고 배율을 돌려 선명하게 맞춘 뒤 다시 찍어 주세요. 이 사진으로 보고 싶으면 계속할 수도 있어요.', action: 'reshootOrKeep' },
   server_error: { title: '분석하지 못했어요', body: '사진은 저장되어 있으니 다시 시도해 주세요.', action: 'retry' },
 } as const;
 
@@ -85,12 +86,13 @@ export default function Analyzing() {
   // 다시 찍은 기록도 해보기 기간이면 자동으로 그 해보기에 들어간다 (ADR 0011)
   const reshoot = () => router.replace('/capture/camera');
 
-  async function retry() {
+  async function retry(opts?: { keepAnyway?: boolean }) {
     if (!id) return;
     setTimedOut(false);
     pollPausedUntil.current = Date.now() + 5_000;
     setObs((o) => (o ? { ...o, status: 'processing' } : o));
-    await backend.retryAnalysis(id).catch(() => setTimedOut(true));
+    if (opts?.keepAnyway) backend.track('analysis_keep_anyway');
+    await backend.retryAnalysis(id, opts).catch(() => setTimedOut(true));
   }
 
   return (
@@ -120,9 +122,12 @@ export default function Analyzing() {
       <CharacterStage filled={finished ? HAIR : hair} total={HAIR} label={failed ? undefined : '분석 중'}>
         {failed && copy ? (
           <View style={st.onBody}>
-            {copy.action === 'reshoot'
-              ? <Button label="다시 찍기" icon="camera" onPress={reshoot} />
-              : <Button label="다시 시도" onPress={retry} />}
+            {copy.action === 'retry'
+              ? <Button label="다시 시도" onPress={() => retry()} />
+              : <Button label="다시 찍기" icon="camera" onPress={reshoot} />}
+            {copy.action === 'reshootOrKeep' && (
+              <Button variant="secondary" label="이 사진으로 계속" onPress={() => retry({ keepAnyway: true })} style={{ marginTop: space.xs }} />
+            )}
           </View>
         ) : obs ? (
           <View style={[st.onBody, { flexDirection: 'row', gap: space.xs }]}>

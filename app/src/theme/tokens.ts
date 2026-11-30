@@ -14,6 +14,7 @@ export const palette = {
   yellowSubtle: '#FFF8DB',
   yellowText: '#9A7A00',
   sky: '#6EC1F2',
+  skyText: '#2B7FB0',
 } as const;
 
 export const color = {

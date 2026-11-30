@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { DEVICE_MODEL } from '@/analysis';
 import { Character } from '@/components/Art';
 
 import { Button, Chip, Screen, SectionGap, Text } from '@/components/ui';
@@ -79,6 +80,14 @@ export default function My() {
       <Row label="전체 촬영 기록 보기" onPress={() => router.push('/records')} />
       <Row label="기록 요약 만들기" value="약사·의사에게 보여주기" onPress={() => router.push('/summary')} />
       <SectionGap />
+
+      {Platform.OS !== 'web' && (
+        <>
+          <Text variant="caption" color={palette.violet} style={st.group}>개발자</Text>
+          <Row label="모델 성능 실험" value={DEVICE_MODEL === 'tflite' ? '분석: TFLite' : '분석: 가짜 모델'} onPress={() => router.push('/bench')} />
+          <SectionGap />
+        </>
+      )}
 
       {Platform.OS !== 'web' && (
         <>
