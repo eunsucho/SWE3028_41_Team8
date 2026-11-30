@@ -27,10 +27,11 @@ function authErrorMessage(e: unknown): string {
 
 // 카카오 로그인은 기본으로 켜져 있다. 끄려면 EXPO_PUBLIC_KAKAO=0 (docs/setup.md)
 const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO !== '0';
+const SHOW_INTRO = false;
 
 /** 캐릭터 그림(assets/char/normal.png) 맨 아래 몸통: 너비의 88.75%, 색 #131016 */
 const BODY_W = 0.8875;
-const BODY_COLOR = '#131016';
+const BODY_COLOR = '#121016';
 
 /** 첫 화면 바탕 (11/30): 진한 보라 위→아래 그라데이션. 동심원은 LensRings가 따로 그린다 (천천히 숨 쉬듯 커졌다 작아짐) */
 function StageBackdrop({ width, height, cy }: { width: number; height: number; cy: number }) {
@@ -104,7 +105,8 @@ export default function Login() {
   // 처음 켠 사람은 안내 3장부터
   useEffect(() => {
     if (session) return;
-    AsyncStorage.getItem(INTRO_SEEN_KEY).then((v) => { if (!v) router.replace('/intro'); }).catch(() => {});
+    // 안내 3장은 잠시 끔 (11/30 피드백: 다시 설계 중). 켜려면 아래 줄을 살린다
+    if (SHOW_INTRO) AsyncStorage.getItem(INTRO_SEEN_KEY).then((v) => { if (!v) router.replace('/intro'); }).catch(() => {});
   }, [session]);
   // 어떤 친구가 될까? 머리카락 색을 유형별로 돌린다
   const [cycle, setCycle] = useState(0);
@@ -168,7 +170,8 @@ export default function Login() {
   // 첫 화면 (카카오, 11/29 피드백): 연보라 그라데이션 바탕 → 가운데 제목 → 원본 캐릭터 한 장(움직임 없음, 너비에 꽉 차게)
   // → 캐릭터 몸통을 화면 맨 아래까지 이어 그리고 버튼은 그 몸통 위. 눈·입·머리카락은 버튼에 가리지 않는다
   if (!showEmail) {
-    const charSize = Math.min(win.width, win.height * 0.48);
+    // 몸통 아랫단(그림 폭의 88.75%)이 화면 폭을 꽉 채우도록 캐릭터를 키운다 (양옆 보라 틈 없이)
+    const charSize = Math.min(win.width / BODY_W, win.height * 0.56);
     const ringY = win.height - insets.bottom - space.md - 150 - charSize * 0.55;
     return (
       <View style={s.stage}>
@@ -182,7 +185,7 @@ export default function Login() {
           <FriendCharacter colors={FRIEND_CYCLE[cycle]} size={charSize} breathe />
         </Animated.View>
         {/* 몸통 이어 그리기: 그림 맨 아래 몸통 폭(5.6%~94.4%)·색 그대로 */}
-        <View style={[s.onBody, { width: charSize * BODY_W, marginTop: -1, paddingBottom: insets.bottom + space.md }]}>
+        <View style={[s.onBody, { width: Math.max(win.width, charSize * BODY_W), marginTop: -4, paddingBottom: insets.bottom + space.md }]}>
             {KAKAO_ENABLED && backend.signInWithKakao && (
               <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
                 {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
@@ -240,8 +243,8 @@ const s = StyleSheet.create({
   // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
   stage: { flex: 1, backgroundColor: palette.violet },
   // 제목은 캐릭터 위 남은 공간의 가운데
-  stageHead: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, gap: space.xs },
-  onBody: { alignSelf: 'center', backgroundColor: BODY_COLOR, paddingHorizontal: space.md, paddingTop: space.xs, gap: space.sm },
+  stageHead: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.xs },
+  onBody: { alignSelf: 'center', backgroundColor: BODY_COLOR, paddingHorizontal: space.lg, paddingTop: space.xs, gap: space.sm },
   hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
   emailOnBody: { height: 54, borderRadius: radius.full, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   kakao: { height: 54, borderRadius: radius.full, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },
