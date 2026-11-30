@@ -1,5 +1,6 @@
-import { Redirect } from 'expo-router';
-import { useState } from 'react';
+import { Redirect, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -28,27 +29,35 @@ const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO !== '0';
 const BODY_W = 0.8875;
 const BODY_COLOR = '#131016';
 
-/** 첫 화면 바탕: 연보라 계열 위→아래 그라데이션 + 흐린 동그라미 몇 개 (화려하지 않게) */
-function StageBackdrop({ width, height }: { width: number; height: number }) {
+/**
+ * 첫 화면 바탕 (11/30): 진한 보라 위→아래 그라데이션 + 캐릭터 뒤 현미경 렌즈 같은 동심원.
+ * 동심원 가운데는 살짝 밝게(빛이 모이는 느낌), 바깥 고리는 점점 옅게. 캐릭터 머리카락 색 점 세 개만 포인트로.
+ */
+function StageBackdrop({ width, height, cy }: { width: number; height: number; cy: number }) {
+  const cx = width / 2;
+  const rings = [0.34, 0.5, 0.68, 0.88, 1.1].map((k) => k * width);
   return (
     <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
         <LinearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FBFAFF" />
-          <Stop offset="0.55" stopColor={palette.lavender} />
-          <Stop offset="1" stopColor={palette.lavenderStrong} />
+          <Stop offset="0" stopColor="#8D77F2" />
+          <Stop offset="0.6" stopColor={palette.violet} />
+          <Stop offset="1" stopColor="#5F47D1" />
         </LinearGradient>
-        <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={palette.violetPale} stopOpacity="0.55" />
-          <Stop offset="1" stopColor={palette.violetPale} stopOpacity="0" />
+        <RadialGradient id="lens" cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.28" />
+          <Stop offset="0.7" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </RadialGradient>
       </Defs>
       <Rect width={width} height={height} fill="url(#bg)" />
-      <Circle cx={width * 0.92} cy={height * 0.1} r={width * 0.42} fill="url(#glow)" />
-      <Circle cx={width * 0.04} cy={height * 0.36} r={width * 0.3} fill="url(#glow)" />
-      <Circle cx={width * 0.18} cy={height * 0.09} r={5} fill={palette.violetSoft} opacity={0.35} />
-      <Circle cx={width * 0.82} cy={height * 0.3} r={4} fill={palette.pink} opacity={0.35} />
-      <Circle cx={width * 0.1} cy={height * 0.22} r={3} fill={palette.yellow} opacity={0.5} />
+      <Circle cx={cx} cy={cy} r={rings[1]} fill="url(#lens)" />
+      {rings.map((r, i) => (
+        <Circle key={r} cx={cx} cy={cy} r={r} fill="none" stroke="#FFFFFF" strokeOpacity={0.22 - i * 0.035} strokeWidth={1.2} />
+      ))}
+      <Circle cx={width * 0.16} cy={cy - width * 0.62} r={5} fill={palette.yellow} />
+      <Circle cx={width * 0.86} cy={cy - width * 0.46} r={4} fill={palette.pink} />
+      <Circle cx={width * 0.8} cy={cy - width * 0.16} r={3} fill="#FFFFFF" opacity={0.8} />
     </Svg>
   );
 }
@@ -65,6 +74,13 @@ export default function Login() {
   const [showEmail, setShowEmail] = useState(!KAKAO_ENABLED);
   const win = useWindowDimensions();
   const insets = useSafeAreaInsets();
+
+  // 보라 바탕 위에서는 상태 표시줄 글자를 흰색으로
+  useFocusEffect(useCallback(() => {
+    if (showEmail) return;
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle('dark');
+  }, [showEmail]));
 
   if (session) return <Redirect href="/" />;
 
@@ -108,9 +124,10 @@ export default function Login() {
     const charSize = Math.min(win.width, win.height * 0.48);
     return (
       <View style={s.stage}>
-        <StageBackdrop width={win.width} height={win.height} />
+        <StageBackdrop width={win.width} height={win.height} cy={win.height - insets.bottom - space.md - 150 - charSize * 0.55} />
         <View style={[s.stageHead, { paddingTop: insets.top }]}>
-          <Text variant="title1" style={{ textAlign: 'center' }}>{'내 두피를 알아가는 기록,\n두피로그'}</Text>
+          <Text variant="caption" color={palette.violetPale} style={{ textAlign: 'center', fontWeight: '700', letterSpacing: 1 }}>DUPILOG</Text>
+          <Text variant="title1" color="#FFFFFF" style={{ textAlign: 'center' }}>{'내 두피를 알아가는 기록,\n두피로그'}</Text>
         </View>
         <View style={{ alignSelf: 'center', width: charSize }}>
           <Character type="normal" size={charSize} />
@@ -172,9 +189,9 @@ export default function Login() {
 
 const s = StyleSheet.create({
   // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
-  stage: { flex: 1, backgroundColor: palette.lavender },
+  stage: { flex: 1, backgroundColor: palette.violet },
   // 제목은 캐릭터 위 남은 공간의 가운데
-  stageHead: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  stageHead: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, gap: space.xs },
   onBody: { alignSelf: 'center', backgroundColor: BODY_COLOR, paddingHorizontal: space.md, paddingTop: space.xs, gap: space.sm },
   hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
   emailOnBody: { height: 54, borderRadius: radius.full, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
