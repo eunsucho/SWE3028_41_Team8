@@ -7,12 +7,24 @@ rem PC에서 고친 내용은 지우지 않고 "git stash"로 따로 챙겨 둔�
 
 set "REPO=https://github.com/eunsucho/SWE3028_41_Team8.git"
 set "DIR=%USERPROFILE%\dupilog"
-where node >nul 2>nul || set "PATH=%LOCALAPPDATA%\nvm\v25.8.1;%PATH%"
+rem PATH가 망가져 있어도 되게, 흔히 깔리는 자리에서 git과 node를 직접 찾는다
+for %%d in ("%ProgramFiles%\Git\cmd" "%ProgramFiles(x86)%\Git\cmd" "%LOCALAPPDATA%\Programs\Git\cmd" "%USERPROFILE%\scoop\shims") do if exist "%%~d\git.exe" set "PATH=%%~d;%PATH%"
+for /d %%d in ("%LOCALAPPDATA%\GitHubDesktop\app-*") do if exist "%%~d\resources\app\git\cmd\git.exe" set "PATH=%%~d\resources\app\git\cmd;%PATH%"
+for %%d in ("%ProgramFiles%\nodejs" "%APPDATA%\nvm\v25.8.1" "%LOCALAPPDATA%\nvm\v25.8.1" "%NVM_SYMLINK%") do if exist "%%~d\node.exe" set "PATH=%%~d;%PATH%"
+for /d %%d in ("%APPDATA%\nvm\v*" "%LOCALAPPDATA%\nvm\v*") do if exist "%%~d\node.exe" where node >nul 2>nul || set "PATH=%%~d;%PATH%"
+rem 윈도우 기본 명령(ipconfig, findstr)도 PATH에 확실히
+set "PATH=%PATH%;%SystemRoot%\System32;%SystemRoot%"
 
 where git >nul 2>nul || (
-  echo git이 없어요. https://git-scm.com 에서 Git for Windows를 설치한 뒤 다시 실행해 주세요.
+  echo git을 못 찾았어요. 시작 메뉴에서 "Git Bash"를 찾아 열고 where git 을 입력했을 때 나오는 경로를 알려 주세요.
   pause & exit /b 1
 )
+where node >nul 2>nul || (
+  echo node를 못 찾았어요. 명령 프롬프트에서 nvm list 를 입력한 결과를 알려 주세요.
+  pause & exit /b 1
+)
+echo  git: & where git | findstr /n . | findstr "^1:"
+echo  node: & where node | findstr /n . | findstr "^1:"
 
 if not exist "%DIR%\.git" (
   echo [1/3] 처음이라 코드를 받아요: %DIR%
