@@ -3,9 +3,8 @@
 # 필요한 것: expo.dev 프로젝트에 GitHub 저장소 연결(기준 폴더 app), preview 환경 변수 EXPO_PUBLIC_SUPABASE_URL·EXPO_PUBLIC_SUPABASE_ANON_KEY
 name: 미리보기 업데이트
 
-on:
-  push:
-    branches: ['ui']
+# 12/3부터 PC에서 개발 서버로 확인하므로 자동 실행은 끔 (CI 시간 절약). 팀원 폰에 내보낼 때만 손으로:
+#   npx eas-cli workflow:run .eas/workflows/preview-update.yml
 
 jobs:
   publish_preview_update:
