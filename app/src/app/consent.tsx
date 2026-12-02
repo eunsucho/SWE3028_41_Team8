@@ -43,7 +43,8 @@ export default function ConsentScreen() {
     await backend.updateProfile({ consent: { ...state, agreed_at: new Date().toISOString() } });
     await refreshProfile();
     setBusy(false);
-    router.replace('/');
+    // 새로 온 사람은 닉네임 → 두플갱어 탄생으로 (12/3)
+    router.replace('/onboarding/name');
   }
 
   return (
