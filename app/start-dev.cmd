@@ -2,7 +2,7 @@
 chcp 65001 >nul
 rem 두피로그 개발 서버 (같은 와이파이의 폰에서 Expo Go로 보기)
 rem 코드를 고치고 저장하면 폰 화면이 바로 바뀐다. 클라우드 빌드 시간을 쓰지 않는다.
-where node >nul 2>nul || set "PATH=%LOCALAPPDATA%\nvm\v25.8.1;%PATH%"
+set "PATH=C:\nvm4w\nodejs;%ProgramFiles%\Git\cmd;%ProgramFiles%\Git\mingw64\bin;%LOCALAPPDATA%\nvm\v25.8.1;%PATH%"
 cd /d %~dp0
 
 if not exist node_modules (

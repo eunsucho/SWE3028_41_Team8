@@ -8,9 +8,9 @@ rem PC에서 고친 내용은 지우지 않고 "git stash"로 따로 챙겨 둔�
 set "REPO=https://github.com/eunsucho/SWE3028_41_Team8.git"
 set "DIR=%USERPROFILE%\dupilog"
 rem PATH가 망가져 있어도 되게, 흔히 깔리는 자리에서 git과 node를 직접 찾는다
-for %%d in ("%ProgramFiles%\Git\cmd" "%ProgramFiles(x86)%\Git\cmd" "%LOCALAPPDATA%\Programs\Git\cmd" "%USERPROFILE%\scoop\shims") do if exist "%%~d\git.exe" set "PATH=%%~d;%PATH%"
+for %%d in ("%ProgramFiles%\Git\mingw64\bin" "%ProgramFiles%\Git\cmd" "%ProgramFiles(x86)%\Git\cmd" "%LOCALAPPDATA%\Programs\Git\cmd" "%USERPROFILE%\scoop\shims") do if exist "%%~d\git.exe" set "PATH=%%~d;%PATH%"
 for /d %%d in ("%LOCALAPPDATA%\GitHubDesktop\app-*") do if exist "%%~d\resources\app\git\cmd\git.exe" set "PATH=%%~d\resources\app\git\cmd;%PATH%"
-for %%d in ("%ProgramFiles%\nodejs" "%APPDATA%\nvm\v25.8.1" "%LOCALAPPDATA%\nvm\v25.8.1" "%NVM_SYMLINK%") do if exist "%%~d\node.exe" set "PATH=%%~d;%PATH%"
+for %%d in ("C:\nvm4w\nodejs" "%ProgramFiles%\nodejs" "%APPDATA%\nvm\v25.8.1" "%LOCALAPPDATA%\nvm\v25.8.1" "%NVM_SYMLINK%") do if exist "%%~d\node.exe" set "PATH=%%~d;%PATH%"
 for /d %%d in ("%APPDATA%\nvm\v*" "%LOCALAPPDATA%\nvm\v*") do if exist "%%~d\node.exe" where node >nul 2>nul || set "PATH=%%~d;%PATH%"
 rem 윈도우 기본 명령(ipconfig, findstr)도 PATH에 확실히
 set "PATH=%PATH%;%SystemRoot%\System32;%SystemRoot%"
