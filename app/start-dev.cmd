@@ -11,10 +11,10 @@ if not exist node_modules (
 )
 
 echo.
-echo  폰과 이 PC가 같은 와이파이인지 확인하세요. 이 PC 주소:
-for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo    %%a
-echo  아래 QR을 Expo Go로 찍으면 열려요. (아이폰은 기본 카메라로)
-echo  안 열리면 start-dev-tunnel.cmd 로 다시 켜 보세요.
+echo  폰과 이 PC가 같은 와이파이인지 확인하세요.
+echo  QR이 안 찍히면 Expo Go에서 "Enter URL manually"를 누르고 아래 주소 중 192.168로 시작하는 것을 입력:
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do for /f "tokens=*" %%b in ("%%a") do echo    exp://%%b:8081
+echo  그래도 안 열리면 start-dev-tunnel.cmd 로 다시 켜 보세요.
 echo.
 call npx expo start --lan
 goto :eof
