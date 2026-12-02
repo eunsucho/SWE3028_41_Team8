@@ -1,6 +1,24 @@
 @echo off
-rem Dev server. Scan the QR with Expo Go, or press w to open in a browser.
-rem If node is not on PATH, add the nvm install folder.
+chcp 65001 >nul
+rem 두피로그 개발 서버 (같은 와이파이의 폰에서 Expo Go로 보기)
+rem 코드를 고치고 저장하면 폰 화면이 바로 바뀐다. 클라우드 빌드 시간을 쓰지 않는다.
 where node >nul 2>nul || set "PATH=%LOCALAPPDATA%\nvm\v25.8.1;%PATH%"
 cd /d %~dp0
-npx expo start
+
+if not exist node_modules (
+  echo [1/2] 처음이라 패키지를 설치해요. 몇 분 걸려요...
+  call npm install || goto :fail
+)
+
+echo.
+echo  폰과 이 PC가 같은 와이파이인지 확인하세요. 이 PC 주소:
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo    %%a
+echo  아래 QR을 Expo Go로 찍으면 열려요. (아이폰은 기본 카메라로)
+echo  안 열리면 start-dev-tunnel.cmd 로 다시 켜 보세요.
+echo.
+call npx expo start --lan
+goto :eof
+
+:fail
+echo 설치에 실패했어요. 인터넷 연결을 확인해 주세요.
+pause
