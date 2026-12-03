@@ -16,6 +16,7 @@ import { Button, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { useCatalogVersion } from '@/data/catalog';
 import { chartSymptom } from '@/domain/detail';
+import { TYPE_NAME } from '@/domain/scalpDegree';
 import { displayDegrees, isSevere, symptomChanges } from '@/domain/symptoms';
 import { useSession } from '@/state/session';
 import { palette, soft, space } from '@/theme/tokens';
@@ -72,6 +73,7 @@ export default function Home() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: soft.page }} contentContainerStyle={{ paddingTop: insets.top + space.lg, paddingBottom: space.xl, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
       {title}
+      <Text style={s.type}>{type === 'normal' ? '양호한 두피' : `${TYPE_NAME[type]} 두피`}</Text>
       <View style={s.body}>
         <DoppelCard greasy={isSevere(deg.oil)} type={type} width={width - space.lg * 2} />
         <SymptomSummaryCard deg={deg} changes={changes} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
@@ -85,6 +87,7 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  title: { fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.8, color: palette.ink, paddingHorizontal: 28 },
-  body: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: 16 },
+  title: { fontSize: 30, lineHeight: 40, fontWeight: '700', letterSpacing: -1.2, color: palette.ink, paddingHorizontal: 28 },
+  type: { fontSize: 15, lineHeight: 22, fontWeight: '500', letterSpacing: -0.4, color: palette.ink, paddingHorizontal: 28 },
+  body: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: 16 },
 });

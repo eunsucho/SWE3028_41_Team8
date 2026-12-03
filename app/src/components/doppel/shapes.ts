@@ -151,5 +151,12 @@ export const FACES: Record<Expression, FaceShape> = {
   },
 };
 
+/** 볼터치 가운데 x (왼쪽, 오른쪽). 눈 바깥 끝에서 떨어뜨려 표정이 한쪽으로 쏠려도 겹치지 않는다 */
+export const blushX = (expr: Expression): [number, number] => {
+  const { eyes } = FACES[expr];
+  if (!eyes.length) return [-356, 356];
+  return [Math.min(...eyes.map((e) => e.cx - e.rx)) - 92, Math.max(...eyes.map((e) => e.cx + e.rx)) + 92];
+};
+
 /** 깜빡일 때 감은 눈 */
 export const closedEye = (e: Eye) => arc(e.cx, e.cy + 10, e.rx * 2.6, e.ry * 0.7);

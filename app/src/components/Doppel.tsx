@@ -4,7 +4,7 @@ import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } fro
 
 import { useReduceMotion } from '@/components/FriendCharacter';
 import {
-  BODY, BODY_H, BODY_W, closedEye, FACES, FRINGE, FRINGE_SHINE, MIX, SNOW_CAP, TUFTS, type Expression, type HairStyle, type TuftColors,
+  blushX, BODY, BODY_H, BODY_W, closedEye, FACES, FRINGE, FRINGE_SHINE, MIX, SNOW_CAP, TUFTS, type Expression, type HairStyle, type TuftColors,
 } from './doppel/shapes';
 
 export type { Expression, HairStyle, TuftColors } from './doppel/shapes';
@@ -183,13 +183,13 @@ export function Doppel({ width, expr = 'hello', hair = null, colors = MIX, blank
               <LinearGradient id={`${uid}w`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFFFFF" /><Stop offset="0.62" stopColor="#F6F3FF" /><Stop offset="1" stopColor="#E7E0FC" /></LinearGradient>
             </Defs>
             <Path d={BODY} fill={`url(#${uid}w)`} />
-            <Face expr={expr} ink={INK_FACE} closed={closed} dy={faceDy} />
+            <Face expr={expr} ink={INK_FACE} closed={closed} dy={faceDy + (snow ? 44 : 0)} />
           </Svg>
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: dark }]}>
           <Svg viewBox={VIEWBOX} width="100%" height="100%">
-            {blush && <G fill="#FF8FB1"><Ellipse cx={-330} cy={520} rx={62} ry={38} /><Ellipse cx={330} cy={520} rx={62} ry={38} /></G>}
-            <Face expr={expr} ink="#FFFFFF" closed={closed} dy={faceDy} />
+            {blush && <G fill="#FF8FB1">{blushX(expr).map((x) => <Ellipse key={x} cx={x} cy={562} rx={60} ry={36} />)}</G>}
+            <Face expr={expr} ink="#FFFFFF" closed={closed} dy={faceDy + (snow ? 44 : 0)} />
             {snow && <Path d={SNOW_CAP} fill="#FFFFFF" />}
           </Svg>
         </Animated.View>
