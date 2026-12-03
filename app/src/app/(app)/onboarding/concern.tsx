@@ -63,7 +63,7 @@ export default function Concern() {
   return (
     <Stage scroll={false} top={<TopBar step={2} right="건너뛰기" onRight={() => router.push('/onboarding/shampoo')} />}
       footer={<Button label="이 고민으로 정하기" onPress={next} loading={busy} />}>
-      <Title over={`${TYPE_NAME[type]} 두피에서`}>가장 신경 쓰이는 건?</Title>
+      <Title over={type === 'normal' ? '양호한 두피에서' : `${TYPE_NAME[type]} 두피에서`}>가장 신경 쓰이는 건?</Title>
       <View style={s.wheel}>
         <View style={s.band} pointerEvents="none" />
         <Animated.ScrollView

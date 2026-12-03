@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, NavBar, Pill, Screen, Text } from '@/components/ui';
+import { Button, MedicalNote, NavBar, Pill, Screen, Text } from '@/components/ui';
 import { ingredient, isFinderIngredient, productCount, useCatalogVersion } from '@/data/catalog';
 import { footnotesFor, GRADE_TEXT } from '@/data/ingredients';
 import { SYMPTOM } from '@/domain/symptoms';
@@ -55,7 +55,7 @@ export default function IngredientDetail() {
         )}
       </View>
       {i.caution && <Section title="주의" body={i.caution} tone={palette.rose} />}
-      {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={`${i.pharmacy} 본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.`} tone={palette.rose} />}
+      {i.pharmacy && <Section title="약사에게 꼭 물어보세요" body={i.pharmacy} tone={palette.rose} />}
       {notes.length > 0 && (
         <View style={s.section}>
           <Text variant="caption" color={palette.violet} style={{ fontWeight: '600' }}>알아 두세요</Text>
@@ -69,6 +69,7 @@ export default function IngredientDetail() {
       {i.kind === 'caution' && n > 0 && (
         <Text variant="label">{`샴푸 ${n}개에 들어 있어요.`}</Text>
       )}
+      {i.pharmacy && <MedicalNote />}
     </Screen>
   );
 }

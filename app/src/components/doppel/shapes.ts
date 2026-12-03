@@ -1,6 +1,8 @@
 // 두플갱어 2D 원본 (Figma 26번 "온보딩 2D 전체 (12/3)"). 전부 벡터 곡선이라 어떤 크기에서도 또렷하다.
 // 좌표: 몸 너비 1420, 가운데 x=0, 정수리 y=0, 바닥 y=905.
 import type { ScalpType } from '@/domain/scalpType';
+import type { DisplayKey } from '@/domain/symptoms';
+import { color, palette } from '@/theme/tokens';
 
 export type Expression = 'calm' | 'hello' | 'up' | 'wow' | 'joy' | 'worry' | 'scrub' | 'wink' | 'side' | 'sulk';
 export type HairStyle = 'up' | 'joy' | 'lean' | 'droop' | 'bud';
@@ -13,6 +15,8 @@ export const YELLOW = '#FFCB05';
 export const VIOLET = '#6A4DE4';
 export const PINK = '#FF8FB1';
 export const SKY = '#6EC1F2';
+/** 증상 여섯 가지 색 (12/4 확정). 유형별 머리색과 같고, 뾰루지·탈모만 안 겹치는 색으로 */
+export const COLOR_OF: Record<DisplayKey, string> = { oil: YELLOW, redness: PINK, flake: VIOLET, dandruff: SKY, bump: color.severity[2], hair: palette.ink };
 /** 왼쪽, 가운데, 오른쪽 */
 export const MIX: TuftColors = [VIOLET, YELLOW, PINK];
 

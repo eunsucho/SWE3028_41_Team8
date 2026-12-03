@@ -64,7 +64,7 @@ export default function Tags() {
       {uri && <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: space.sm }}><PhotoFrame uri={uri} width={206} frame={8} tilt={-3} caption="잘 찍혔어요" /></View>}
       {running && (
         <Text variant="caption" color={soft.violet} style={{ textAlign: 'center', marginTop: 8, marginHorizontal: GUTTER }}>
-          {`'${running.product_name || running.title}' 쓰는 기간 기록으로 저장돼요.`}
+          {`'${running.product_name || running.title}'\n쓰는 기간 기록으로 저장돼요.`}
         </Text>
       )}
       <Title sub="감은 시간이 비슷한 기록끼리 비교해요.">머리 감은 지 얼마나 됐나요?</Title>

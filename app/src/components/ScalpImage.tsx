@@ -46,8 +46,8 @@ export function ScalpImage({ imagePath, heatmapPath, crop, showHeatmap = true }:
   );
 }
 
-/** 목록용 정사각형 썸네일 */
-export function ScalpThumb({ imagePath, size = 56 }: { imagePath: string; size?: number }) {
+/** 목록용 썸네일. wide면 현미경 사진을 자르지 않는 4:3 */
+export function ScalpThumb({ imagePath, size = 56, wide }: { imagePath: string; size?: number; wide?: boolean }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
@@ -57,7 +57,7 @@ export function ScalpThumb({ imagePath, size = 56 }: { imagePath: string; size?:
     };
   }, [imagePath]);
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 4, overflow: 'hidden', backgroundColor: color.bg.muted }}>
+    <View style={{ width: wide ? (size * 4) / 3 : size, height: size, borderRadius: size / 4, overflow: 'hidden', backgroundColor: color.bg.muted }}>
       {src && <Image source={{ uri: src }} style={{ width: '100%', height: '100%' }} accessibilityLabel="두피 사진" />}
     </View>
   );

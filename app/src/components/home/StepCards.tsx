@@ -12,7 +12,7 @@ import { color, palette, radius, space } from '@/theme/tokens';
 const STEPS: { key: StepKey; title: string; desc: string; art: keyof typeof ILLUS }[] = [
   { key: 'habit', title: '습관', desc: '감는 습관 바꾸기', art: 'dryer' },
   { key: 'ingredient', title: '성분', desc: '샴푸 바꾸기', art: 'dropper' },
-  { key: 'pharmacy', title: '약국', desc: '약사에게 물어보기', art: 'pharmacy' },
+  { key: 'pharmacy', title: '약국', desc: '약사에게 묻기', art: 'pharmacy' },
   { key: 'clinic', title: '피부과', desc: '피부과 가보기', art: 'stethoscope' },
 ];
 const STEP_OF: Record<ChangeType, StepKey> = { habit: 'habit', shampoo: 'ingredient', add_product: 'ingredient', custom: 'ingredient' };

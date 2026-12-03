@@ -47,8 +47,8 @@ export type ScoreStep = { keys: DisplayKey[]; text: string; sub?: string; expr: 
 
 // 기름기가 중등도(2단계) 이상인 두피 사진: AI Hub 자료 100장 중 40장 (2022 논문 표 1). 경계는 모델 보정값(calib cuts)
 const OIL_COMMON = { from: calib.per_type['피지과다'].cuts[1], per100: 40 };
-const NOUN: Record<DisplayKey, string> = { oil: '기름기', redness: '붉은기', flake: '각질', dandruff: '비듬', bump: '뾰루지', hair: '탈모 징후' };
-const josa = (w: string, a: string, b: string) => `${w}${batchim(w) ? a : b}`;
+export const NOUN: Record<DisplayKey, string> = { oil: '기름기', redness: '붉은기', flake: '각질', dandruff: '비듬', bump: '뾰루지', hair: '탈모 징후' };
+export const josa = (w: string, a: string, b: string) => `${w}${batchim(w) ? a : b}`;
 const HOW = ['거의 없어요', '조금 있는 편이에요', '많은 편이에요', '아주 많은 편이에요'] as const;
 const HOW_HAIR = ['거의 없어요', '조금 보여요', '보여요', '많이 보여요'] as const;
 
@@ -150,7 +150,7 @@ export const CONCERN_VERDICT_TITLE: Record<ConcernVerdict, string> = {
   missing: '맞는 성분이 없어요',
   irritant: '자극이 될 수 있어요',
   clear: '걸리는 자극 성분은 없어요',
-  none: '성분으로는 판단하지 않아요',
+  none: '성분으로는\n판단하지 않아요',
 };
 
 type ConcernLike = {

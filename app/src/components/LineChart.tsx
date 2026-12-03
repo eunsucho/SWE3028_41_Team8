@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, type LayoutChangeEvent } from 'react-native';
+import { Platform, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
 import { SCORE_MAX, SCORE_MIN, VERDICT_BANDS } from '@/domain/symptoms';
@@ -45,7 +45,7 @@ export function LineChart({ series, xLabels, bands = [], height = 190, showValue
   return (
     <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} style={{ height }}>
       {w > 0 && (
-        <Svg width={w} height={height}>
+        <Svg width={w} height={height} style={Platform.OS === 'web' ? ({ fontFamily: 'system-ui, sans-serif' } as object) : undefined}>
           {VERDICT_BANDS.map((b, i) => (
             <Rect key={b.label} x={left} y={y(b.to)} width={plotW} height={y(b.from) - y(b.to)}
               fill={i === 0 ? '#FFFFFF' : i === 1 ? color.bg.subtle : palette.pinkSubtle} />

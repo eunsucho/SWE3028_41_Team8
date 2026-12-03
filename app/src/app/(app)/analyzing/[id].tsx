@@ -21,9 +21,9 @@ const BAR_MS = 9_000;
 const DONE_PAUSE_MS = 700;
 
 const ERROR_COPY = {
-  quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착시키고 조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
+  quality_low: { title: '사진이 흐리거나 어두워요', body: '렌즈를 두피에 밀착시키고\n조명을 켠 뒤 다시 찍어 주세요.', action: 'reshoot' },
   // 두피 판정 헤드가 두피가 아니라고 본 사진 (초점이 안 맞거나 렌즈가 떠 있을 때 포함). 다시 찍기를 권하고, 이 사진으로 계속할 수도 있다
-  not_scalp: { title: '두피가 잘 안 보여요', body: '렌즈를 두피에 밀착시키고 배율을 돌려 선명하게 맞춘 뒤 다시 찍어 주세요. 이 사진으로 보고 싶으면 계속할 수도 있어요.', action: 'reshootOrKeep' },
+  not_scalp: { title: '두피가 잘 안 보여요', body: '렌즈를 두피에 밀착시키고\n배율을 돌려 선명하게 맞춘 뒤 다시 찍어 주세요.\n이 사진으로 계속할 수도 있어요.', action: 'reshootOrKeep' },
   server_error: { title: '분석하지 못했어요', body: '사진은 저장되어 있으니 다시 시도해 주세요.', action: 'retry' },
 } as const;
 
@@ -62,9 +62,9 @@ export default function Analyzing() {
     if (obs?.status === 'done') {
       backend.track('analysis_done', { ms: Date.now() - startedAt });
       const id = obs.id;
-      // 첫 기록(직전 기록 없음, 해보기 밖)이면 첫 체험 v3: 유형 공개 → 고민 → 샴푸 → 궁합 (ADR 0013)
+      // 첫 기록(직전 기록 없음, 해보기 밖)이면 첫 체험 v3: 유형 공개 → 고민 → 샴푸 → 궁합 (ADR 0013). 두 번째부터는 지난번과 비교하는 영수증
       const first = !obs.prev_observation_id && !obs.experiment_id;
-      const t = setTimeout(() => router.replace(first ? `/onboarding/result/${id}` : `/report/${id}`), DONE_PAUSE_MS);
+      const t = setTimeout(() => router.replace({ pathname: first ? '/onboarding/result/[id]' : '/receipt/[id]', params: { id } }), DONE_PAUSE_MS);
       return () => clearTimeout(t);
     }
     if (obs?.status === 'error') backend.track('analysis_error', { code: obs.error_code });

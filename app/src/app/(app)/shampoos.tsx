@@ -81,7 +81,7 @@ export default function Shampoos() {
             return <Row key={id} h={h} picked={picked.length} open={open === id} onPress={() => setOpen(open === id ? null : id)} />;
           })}
           {hits.length > limit && <Button variant="secondary" label={`${Math.min(PAGE, hits.length - limit)}개 더 보기`} onPress={() => setLimit(limit + PAGE)} />}
-          <Text variant="label">성분이 들었는지만 봤어요. 얼마나 들었는지는 알 수 없어요.</Text>
+          <Text variant="label">{'성분이 들었는지만 봤어요.\n얼마나 들었는지는 알 수 없어요.'}</Text>
         </>
       ))}
     </Screen>

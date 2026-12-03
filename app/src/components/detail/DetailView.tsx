@@ -7,7 +7,7 @@ import { Character } from '@/components/Art';
 import { StepCards } from '@/components/home/StepCards';
 import { Icon } from '@/components/Icon';
 import { SymptomRadar } from '@/components/report/SymptomRadar';
-import { Text } from '@/components/ui';
+import { MedicalNote, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { measurementLabel, measurementLevel, SPOT_ORDER, spotLevel, symptomRowsView, type Measurement } from '@/domain/detail';
 import { TYPE_NAME } from '@/domain/scalpDegree';
@@ -172,7 +172,7 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
       <StepCards experiments={experiments} scalpType={type} severity={measurementLevel(m)}
         title="이렇게 하나씩 해봐요" sub="4주 해보고 그대로면 다음 단계로 넘어가요" />
 
-      <Text variant="micro" color={color.text.tertiary}>사진으로 살펴본 참고 기록이에요. 의료 진단이 아니에요. 증상이 계속되면 피부과 진료를 받아 주세요.</Text>
+      <MedicalNote />
     </View>
   );
 }

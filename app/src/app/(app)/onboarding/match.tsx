@@ -98,7 +98,7 @@ export default function Match() {
       </View>
       <View style={s.sheet}>
         <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: space.md }} showsVerticalScrollIndicator={false}>
-          {m.verdict === 'none' && <Text style={{ lineHeight: 24 }}>{`이 고민은 샴푸 성분만으로는 알 수 없어요. ${FALLBACK_TEXT[concern.fallback ?? 'record'] ?? ''}`}</Text>}
+          {m.verdict === 'none' && <Text style={{ lineHeight: 24 }}>{`이 고민은 샴푸 성분만으로는 알 수 없어요.\n${FALLBACK_TEXT[concern.fallback ?? 'record'] ?? ''}`}</Text>}
           {m.helpful.map((k) => <Row key={k} name={nameOf(k)} effect={ingredient(k)?.short ?? ''} />)}
           {wanted.length > 0 && <Text variant="bodyStrong" style={{ fontSize: 16.5, marginBottom: 2 }}>이런 성분이 든 샴푸를 찾아보세요</Text>}
           {wanted.map((k) => <Row key={k} name={nameOf(k)} effect={ingredient(k)?.short ?? ''} />)}
@@ -106,8 +106,7 @@ export default function Match() {
           {goodish && !caution.length && <Row name="주의 성분" effect="없어요" />}
           {m.verdict !== 'none' && (
             <Text variant="caption" color={soft.sub}>
-              {weak.length ? `참고로 ${weak.map(nameOf).join(', ')}도 들어 있어요.
-성분으로만 본 궁합이에요.` : '성분으로만 본 궁합이에요.'}
+              {weak.length ? `참고로 이런 성분도 들어 있어요.\n${weak.map(nameOf).join(', ')}\n성분으로만 본 궁합이에요.` : '성분으로만 본 궁합이에요.'}
             </Text>
           )}
         </ScrollView>

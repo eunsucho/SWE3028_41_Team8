@@ -4,17 +4,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Doppel } from '@/components/Doppel';
-import { BODY_H, BODY_W, PINK, SKY, strand, VIOLET, YELLOW } from '@/components/doppel/shapes';
+import { BODY_H, BODY_W, COLOR_OF, strand } from '@/components/doppel/shapes';
 import { Gradient, useStageWidth } from '@/components/onboarding/kit';
 import { Text } from '@/components/ui';
 import { scoreSteps, type ScoreStep } from '@/domain/firstTrial';
 import { DISPLAY_SYMPTOM, SCORE_MAX, SCORE_MIN, symptomScore, type DisplayKey, type DisplayScores } from '@/domain/symptoms';
-import { color, palette } from '@/theme/tokens';
+import { palette } from '@/theme/tokens';
 
 // 왼쪽부터 놓는 순서
 const ORDER: DisplayKey[] = ['bump', 'flake', 'oil', 'redness', 'hair', 'dandruff'];
-// 유형별 두플갱어 머리색(HAIR_OF)과 같다. 섞인 색이던 뾰루지·탈모만 앱 색에서 안 겹치는 것으로
-const COLOR: Record<DisplayKey, string> = { oil: YELLOW, redness: PINK, flake: VIOLET, dandruff: SKY, bump: color.severity[2], hair: palette.ink };
 const SKY_BG = ['#CFC4F8', '#F1EDFE'] as const;
 
 // 두플갱어 원본 좌표: 가닥들이 퍼져 나오는 점, 머리 끝까지 거리, 싹 길이, 점수 만점일 때 더 자라는 길이
@@ -107,7 +105,7 @@ export function HairScores({ deg, onDone }: { deg: DisplayScores; onDone: () => 
         <View style={{ width: body, height: BODY_H * k, marginTop: 190 }}>
           <View style={{ position: 'absolute', left: body / 2, top: HUB * k }}>
             {ORDER.map((key, n) => deg[key] != null && (
-              <Strand key={key} index={n} k={k} score={symptomScore(deg[key])} fill={COLOR[key]} label={DISPLAY_SYMPTOM[key].label} sprouted shown={shown.has(key)} />
+              <Strand key={key} index={n} k={k} score={symptomScore(deg[key])} fill={COLOR_OF[key]} label={DISPLAY_SYMPTOM[key].label} sprouted shown={shown.has(key)} />
             ))}
           </View>
           <Doppel width={body} blank expr={step.expr} shadow={0.36} />

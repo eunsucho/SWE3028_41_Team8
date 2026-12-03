@@ -15,7 +15,7 @@ const ITEMS: { key: Key; label: string; required: boolean }[] = [
   { key: 'terms', label: '서비스 이용약관', required: true },
   { key: 'privacy', label: '개인정보 수집·이용', required: true },
   { key: 'sensitive_image', label: '두피 사진 분석', required: true },
-  { key: 'non_medical', label: '의료 진단이 아닌 참고 기록', required: true },
+  { key: 'non_medical', label: '의학적 진단이 아닌 건강 정보', required: true },
   { key: 'push', label: '촬영 알림 받기', required: false },
 ];
 

@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { DEVICE_MODEL } from '@/analysis';
 import { Character } from '@/components/Art';
 
-import { Button, Chip, Screen, SectionGap, Text } from '@/components/ui';
+import { Button, Chip, MedicalNote, Screen, SectionGap, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
 import { useSession } from '@/state/session';
@@ -128,8 +128,9 @@ export default function My() {
 
       <Text variant="caption" color={palette.violet} style={st.group}>안내</Text>
       <Text variant="caption" color={color.text.secondary}>
-        두피로그는 의료기기가 아니에요. 가렵거나 아프거나, 머리카락이 갑자기 많이 빠지면 피부과에 가 보세요.
+        {'가렵거나 아프거나, 머리카락이 갑자기 많이 빠지면\n피부과에 가 보세요.'}
       </Text>
+      <MedicalNote />
       <Row label="로그아웃" onPress={() => backend.signOut()} />
       <SectionGap />
 
