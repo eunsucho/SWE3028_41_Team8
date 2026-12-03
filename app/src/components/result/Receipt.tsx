@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Line as SvgLine, Path, Polygon } from 'react-native-svg';
+import Svg, { Line as SvgLine, Path } from 'react-native-svg';
 
 import { Doppel, type Expression } from '@/components/Doppel';
-import { COLOR_OF, HAIR_OF } from '@/components/doppel/shapes';
+import { HAIR_OF } from '@/components/doppel/shapes';
 import { useReduceMotion } from '@/components/FriendCharacter';
 import { Gradient } from '@/components/onboarding/kit';
 import { Button, Text } from '@/components/ui';
 import type { ReceiptRow } from '@/domain/receipt';
 import type { ScalpType } from '@/domain/scalpType';
-import { SCORE_MAX, SCORE_MIN } from '@/domain/symptoms';
 import { palette, soft } from '@/theme/tokens';
+
+import { hexPoint, HEX_R, Shape, toneOf } from './Hexagon';
 
 export type ReceiptPhoto = { uri: string | null; date: string };
 
@@ -31,7 +32,6 @@ const TEETH = 24;
 const HEX_TOP = 108;
 const HEX_H = 282;
 const HEX_Y = 252 - HEX_TOP;
-const R = 86;
 const ZOOM = 1.75;
 const PHOTO = 117;
 
@@ -41,16 +41,6 @@ const INTRO_MS = [1200, 1100, 2150, 2000];
 const TURN = { changed: 850, same: 700 };
 const DWELL = { changed: 2500, same: 850, lastChanged: 3100, lastSame: 1600 };
 const MORPH_MS = 800;
-const BETTER = { fill: soft.violet, text: '#4B35B5', bg: '#E6E0FD' };
-const WORSE = { fill: '#FF5C86', text: '#A3274E', bg: '#FFE1E9' };
-const toneOf = (r: ReceiptRow) => (r.change === 'improved' ? BETTER : WORSE);
-
-const radius = (score: number) => R * (0.16 + (0.84 * (Math.max(SCORE_MIN, score) - SCORE_MIN)) / (SCORE_MAX - SCORE_MIN));
-const at = (i: number, n: number, r: number) => {
-  const a = ((-90 + (360 / n) * i) * Math.PI) / 180;
-  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
-};
-const poly = (rs: number[]) => rs.map((r, i) => { const p = at(i, rs.length, r); return `${p.x.toFixed(2)},${p.y.toFixed(2)}`; }).join(' ');
 const PAPER = (() => {
   const z = PAPER_W / TEETH;
   const top = Array.from({ length: TEETH }, (_, i) => `L${(i + 0.5) * z} 0 L${(i + 1) * z} 7`).join(' ');
@@ -62,41 +52,6 @@ const to = (x: Animated.Value, toValue: number, duration: number, easing = Easin
 const wave = (x: Animated.Value, times: number, ms: number) => Animated.sequence(
   Array.from({ length: times }, () => Animated.sequence([to(x, 1, ms, Easing.out(Easing.quad)), to(x, 0, ms, Easing.in(Easing.quad))])),
 );
-
-/** 육각형 (돌리고 키우는 일은 바깥에서 한다). values = 지금 그릴 점수, on = 말하고 있는 꼭짓점 */
-function Shape({ rows, values, on, told, size }: { rows: ReceiptRow[]; values: number[]; on: number | null; told: (i: number) => boolean; size: number }) {
-  const n = rows.length;
-  const now = values.map(radius);
-  const before = rows.map((r) => radius(r.before));
-  const ring = (score: number) => poly(rows.map(() => radius(score)));
-  const changed = rows.map((r, i) => r.change !== 'same' && told(i));
-  return (
-    <Svg width={size} height={size} viewBox="-108 -108 216 216">
-      <Polygon points={ring(100)} fill="#EFEBFC" />
-      <Polygon points={ring(90)} fill="#F8F6FD" />
-      {[70, 50].map((v) => <Polygon key={v} points={ring(v)} fill="none" stroke="#E1DBF3" />)}
-      {rows.map((r, i) => { const p = at(i, n, R); return <SvgLine key={r.key} x1={0} y1={0} x2={p.x} y2={p.y} stroke="#E1DBF3" />; })}
-      <Polygon points={poly(now)} fill={soft.violet} fillOpacity={0.2} stroke={soft.violet} strokeWidth={2.2} strokeLinejoin="round" />
-      {rows.map((r, i) => {
-        if (!changed[i]) return null;
-        const prev = (i + n - 1) % n;
-        const next = (i + 1) % n;
-        const pts = [at(prev, n, now[prev]), at(i, n, now[i]), at(next, n, now[next]), at(i, n, before[i])];
-        return <Polygon key={r.key} points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill={toneOf(r).fill} fillOpacity={0.5} />;
-      })}
-      <Polygon points={poly(before)} fill="none" stroke={palette.ink} strokeWidth={1.5} strokeDasharray="1 4.5" strokeLinecap="round" strokeLinejoin="round" />
-      {rows.map((r, i) => {
-        if (!changed[i]) return null;
-        const a = at(i, n, before[i]);
-        const b = at(i, n, now[i]);
-        return <SvgLine key={r.key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={toneOf(r).fill} strokeWidth={5} strokeLinecap="round" />;
-      })}
-      {rows.map((r, i) => { const p = at(i, n, before[i]); return changed[i] && <Circle key={r.key} cx={p.x} cy={p.y} r={3.6} fill="#FFFFFF" stroke={palette.ink} strokeWidth={1.6} />; })}
-      {rows.map((r, i) => { const p = at(i, n, now[i]); return on === i && <Circle key={r.key} cx={p.x} cy={p.y} r={13} fill={COLOR_OF[r.key]} fillOpacity={0.3} />; })}
-      {rows.map((r, i) => { const p = at(i, n, now[i]); return <Circle key={r.key} cx={p.x} cy={p.y} r={on === i ? 6.4 : 4.6} fill={COLOR_OF[r.key]} stroke="#FFFFFF" strokeWidth={1.6} />; })}
-    </Svg>
-  );
-}
 
 /** 종이 머리글: 한마디 + 점수 */
 function Head({ row, value, done, k }: { row: ReceiptRow | null; value: number; done: boolean; k: number }) {
@@ -293,7 +248,7 @@ export function Receipt({ rows, type, greasy, before, today, onMore }: {
       sy: Animated.add(v.squeeze.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] }), v.beat.interpolate({ inputRange: [0, 1], outputRange: [0, 0.045] })),
       spin: v.turn.interpolate({ inputRange: [0, n], outputRange: ['0deg', '360deg'] }),
       back: v.turn.interpolate({ inputRange: [0, n], outputRange: ['0deg', '-360deg'] }),
-      hexY: v.zoom.interpolate({ inputRange: [0, 1], outputRange: px(0, R * (ZOOM - 1) - 32) }),
+      hexY: v.zoom.interpolate({ inputRange: [0, 1], outputRange: px(0, HEX_R * (ZOOM - 1) - 32) }),
       // 키웠을 때 흐려지지 않게 큰 크기로 그려 두고 줄여서 보여 준다
       hexScale: v.zoom.interpolate({ inputRange: [0, 1], outputRange: [1 / ZOOM, 1] }),
       labels: v.zoom.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }),
@@ -343,7 +298,7 @@ export function Receipt({ rows, type, greasy, before, today, onMore }: {
                   <Shape rows={rows} values={rows.map((_, i) => value(i))} on={on} told={told} size={hex} />
                 </Animated.View>
                 {rows.map((r, i) => {
-                  const p = at(i, n, R + 36);
+                  const p = hexPoint(i, n, HEX_R + 36);
                   return (
                     <Animated.View key={r.key} style={[s.label, { left: (p.x - 45) * k, top: (p.y - 18) * k, width: 90 * k, height: 36 * k, opacity: a.labels, transform: [{ rotate: a.back }] }]}>
                       <Text style={{ fontSize: 13.5 * k, lineHeight: 18 * k, fontWeight: '700', color: palette.ink }}>{r.label}</Text>

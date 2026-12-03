@@ -1,6 +1,6 @@
 import type { Observation } from '@/data/types';
 import {
-  captureCounts, chartSymptom, groupMeasurements, measurementLabel, measurementLevel, monthlyAverages, monthlyHeadline, symptomRowsView, worstLevel,
+  captureCounts, chartSymptom, groupMeasurements, measurementLevel, monthlyAverages, monthlyHeadline, nextStep, worstLevel,
 } from '../detail';
 
 const item = (expected: number) => ({ grade: Math.round(expected), expected, probs: [0.25, 0.25, 0.25, 0.25] });
@@ -45,27 +45,19 @@ describe('측정 묶기', () => {
     const [m] = groupMeasurements([obs('a', '2026-11-28T05:00:00Z', { redness: 2.6 }), obs('b', '2026-11-28T05:02:00Z', { oil: 0.8 }, 'front')]);
     expect(measurementLevel(m)).toBe(3);
   });
-
-  it('날짜 표시', () => {
-    expect(measurementLabel(new Date(2026, 10, 28, 14, 2).toISOString())).toBe('11.28 (토) 14:02');
-  });
 });
 
-describe('증상 줄', () => {
-  it('심한 순, 흔들림 기준을 넘게 바뀐 것만 변화 말', () => {
-    const rows = symptomRowsView({ oil: 0.9, redness: 1.6, flake: 0.1 }, { oil: 1.0, redness: 2.2, flake: 0.1 });
-    expect(rows.map((r) => r.label)).toEqual(['붉은기', '기름기', '각질']);
-    expect(rows[0]).toMatchObject({ level: 2, change: { word: '지난번보다 줄었어요', tone: 'better' } });
-    expect(rows[1].change).toBeNull();
-    expect(rows.map((r) => r.score)).toEqual([68, 82, 98]); // 점수 = 100 − 20×정도 (높을수록 좋음)
+describe('지금 해볼 것', () => {
+  const e = (status: 'running' | 'finished', change_type: 'habit' | 'shampoo') => ({ status, change_type });
+  it('쓰는 중인 것이 먼저, 집중 관리면 피부과가 먼저', () => {
+    expect(nextStep(1, [e('running', 'shampoo')], 'habit')).toBe('running');
+    expect(nextStep(3, [e('running', 'shampoo')], 'habit')).toBe('clinic');
   });
-  it('탈모도 한 줄로 나온다 (점수 포함)', () => {
-    const rows = symptomRowsView({ oil: 0.9, hair: 2.0 }, null);
-    expect(rows.map((r) => r.key)).toEqual(['hair', 'oil']);
-    expect(rows[0]).toMatchObject({ label: '탈모', level: 2, score: 60 });
-  });
-  it('지난번이 없으면 변화 말 없음', () => {
-    expect(symptomRowsView({ oil: 1.2 }, null)[0].change).toBeNull();
+  it('시작 단계부터 아직 안 해본 것', () => {
+    expect(nextStep(1, [], 'habit')).toBe('habit');
+    expect(nextStep(1, [e('finished', 'habit')], 'habit')).toBe('ingredient');
+    expect(nextStep(2, [e('finished', 'habit'), e('finished', 'shampoo')], 'habit')).toBe('pharmacy');
+    expect(nextStep(0, [], 'ingredient')).toBe('ingredient');
   });
 });
 

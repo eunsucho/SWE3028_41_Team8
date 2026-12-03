@@ -43,3 +43,10 @@ export function receiptRows(prev: DisplayScores, now: DisplayScores): ReceiptRow
   else if (rows[0].change !== 'same') rows[0].line = `지난번보다 ${rows[0].line}`;
   return rows;
 }
+
+/** 상세 화면: 오늘 있는 증상을 모두. 지난번 값이 없는 증상은 비교하지 않고, 지난 기록이 아예 없으면 첫 줄은 오늘 상태를 말한다 */
+export function detailRows(prev: DisplayScores | null, now: DisplayScores): ReceiptRow[] {
+  const rows = receiptRows({ ...now, ...Object.fromEntries(Object.entries(prev ?? {}).filter(([, v]) => v != null)) }, now);
+  if (!prev && rows.length) rows[0].line = topSymptom(now) ? `${josa(NOUN[rows[0].key], '이', '가')} 가장 많이 보여요` : '모두 양호해요';
+  return rows;
+}

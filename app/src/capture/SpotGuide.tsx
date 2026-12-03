@@ -1,38 +1,49 @@
-// 촬영 흐름의 자리 그림들 (Figma 19쪽 "촬영 흐름 다시 (11/29)": C0 380:73 · C1 380:138 · C2 380:186).
-// 머리 그림은 상세 탭 '자리별 분석'과 같은 일러스트(보라 빛 = 찍을 자리). 그림 파일은 spotArt.ts.
-import { useState, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+// 촬영 자리 그림들 (12/4 두플갱어 톤): 간편·정밀 고르기, 다섯 자리 줄, 지금 찍을 자리, 다 찍음.
+// 머리 그림은 상세 탭 '자리별 분석'과 같은 그림(하얀 점 = 찍을 자리). 그림 파일은 spotArt.ts.
+import { useEffect, useState, type ReactNode } from 'react';
+import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Pill, Screen, Text } from '@/components/ui';
-import { color, palette, radius, space } from '@/theme/tokens';
-import { SPOT_ART } from './spotArt';
-import { SPOTS, type CaptureMode } from './spots';
+import { Icon } from '@/components/Icon';
+import { useReduceMotion } from '@/components/FriendCharacter';
+import { GUTTER, Room, Stage, Title, TopBar, useStageWidth } from '@/components/onboarding/kit';
+import { Button, Text } from '@/components/ui';
+import { palette, soft, space } from '@/theme/tokens';
+import { MyDoppel } from './MyDoppel';
+import { SPOT_ART, SPOT_POINT } from './spotArt';
+import { SPOTS, type CaptureMode, type SpotKey } from './spots';
 
-const VEIL = 'rgba(122,98,232,0.18)';
-const LINE = '#EAE8EE';
+const TILE = '#E6E0FD';
+// 현미경 그림: 아래 끝이 렌즈
+const SCOPE = { w: 31, h: 134 };
 
-/** C1 맨 위 다섯 자리 줄: 찍은 자리(보라 + ✓) · 지금 찍을 자리(분홍 테두리) · 남은 자리(흐리게) */
-export function SpotStrip({ current, width }: { current: number; width: number }) {
-  const size = Math.min(56, Math.floor((width - 8 * (SPOTS.length - 1)) / SPOTS.length));
+/** 연보라 바탕 위 머리 그림 한 칸 */
+function Head({ spot, size, radius }: { spot: SpotKey; size: number; radius: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', backgroundColor: TILE, alignItems: 'center', justifyContent: 'center' }}>
+      <Image source={SPOT_ART[spot]} style={{ width: size * 0.92, height: size * 0.92 }} accessibilityIgnoresInvertColors />
+    </View>
+  );
+}
+
+function Check({ size = 20 }: { size?: number }) {
+  return <View style={[st.check, { width: size, height: size, borderRadius: size / 2 }]}><Icon name="check" size={size * 0.66} color="#FFFFFF" /></View>;
+}
+
+/** 다섯 자리 줄: 찍은 자리 ✓ · 지금 찍을 자리 검은 테두리 · 남은 자리 흐리게 */
+export function SpotStrip({ current }: { current: number }) {
+  const size = Math.min(56, Math.floor((useStageWidth() - GUTTER * 2 - 32) / SPOTS.length));
   return (
     <View style={st.strip}>
       {SPOTS.map((s, i) => {
         const done = i < current;
         const now = i === current;
         return (
-          <View key={s.key} style={st.stripItem} accessible
-            accessibilityLabel={`${s.name}, ${done ? '찍었어요' : now ? '지금 찍을 자리' : '남은 자리'}`}>
-            <View style={[st.stripTile, { width: size, height: size },
-              done && { borderColor: palette.violet }, now && { borderColor: palette.pink, borderWidth: 3 }]}>
-              <Image source={SPOT_ART[s.key]} style={[StyleSheet.absoluteFill, st.fill, !done && !now && { opacity: 0.35 }]} />
-              {done && (
-                <View style={[StyleSheet.absoluteFill, st.doneVeil]}>
-                  <Text variant="title2" color="#FFFFFF">✓</Text>
-                </View>
-              )}
+          <View key={s.key} style={{ alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`${s.name}, ${done ? '찍었어요' : now ? '지금 찍을 자리' : '남은 자리'}`}>
+            <View style={[st.ring, now && { borderColor: palette.ink }]}>
+              <View style={!done && !now && { opacity: 0.45 }}><Head spot={s.key} size={size - 8} radius={15} /></View>
+              {done && <View style={st.corner}><Check /></View>}
             </View>
-            <Text variant="micro" color={done ? palette.violet : now ? palette.rose : color.text.secondary}
-              style={now && { fontWeight: '700' }}>{s.name}</Text>
+            <Text variant="caption" color={palette.ink} style={{ fontWeight: now ? '700' : '500' }}>{s.name}</Text>
           </View>
         );
       })}
@@ -40,132 +51,130 @@ export function SpotStrip({ current, width }: { current: number; width: number }
   );
 }
 
-/** C2 다섯 자리 그림 (3 + 2줄). mark = 'check'면 오른쪽 위에 ✓, 'number'면 찍는 순서 */
-export function SpotGrid({ width, mark }: { width: number; mark: 'check' | 'number' }) {
-  const gap = 8;
-  const tile = Math.min(100, Math.floor((width - gap * 2) / 3));
-  const item = (i: number) => {
-    const s = SPOTS[i];
-    return (
-      <View key={s.key} style={{ width: tile, alignItems: 'center', gap: 6 }} accessible
-        accessibilityLabel={mark === 'check' ? `${s.name} 찍었어요` : `${i + 1}번째 ${s.name}`}>
-        <View style={[st.gridTile, { width: tile, height: tile }]}>
-          <Image source={SPOT_ART[s.key]} style={[StyleSheet.absoluteFill, st.fill]} />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: VEIL }]} />
-          <View style={st.mark}>
-            <Text variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>{mark === 'check' ? '✓' : String(i + 1)}</Text>
-          </View>
-        </View>
-        <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>{s.name}</Text>
-      </View>
-    );
-  };
+/** 지금 찍을 자리: 앞 자리 그림이 왼쪽으로 지나가고, 새 그림에 현미경이 내려와 닿는다 */
+export function SpotStage({ spot, from }: { spot: SpotKey; from?: SpotKey }) {
+  const width = useStageWidth() - GUTTER * 2;
+  const reduce = useReduceMotion();
+  const size = Math.min(width * 0.84, 290);
+  const [pass] = useState(() => new Animated.Value(0));
+  const [land] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduce == null) return;
+    if (reduce) { pass.setValue(1); land.setValue(1); return; }
+    const a = Animated.sequence([
+      Animated.delay(250),
+      Animated.timing(pass, { toValue: 1, duration: 620, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+      Animated.spring(land, { toValue: 1, friction: 7, tension: 60, useNativeDriver: true }),
+    ]);
+    a.start();
+    return () => a.stop();
+  }, [reduce, pass, land]);
+  const { x, y, tilt } = SPOT_POINT[spot];
+  const slide = (a: number, b: number) => ({ transform: [{ translateX: pass.interpolate({ inputRange: [0, 1], outputRange: [a, b] }) }] });
+  const art = { width: size, height: size };
   return (
-    <View style={{ gap: 40, alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', gap }}>{[0, 1, 2].map(item)}</View>
-      <View style={{ flexDirection: 'row', gap }}>{[3, 4].map(item)}</View>
+    <Room height={size + 34} floor={0} radius={34} style={{ marginHorizontal: GUTTER, boxShadow: soft.shadow }}>
+      {from && <Animated.View style={[st.center, slide(0, -width)]}><Image source={SPOT_ART[from]} style={art} accessibilityIgnoresInvertColors /></Animated.View>}
+      <Animated.View style={[st.center, slide(from ? width : 0, 0)]}>
+        <View style={art}>
+          <Image source={SPOT_ART[spot]} style={art} accessibilityIgnoresInvertColors accessibilityLabel={`${SPOTS.find((s) => s.key === spot)?.name} 자리 그림`} />
+          {/* 렌즈 끝이 점에 닿게 놓고, 그 끝을 중심으로 기울인다 */}
+          <Animated.View style={{ position: 'absolute', left: x * size - SCOPE.w / 2, top: y * size - SCOPE.h, width: SCOPE.w, height: SCOPE.h, transformOrigin: ['50%', '100%', 0],
+            opacity: land.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
+            transform: [{ rotate: `${tilt}deg` }, { translateY: land.interpolate({ inputRange: [0, 1], outputRange: [-46, 2] }) }] }}>
+            <Image source={require('../../assets/onboarding/scope.png')} style={{ width: SCOPE.w, height: SCOPE.h }} resizeMode="contain" accessibilityIgnoresInvertColors />
+          </Animated.View>
+        </View>
+      </Animated.View>
+    </Room>
+  );
+}
+
+/** 다 찍음: 다섯 자리 (3 + 2줄) 모두 ✓ */
+export function SpotGrid() {
+  const width = useStageWidth() - GUTTER * 2 - 32;
+  const tile = Math.min(100, Math.floor((width - 20) / 3));
+  const item = (s: (typeof SPOTS)[number]) => (
+    <View key={s.key} style={{ width: tile, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${s.name} 찍었어요`}>
+      <View><Head spot={s.key} size={tile} radius={24} /><View style={st.corner}><Check size={24} /></View></View>
+      <Text variant="label" style={{ fontWeight: '600' }}>{s.name}</Text>
+    </View>
+  );
+  return (
+    <View style={st.grid}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>{SPOTS.slice(0, 3).map(item)}</View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>{SPOTS.slice(3).map(item)}</View>
     </View>
   );
 }
 
-const MODE_INFO: Record<CaptureMode, { title: string; button: string; lines: string[] }> = {
-  full: {
-    title: '정밀 촬영으로 볼 수 있는 것',
-    button: '정밀 촬영 시작',
-    lines: ['자리마다 두피 상태를 따로 볼 수 있어요', '이번 달 기준 기록이 돼요', '간편 촬영한 날과도 비교돼요'],
-  },
-  quick: {
-    title: '간편 촬영으로 볼 수 있는 것',
-    button: '간편 촬영 시작',
-    lines: ['정수리 두피 상태를 볼 수 있어요', '1분이면 끝나요', '지난 정수리 사진과 비교돼요'],
-  },
+const MODE_LINES: Record<CaptureMode, string[]> = {
+  quick: ['정수리 두피 상태를 볼 수 있어요', '지난 정수리 사진과 비교해요'],
+  full: ['자리마다 두피 상태를 따로 볼 수 있어요', '간편 촬영한 날과도 비교해요'],
 };
+const AROUND: SpotKey[] = ['front', 'back', 'left', 'right'];
 
 /**
- * C0 · 오늘 어떻게 찍을지 고르기. 촬영 화면(capture/camera.tsx)에 들어오면 먼저 나온다.
+ * 오늘 어떻게 찍을지 고르기. 촬영 화면(capture/camera.tsx)에 들어오면 먼저 나온다.
  * connected: 현미경이 꽂혀 있나 (USB를 못 쓰는 웹·iOS는 undefined → 줄을 숨긴다)
  */
-export function CaptureModePicker({ connected, width, onStart }: {
-  connected?: boolean; width: number; onStart: (mode: CaptureMode) => void;
-}) {
+export function CaptureModePicker({ connected, onStart }: { connected?: boolean; onStart: (mode: CaptureMode) => void }) {
   const [mode, setMode] = useState<CaptureMode>('full');
-  const info = MODE_INFO[mode];
-  // 카드 두 장 (사이 10). 테두리가 1↔2로 바뀌어도 그림 크기가 그대로이게 패딩으로 맞춘다
-  const inner = Math.floor((width - 10) / 2) - 26;
-  const half = (inner - 2) / 2;
+  const inner = Math.floor((useStageWidth() - 40 - 12) / 2) - 24;
+  const small = Math.floor((inner - 6) / 2);
   return (
-    <Screen footer={<Button label={info.button} icon="camera" onPress={() => onStart(mode)} />}>
-      <View style={{ height: space.sm }} />
-      {connected !== undefined && (
-        <View style={st.status}>
-          <View style={[st.statusDot, { backgroundColor: connected ? palette.violet : palette.rose }]} />
-          <Text variant="caption" color={connected ? palette.violet : palette.rose} style={{ fontWeight: '700' }}>
-            {connected ? '현미경이 연결됐어요' : '현미경을 폰에 연결해 주세요'}
-          </Text>
-        </View>
-      )}
-      <Text variant="title1">오늘은 어떻게 찍을까요?</Text>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <ModeCard selected={mode === 'quick'} onPress={() => setMode('quick')} title="간편 촬영" pills={['1분', '정수리 1곳']}>
-          <Image source={SPOT_ART.crown} style={{ width: inner, height: inner, borderRadius: 14 }} accessibilityIgnoresInvertColors />
+    <Stage top={<TopBar />} footer={<Button label={mode === 'full' ? '정밀 촬영 시작' : '간편 촬영 시작'} icon="camera" onPress={() => onStart(mode)} />}>
+      <Title sub={connected === undefined ? undefined : connected ? '현미경이 연결됐어요' : '현미경을 폰에 꽂아 주세요'}>오늘은 어떻게 찍을까요?</Title>
+      <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20 }} accessibilityRole="radiogroup">
+        <ModeCard selected={mode === 'quick'} onPress={() => setMode('quick')} title="간편 촬영" sub="정수리 한 곳" time="1분">
+          <Head spot="crown" size={inner} radius={20} />
         </ModeCard>
-        <ModeCard selected={mode === 'full'} onPress={() => setMode('full')} title="정밀 촬영" pills={['5분', '두피 5곳']} badge="추천">
-          <View style={{ width: inner, height: inner, flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}>
-            {(['crown', 'front', 'left', 'right'] as const).map((k) => (
-              <Image key={k} source={SPOT_ART[k]} style={{ width: half, height: half, borderRadius: 10 }} accessibilityIgnoresInvertColors />
-            ))}
-            <View style={st.more}><Text variant="micro" color="#FFFFFF" style={{ fontWeight: '700' }}>+뒤통수</Text></View>
+        <ModeCard selected={mode === 'full'} onPress={() => setMode('full')} title="정밀 촬영" sub="두피 다섯 곳" time="5분">
+          <View style={{ width: inner, height: inner, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {AROUND.map((k) => <Head key={k} spot={k} size={small} radius={16} />)}
+            <View style={[st.middle, { left: inner / 2 - small * 0.4 - 4, top: inner / 2 - small * 0.4 - 4 }]}><Head spot="crown" size={small * 0.8} radius={small * 0.4} /></View>
           </View>
         </ModeCard>
       </View>
-      <View style={st.info}>
-        <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>{info.title}</Text>
-        {info.lines.map((l) => (
-          <View key={l} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <Text variant="caption" color={palette.violet} style={{ fontWeight: '700' }}>✓</Text>
-            <Text variant="label">{l}</Text>
+      <View style={st.lines}>
+        {MODE_LINES[mode].map((l) => (
+          <View key={l} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+            <Icon name="check" size={18} color={soft.violet} />
+            <Text variant="body" color={palette.ink}>{l}</Text>
           </View>
         ))}
       </View>
-    </Screen>
+      <View style={st.char}><MyDoppel width={150} expr="hello" /></View>
+    </Stage>
   );
 }
 
-function ModeCard({ selected, onPress, title, pills, badge, children }: {
-  selected: boolean; onPress: () => void; title: string; pills: string[]; badge?: string; children: ReactNode;
-}) {
+function ModeCard({ selected, onPress, title, sub, time, children }: { selected: boolean; onPress: () => void; title: string; sub: string; time: string; children: ReactNode }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={`${title}, ${pills.join(', ')}`}
-      style={[st.card, selected ? st.cardOn : st.cardOff]}>
-      <View style={st.cardHead}>
-        {badge ? <Pill label={badge} bg={palette.violet} fg="#FFFFFF" /> : <View />}
-        <View style={[st.radio, selected && st.radioOn]} />
-      </View>
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={`${title}, ${sub}, ${time}`} style={[st.card, selected && { borderColor: soft.violet }]}>
       {children}
-      <Text variant="headline">{title}</Text>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        {pills.map((p) => <Pill key={p} label={p} bg="#FFFFFF" fg={color.text.primary} />)}
+      <View style={{ paddingHorizontal: 4, paddingTop: 12, paddingBottom: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="headline">{title}</Text>
+          <View style={[st.radio, selected && { backgroundColor: soft.violet, borderColor: soft.violet }]}>{selected && <Icon name="check" size={15} color="#FFFFFF" />}</View>
+        </View>
+        <Text variant="label" style={{ marginTop: 2 }}>{sub}</Text>
+        <Text variant="label">{time}</Text>
       </View>
     </Pressable>
   );
 }
 
 const st = StyleSheet.create({
-  fill: { width: '100%', height: '100%' },
-  strip: { flexDirection: 'row', justifyContent: 'space-between' },
-  stripItem: { alignItems: 'center', gap: 4 },
-  stripTile: { borderRadius: 14, borderWidth: 1, borderColor: LINE, overflow: 'hidden', backgroundColor: '#FFFFFF' },
-  doneVeil: { backgroundColor: 'rgba(122,98,232,0.55)', alignItems: 'center', justifyContent: 'center' },
-  gridTile: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFFFFF' },
-  mark: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: palette.violet, alignItems: 'center', justifyContent: 'center' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statusDot: { width: 8, height: 8, borderRadius: 4 },
-  card: { flex: 1, gap: 8, paddingVertical: 14, borderRadius: 20 },
-  cardOff: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, paddingHorizontal: 12 },
-  cardOn: { backgroundColor: palette.lavender, borderWidth: 2, borderColor: palette.violet, paddingHorizontal: 11 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.border.default, backgroundColor: '#FFFFFF' },
-  radioOn: { borderColor: palette.violet, backgroundColor: palette.violet },
-  more: { position: 'absolute', right: 0, bottom: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: palette.ink },
-  info: { backgroundColor: color.bg.subtle, borderRadius: radius.md, padding: 14, gap: 8 },
+  check: { alignItems: 'center', justifyContent: 'center', backgroundColor: soft.violet },
+  corner: { position: 'absolute', right: -3, top: -3, borderRadius: 16, borderWidth: 2, borderColor: '#FFFFFF' },
+  strip: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingBottom: space.md },
+  ring: { padding: 2, borderWidth: 2, borderRadius: 20, borderColor: 'transparent' },
+  center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  grid: { marginHorizontal: GUTTER, gap: 18, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 30, paddingHorizontal: 16, paddingVertical: 22, boxShadow: soft.shadow },
+  card: { flex: 1, padding: 10, borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 30, backgroundColor: '#FFFFFF', boxShadow: soft.shadow },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#D6D3DE', alignItems: 'center', justifyContent: 'center' },
+  middle: { position: 'absolute', padding: 4, borderRadius: 60, backgroundColor: '#FFFFFF' },
+  char: { flex: 1, minHeight: 150, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10 },
+  lines: { gap: 12, paddingTop: 28, paddingHorizontal: GUTTER + 8 },
 });

@@ -1,4 +1,4 @@
-import { receiptRows } from '../receipt';
+import { detailRows, receiptRows } from '../receipt';
 
 const prev = { oil: 2.3, redness: 1.1, flake: 0.4, dandruff: 0.4, bump: 1.0, hair: 0 };
 
@@ -26,5 +26,19 @@ describe('receiptRows', () => {
   it('두 기록에 다 있는 증상만 비교한다', () => {
     expect(receiptRows({ ...prev, hair: undefined }, prev).map((r) => r.key)).not.toContain('hair');
     expect(receiptRows({}, prev)).toEqual([]);
+  });
+});
+
+describe('detailRows', () => {
+  it('지난 기록이 없으면 오늘 상태를 말하고 변화는 없다', () => {
+    const rows = detailRows(null, prev);
+    expect(rows[0]).toMatchObject({ key: 'oil', line: '기름기가 가장 많이 보여요', delta: null });
+    expect(detailRows(null, { oil: 0.1, redness: 0.1, flake: 0.1 })[0].line).toBe('모두 양호해요');
+  });
+  it('지난번에 없던 증상도 빼지 않는다', () => {
+    const rows = detailRows({ ...prev, hair: undefined }, { ...prev, oil: 1.7, hair: 1 });
+    expect(rows).toHaveLength(6);
+    expect(rows[0].line).toBe('지난번보다 기름기가 줄었어요');
+    expect(rows.find((r) => r.key === 'hair')).toMatchObject({ change: 'same', now: 80 });
   });
 });
