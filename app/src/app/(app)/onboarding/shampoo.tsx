@@ -1,90 +1,89 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { StepDots } from '@/components/onboarding/StepDots';
+import { GUTTER, Stage, TextButton, Title, TopBar } from '@/components/onboarding/kit';
 import { Text } from '@/components/ui';
 import { allProducts, concernByKey, useCatalogVersion } from '@/data/catalog';
 import { shampooSubtitle } from '@/domain/firstTrial';
+import { goHome } from '@/state/firstCapture';
 import { useSession } from '@/state/session';
-import { color, palette, radius, space, type } from '@/theme/tokens';
+import { color, palette, soft, space, type } from '@/theme/tokens';
 
 const compact = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+const BRANDS = 10;
 
-/** 첫 체험 3단계 W3: 지금 쓰는 샴푸 찾기 (모아 둔 제품 목록). 없으면 이름만 적고 바로 해보기로 */
+/** 지금 쓰는 샴푸 찾기 (Figma 26번 14). 브랜드를 눌러 고르거나 이름으로 찾는다. 목록에 없으면 이름만 적고 기록으로 */
 export default function Shampoo() {
-  useCatalogVersion();
+  const version = useCatalogVersion();
   const { profile } = useSession();
-  const subtitle = shampooSubtitle(concernByKey(profile?.concerns?.[0]));
   const [q, setQ] = useState('');
+  // 제품이 많은 브랜드부터
+  const brands = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const p of allProducts()) n.set(p.brand, (n.get(p.brand) ?? 0) + 1);
+    return [...n].sort((a, b) => b[1] - a[1]).slice(0, BRANDS).map(([b]) => b);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const brand = picked ?? brands[0];
   const query = compact(q);
-  const results = query.length >= 1 ? allProducts().filter((p) => compact(`${p.brand}${p.name}`).includes(query)).slice(0, 20) : [];
   const typed = q.trim();
+  const results = query
+    ? allProducts().filter((p) => compact(`${p.brand}${p.name}`).includes(query)).slice(0, 20)
+    : allProducts().filter((p) => p.brand === brand);
 
   return (
-    <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
-      <View style={s.top}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로" style={s.back}>
-          <Icon name="chevron-left" />
-        </Pressable>
-        <StepDots step={3} />
-      </View>
-
-      <View style={s.head}>
-        <Text style={s.title}>{'지금 쓰는 샴푸를\n알려 주세요'}</Text>
-        <Text variant="body">{subtitle}</Text>
-      </View>
-
+    <Stage top={<TopBar step={2} />} footer={<TextButton label="나중에 할게요" onPress={goHome} />}>
+      <Title sub={shampooSubtitle(concernByKey(profile?.concerns?.[0]))}>지금 쓰는 샴푸를 알려 주세요</Title>
       <View style={s.search}>
-        <Icon name="search" size={20} color={palette.violet} />
-        <TextInput style={s.input} value={q} onChangeText={setQ} autoFocus placeholder="브랜드나 제품 이름" placeholderTextColor={color.text.tertiary}
+        <Icon name="search" size={21} color={soft.sub} />
+        <TextInput style={s.input} value={q} onChangeText={setQ} placeholder="제품 이름이나 브랜드" placeholderTextColor={color.text.tertiary}
           accessibilityLabel="샴푸 이름" returnKeyType="search" />
+        {q.length > 0 && <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="지우기"><Icon name="close" size={18} color={soft.sub} /></Pressable>}
       </View>
-
-      <ScrollView contentContainerStyle={s.list} keyboardShouldPersistTaps="handled">
-        {results.map((p) => (
-          <Pressable key={p.name} onPress={() => router.push({ pathname: '/onboarding/match', params: { name: p.name } })} accessibilityRole="button" style={s.row}>
+      {!query && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.brands}>
+          {brands.map((b) => (
+            <Pressable key={b} onPress={() => setPicked(b)} accessibilityRole="button" accessibilityState={{ selected: b === brand }} style={[s.brand, b === brand && { backgroundColor: palette.ink }]}>
+              <Text variant="label" color={b === brand ? '#FFFFFF' : palette.ink} style={{ fontWeight: b === brand ? '700' : '500' }}>{b}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+      <View style={[s.list, query ? { marginTop: space.md } : null]}>
+        {results.map((p, i) => (
+          <Pressable key={p.name} onPress={() => router.push({ pathname: '/onboarding/match', params: { name: p.name } })} accessibilityRole="button" style={[s.row, i > 0 && s.line]}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="micro" color={color.text.secondary}>{p.brand}</Text>
-              <Text variant="bodyStrong" numberOfLines={2}>{p.name.replace(p.brand, '').trim() || p.name}</Text>
+              <Text variant="caption" color={soft.sub}>{p.brand}</Text>
+              <Text variant="bodyStrong" style={{ fontSize: 16 }} numberOfLines={2}>{p.name.replace(p.brand, '').trim() || p.name}</Text>
             </View>
-            <Icon name="chevron-right" size={18} color={color.text.tertiary} />
+            <Icon name="chevron-right" size={18} color="#B4B0BF" />
           </Pressable>
         ))}
-        {query.length >= 1 && results.length === 0 && (
-          <Text variant="label" style={{ paddingHorizontal: space.xs }}>목록에 없는 샴푸예요.</Text>
-        )}
+        {query.length > 0 && results.length === 0 && <Text color={soft.sub} style={{ paddingVertical: 18 }}>목록에 없는 샴푸예요.</Text>}
         {typed.length >= 2 && (
-          <Pressable accessibilityRole="button" style={s.manual}
-            onPress={() => router.replace({ pathname: '/experiments/new', params: { type: 'shampoo', title: typed } })}>
-            <Icon name="plus" size={18} color={palette.violet} />
+          <Pressable accessibilityRole="button" style={[s.row, s.line]}
+            onPress={() => router.push({ pathname: '/experiments/new', params: { type: 'shampoo', title: typed } })}>
             <View style={{ flex: 1, gap: 1 }}>
-              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }} numberOfLines={1}>{`'${typed}' (으)로 기록 시작하기`}</Text>
-              <Text variant="micro">이름만 적고 바로 시작할 수 있어요</Text>
+              <Text variant="bodyStrong" color={soft.violet} numberOfLines={1}>{`'${typed}' 그대로 쓰기`}</Text>
+              <Text variant="caption" color={soft.sub}>성분은 못 보지만 기록은 시작할 수 있어요</Text>
             </View>
+            <Icon name="chevron-right" size={18} color={soft.violet} />
           </Pressable>
         )}
-        {query.length === 0 && (
-          <Text variant="label" style={{ paddingHorizontal: space.xs }}>{`샴푸 ${allProducts().length}개 중에서 찾아요`}</Text>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </Stage>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.bg.canvas },
-  top: { height: 44, justifyContent: 'center', paddingHorizontal: space.md },
-  back: { position: 'absolute', left: space.md, zIndex: 1 },
-  head: { paddingHorizontal: space.lg, marginTop: space.lg, gap: space.sm },
-  title: { fontSize: 27, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5, color: color.text.primary },
-  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 54, marginHorizontal: space.lg, marginTop: space.lg,
-    borderWidth: 1.5, borderColor: palette.violetSoft, borderRadius: radius.full, paddingHorizontal: space.md, backgroundColor: '#FFFFFF' },
-  input: { ...type.body, flex: 1, color: color.text.primary },
-  list: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xl, gap: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: color.bg.subtle, borderRadius: radius.lg, paddingVertical: space.sm, paddingHorizontal: space.md },
-  manual: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: palette.violetSoft,
-    paddingVertical: space.sm, paddingHorizontal: space.md, marginTop: space.xs },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 56, marginHorizontal: GUTTER, borderRadius: 28, paddingHorizontal: 20, backgroundColor: '#FFFFFF', boxShadow: soft.shadow },
+  input: { ...type.body, lineHeight: undefined, flex: 1, height: 54, color: color.text.primary, outlineWidth: 0, outlineStyle: 'solid' },
+  brands: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: space.lg },
+  brand: { height: 38, borderRadius: 19, paddingHorizontal: 15, justifyContent: 'center', backgroundColor: '#E9E6F0' },
+  list: { marginHorizontal: GUTTER, backgroundColor: '#FFFFFF', borderRadius: 28, paddingHorizontal: 22, boxShadow: soft.shadow },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 16 },
+  line: { borderTopWidth: 1, borderTopColor: soft.hair },
 });

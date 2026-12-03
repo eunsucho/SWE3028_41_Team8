@@ -1,16 +1,17 @@
 import { useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
-import { Button, Screen, Text } from '@/components/ui';
+import { ConnectStep } from '@/components/onboarding/ConnectStep';
+import { PhotoStep } from '@/components/onboarding/PhotoStep';
 import { PICK_MESSAGE, pickPhoto } from '@/capture/pickPhoto';
 import { SPOT_ART } from '@/capture/spotArt';
 import { CaptureModePicker } from '@/capture/SpotGuide';
 import { isCaptureMode, MULTI_SPOT, SPOTS, spotShots, type CaptureMode } from '@/capture/spots';
 import { UsbCapture } from '@/capture/UsbCapture';
 import { usbCameraSupported, useUsbDevices } from '@/capture/usbCamera';
-import { color, space } from '@/theme/tokens';
+import { soft, space } from '@/theme/tokens';
 
 // 촬영은 USB 현미경으로만 한다 (폰 카메라 촬영은 2026-11-22에 뺐다). 현미경 화면은 src/capture/UsbCapture.tsx.
 // USB 기능은 안드로이드 개발·APK 빌드에만 있다. Expo Go·iOS·웹에서는 찍어 둔 사진 올리기만 된다.
@@ -26,7 +27,7 @@ export default function Camera() {
   useEffect(() => {
     if (MULTI_SPOT && spot === 0) spotShots.reset();
   }, [spot]);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, , readPermission] = useCameraPermissions();
   const devices = useUsbDevices(usbCameraSupported);
   const [busy, setBusy] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
@@ -49,36 +50,10 @@ export default function Camera() {
     return <CaptureModePicker connected={usbCameraSupported ? devices.length > 0 : undefined} width={width - space.lg * 2} onStart={setMode} />;
   }
 
-  if (!usbCameraSupported) {
-    return (
-      <Screen footer={<Button label="찍어 둔 사진 올리기" icon="image" onPress={pickFromLibrary} loading={busy} />}>
-        <View style={{ height: space.xxxl }} />
-        <Text variant="title1">{'현미경 촬영은\n 안드로이드 앱에서만 가능해요'}</Text>
-        <Text>여기서는 USB 현미경을 연결할 수 없어요. 현미경으로 찍어 둔 사진을 올려 주세요.</Text>
-        {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
-        <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
-      </Screen>
-    );
-  }
-
-  if (!permission) return <View style={{ flex: 1, backgroundColor: '#000' }} />;
-
-  if (!permission.granted) {
-    return (
-      <Screen footer={
-        permission.canAskAgain
-          ? <Button label="카메라 허용하기" onPress={requestPermission} />
-          : <Button label="설정에서 허용하기" onPress={() => Linking.openSettings()} />
-      }>
-        <View style={{ height: space.xxxl }} />
-        <Text variant="title1">{'현미경 화면을 보려면\n카메라 권한이 필요해요'}</Text>
-        <Text>안드로이드는 USB 현미경을 카메라로 인식해요. 사진은 분석과 내 기록에만 써요.</Text>
-        <Button variant="secondary" label="찍어 둔 사진 올리기" icon="image" onPress={pickFromLibrary} />
-        {pickError && <Text variant="caption" color={color.text.danger}>{pickError}</Text>}
-        <Button variant="ghost" label="나중에 할게요" onPress={() => router.back()} />
-      </Screen>
-    );
-  }
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  if (!usbCameraSupported) return <PhotoStep onPicked={next} onBack={back} onSkip={() => router.replace('/')} />;
+  if (!permission) return <View style={{ flex: 1, backgroundColor: soft.stage[0] }} />;
+  if (!permission.granted) return <ConnectStep cta="촬영 시작" onReady={readPermission} onPhoto={pickFromLibrary} onBack={back} />;
 
   return <UsbCapture connected={devices.length > 0} message={pickError} onPickFromLibrary={pickFromLibrary} onCaptured={next}
     spot={MULTI_SPOT ? { name: SPOTS[spot].name, hint: SPOTS[spot].hint, index: spot, total: mode === 'full' ? SPOTS.length : 1, art: SPOT_ART[SPOTS[spot].key] } : undefined} />;

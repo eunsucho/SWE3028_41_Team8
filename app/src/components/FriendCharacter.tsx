@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, View, Platform } from 'react-native';
 
 import { CHARACTER_OF } from '@/domain/symptoms';
 import type { ScalpType } from '@/domain/scalpType';
@@ -34,7 +34,9 @@ export function useReduceMotion(): boolean | null {
   const [reduce, setReduce] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((r) => alive && setReduce(r));
+    // 개발용 웹 미리보기는 PC 설정과 상관없이 움직임을 보여 준다 (배포한 웹·앱은 설정을 따른다)
+    const read = __DEV__ && Platform.OS === 'web' ? Promise.resolve(false) : AccessibilityInfo.isReduceMotionEnabled();
+    read.catch(() => false).then((r) => alive && setReduce(r));
     return () => {
       alive = false;
     };

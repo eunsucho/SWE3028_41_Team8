@@ -1,4 +1,5 @@
 // USB 현미경 촬영 화면 (촬영은 이 화면 하나. 폰 카메라 촬영은 11/22에 뺐다).
+// Figma 26번 8: 연보라 바탕, 위에 실시간 화면, 아래에 올려다보는 두플갱어와 셔터.
 // 현미경 사진(640×480 등 직사각형)을 그대로 분석에 쓰므로 원형 가이드 없이 카메라 비율 그대로 보여 준다.
 // 초점·밝기를 화면에서 계산하지 않는다 (2026-11-29). 사용자가 보고 셔터나 현미경 Snap 버튼으로 찍고, 두피가 안 보이면 분석 뒤
 // 두피 판정 헤드가 다시 찍기를 권한다 (analysis/scalp.ts). 자동 촬영은 없다.
@@ -6,12 +7,13 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Doppel } from '@/components/Doppel';
 import { Icon } from '@/components/Icon';
+import { Gradient, Stage, TopBar, useStageWidth } from '@/components/onboarding/kit';
 import { Text } from '@/components/ui';
 import { backend } from '@/data';
-import { palette, space } from '@/theme/tokens';
+import { color, soft, space } from '@/theme/tokens';
 import { USB_STATUS_TEXT, UsbCameraView, type UsbCameraHandle, type UsbStatus } from './usbCamera';
 
 type Props = {
@@ -33,6 +35,7 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
   const [aspect, setAspect] = useState(4 / 3);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const width = useStageWidth();
   const streaming = connected && status === 'streaming';
 
   const shoot = useCallback(async (how: 'shutter' | 'snap') => {
@@ -53,90 +56,71 @@ export function UsbCapture({ connected, onCaptured, onPickFromLibrary, message, 
     }
   }, [onCaptured]);
 
-  const hint = !connected
-    ? '현미경을 폰에 연결해 주세요'
-    : !streaming
-      ? USB_STATUS_TEXT[status]
-      : error ?? message ?? '렌즈를 두피에 붙이고 배율을 돌려 화면이 선명해지면 촬영 버튼을 눌러 주세요.';
+  const problem = error ?? message;
+  const title = !connected ? '현미경을 폰에 꽂아 주세요' : !streaming ? USB_STATUS_TEXT[status] : '선명하게 보일 때 눌러 주세요';
+  const sub = !connected ? '꽂으면 이 자리에 두피가 보여요.' : spot?.total && spot.total > 1 ? spot.hint : '현미경에 달린 버튼으로도 찍을 수 있어요.';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-        <View style={s.top}>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.round}>
-            <Icon name="close" color="#fff" size={20} />
-          </Pressable>
-          {spot && (
-            <View style={s.spot}>
-              {spot.art && <Image source={spot.art} style={s.spotArt} accessibilityIgnoresInvertColors />}
-              <Text variant="bodyStrong" color="#fff" style={{ fontWeight: '700' }}>{spot.name}</Text>
-              <Text variant="caption" color="rgba(255,255,255,0.7)">{spot.hint}</Text>
-              {spot.total > 1 && <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
-                {Array.from({ length: spot.total }, (_, i) => (
-                  <View key={i} style={[s.spotDot, i < spot.index && { backgroundColor: palette.violetSoft }, i === spot.index && { backgroundColor: '#fff', width: 16 }]} />
-                ))}
-              </View>}
-            </View>
-          )}
-          <View style={{ width: 40 }} />
-        </View>
-
-        <View style={s.middle}>
-          <View style={[s.preview, { aspectRatio: aspect }]}>
-            {connected ? (
-              <UsbCameraView ref={camera} style={StyleSheet.absoluteFill}
-                onStatus={(st, info) => {
-                  setStatus(st);
-                  if (info.width > 0 && info.height > 0) setAspect(info.width / info.height);
-                }}
-                onError={() => setStatus('closed')}
-                onSnapButton={() => shoot('snap')} />
-            ) : (
-              <View style={s.empty}>
-                <Icon name="camera" color="rgba(255,255,255,0.5)" size={40} />
-                <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>
-                  {'현미경을 폰에 연결하면 화면이 나와요'}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          <View style={s.hint}>
-            <Text variant="bodyStrong" color="#fff" style={{ textAlign: 'center' }}>{hint}</Text>
-          </View>
-        </View>
-
+    <Stage scroll={false}
+      background={<><Gradient colors={soft.stage} /><View style={s.floor} /></>}
+      top={<TopBar title={spot?.name ?? '정수리'} onBack={() => router.back()} />}
+      footer={
         <View style={s.shutterRow}>
-          <View style={s.side}>
-            <Pressable onPress={onPickFromLibrary} disabled={busy} hitSlop={12} accessibilityRole="button" accessibilityLabel="앨범에서 사진 올리기" style={s.album}>
-              <Icon name="image" color="#fff" size={24} />
-            </Pressable>
-            <Text variant="micro" color="rgba(255,255,255,0.8)">앨범</Text>
-          </View>
+          <Pressable onPress={onPickFromLibrary} disabled={busy} hitSlop={12} accessibilityRole="button" accessibilityLabel="찍어 둔 사진 올리기" style={s.album}>
+            <Icon name="image" size={24} />
+          </Pressable>
           <Pressable onPress={() => shoot('shutter')} disabled={!streaming || busy} accessibilityRole="button" accessibilityLabel="촬영"
-            style={[s.shutter, (!streaming || busy) && { opacity: 0.5 }]}>
+            style={({ pressed }) => [s.shutter, { opacity: !streaming || busy ? 0.5 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
             <View style={s.shutterInner} />
           </Pressable>
-          <View style={s.side} />
+          <View style={{ width: 48 }} />
         </View>
-      </SafeAreaView>
-    </View>
+      }>
+      {spot && spot.total > 1 && (
+        <View style={s.dots} accessibilityLabel={`${spot.total}곳 중 ${spot.index + 1}번째`}>
+          {Array.from({ length: spot.total }, (_, i) => <View key={i} style={[s.dot, i <= spot.index && { backgroundColor: soft.violet }, i === spot.index && { width: 18 }]} />)}
+        </View>
+      )}
+      <View style={s.frame}>
+        <View style={[s.preview, { aspectRatio: aspect }]}>
+          {connected ? (
+            <UsbCameraView ref={camera} style={StyleSheet.absoluteFill}
+              onStatus={(st, info) => {
+                setStatus(st);
+                if (info.width > 0 && info.height > 0) setAspect(info.width / info.height);
+              }}
+              onError={() => setStatus('closed')}
+              onSnapButton={() => shoot('snap')} />
+          ) : (
+            <Image source={require('../../assets/onboarding/scope.png')} style={{ width: 40, height: 150, opacity: 0.9 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+          )}
+          {streaming && <View style={s.live}><View style={s.liveDot} /><Text variant="caption" color="#FFFFFF" style={{ fontWeight: '600' }}>실시간</Text></View>}
+        </View>
+      </View>
+      <View style={s.words}>
+        <Text style={s.title}>{title}</Text>
+        {problem
+          ? <Text variant="label" color={color.text.danger} style={{ textAlign: 'center' }}>{problem}</Text>
+          : <Text variant="label" style={{ textAlign: 'center', opacity: 0.72 }}>{sub}</Text>}
+      </View>
+      <View style={s.char}><Doppel width={Math.min(width * 0.54, 206)} blank expr={busy ? 'wink' : connected ? 'up' : 'hello'} shadow={0.36} /></View>
+    </Stage>
   );
 }
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md },
-  spot: { alignItems: 'center', gap: 1 },
-  spotArt: { width: 48, height: 48, borderRadius: 12, marginBottom: 4 },
-  spotDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  middle: { flex: 1, justifyContent: 'center', gap: space.md },
-  preview: { width: '100%', backgroundColor: '#111', borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  hint: { alignSelf: 'center', backgroundColor: 'rgba(23,21,28,0.75)', borderRadius: 16, paddingHorizontal: 18, paddingVertical: 12, marginHorizontal: space.lg },
-  shutterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: space.lg },
-  side: { flex: 1, alignItems: 'center', gap: 4 },
-  album: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff' },
+  floor: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '24%', backgroundColor: soft.stageFloor },
+  dots: { flexDirection: 'row', gap: 5, justifyContent: 'center', paddingBottom: 10 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FFFFFF' },
+  frame: { marginHorizontal: 10, padding: 6, borderRadius: 20, backgroundColor: '#FFFFFF', boxShadow: soft.deepShadow },
+  preview: { width: '100%', borderRadius: 14, overflow: 'hidden', backgroundColor: '#EDE8FD', alignItems: 'center', justifyContent: 'center' },
+  live: { position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: 'rgba(23,21,28,0.62)' },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#FF6B7F' },
+  words: { alignItems: 'center', gap: 4, paddingTop: space.lg, paddingHorizontal: space.xl },
+  title: { fontSize: 19, lineHeight: 27, fontWeight: '700', letterSpacing: -0.6, textAlign: 'center' },
+  char: { flex: 1, minHeight: 90, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', paddingBottom: space.lg },
+  shutterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: space.sm },
+  album: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
+  shutter: { width: 84, height: 84, borderRadius: 42, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  shutterInner: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFFFFF' },
 });

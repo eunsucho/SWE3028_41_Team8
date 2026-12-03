@@ -1,14 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
-import { CharacterStage } from '@/components/SpotCharacter';
-import { Button, Text } from '@/components/ui';
+import { Doppel } from '@/components/Doppel';
+import { Gradient, PhotoFrame, Stage, TextButton, Title, TopBar, useStageWidth } from '@/components/onboarding/kit';
+import { Button } from '@/components/ui';
 import { backend, type Observation } from '@/data';
-import { washedLabel } from '@/domain/format';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { goHome } from '@/state/firstCapture';
+import { soft } from '@/theme/tokens';
 
 // 서버가 오래 답이 없으면 무한 대기 대신 다시 시도를 보여준다
 const TIMEOUT_MS = 60_000;
@@ -17,9 +16,8 @@ const NOT_STARTED_MS = 15_000;
 // 실시간 알림을 놓쳐도 멈춰 있지 않게 몇 초마다 직접 읽는다.
 // 폰 안 분석은 화면이 구독을 마치기 전에 끝나(실패해) 버릴 수 있다 (11/23 실기기: 실패했는데 계속 도는 화면)
 const POLL_MS = 3_000;
-// 기다리는 동안 머리카락 연출: 다섯 가닥 중 넷까지 이 간격으로 채우고, 결과가 오면 마지막 가닥을 채운 뒤 넘어간다
-const HAIR = 5;
-const HAIR_MS = 1_600;
+// 진행 막대: 이 시간에 걸쳐 90%까지 천천히 차고, 결과가 오면 끝까지 (실제 분석은 한 번에 끝난다)
+const BAR_MS = 9_000;
 const DONE_PAUSE_MS = 700;
 
 const ERROR_COPY = {
@@ -36,7 +34,9 @@ export default function Analyzing() {
   const [startedAt] = useState(() => Date.now());
   // 다시 시도 직후엔 저장된 옛 'error'를 읽을 수 있어 잠깐 직접 읽기 결과를 무시한다
   const pollPausedUntil = useRef(0);
-  const [hair, setHair] = useState(1);
+  const [uri, setUri] = useState<string | null>(null);
+  const [bar] = useState(() => new Animated.Value(0));
+  const width = useStageWidth();
 
   useEffect(() => {
     if (!id) return;
@@ -77,80 +77,58 @@ export default function Analyzing() {
   const finished = obs?.status === 'done';
 
   useEffect(() => {
-    if (finished || failed) return;
-    const t = setInterval(() => setHair((h) => Math.min(HAIR - 1, h + 1)), HAIR_MS);
-    return () => clearInterval(t);
-  }, [failed, finished]);
+    if (failed) return;
+    Animated.timing(bar, finished
+      ? { toValue: 1, duration: 450, useNativeDriver: true }
+      : { toValue: 0.9, duration: BAR_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [failed, finished, bar]);
+
+  const path = obs?.image_path;
+  useEffect(() => {
+    if (path) backend.imageUrl(path).then(setUri, () => {});
+  }, [path]);
   const copy = obs?.status === 'error' ? ERROR_COPY[obs.error_code ?? 'server_error'] : timedOut ? ERROR_COPY.server_error : null;
 
   // 다시 찍은 기록도 해보기 기간이면 자동으로 그 해보기에 들어간다 (ADR 0011)
-  const reshoot = () => router.replace('/capture/camera');
+  const reshoot = () => router.replace({ pathname: '/capture/camera', params: { mode: 'quick' } });
 
   async function retry(opts?: { keepAnyway?: boolean }) {
     if (!id) return;
     setTimedOut(false);
+    bar.setValue(0);
     pollPausedUntil.current = Date.now() + 5_000;
     setObs((o) => (o ? { ...o, status: 'processing' } : o));
     if (opts?.keepAnyway) backend.track('analysis_keep_anyway');
     await backend.retryAnalysis(id, opts).catch(() => setTimedOut(true));
   }
 
+  const barW = Math.min(width - 64, 320);
   return (
-    <SafeAreaView style={st.screen} edges={['top', 'bottom']}>
-      <View style={st.top}>
-        <Pressable onPress={() => router.replace('/')} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기"><Icon name="close" /></Pressable>
-      </View>
-      <View style={st.head}>
-        {failed && copy ? (
-          <>
-            <Text variant="title1" style={{ textAlign: 'center' }}>{copy.title}</Text>
-            <Text style={{ textAlign: 'center' }}>{copy.body}</Text>
-          </>
-        ) : (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-              <ActivityIndicator color={palette.violet} />
-              <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>두피를 분석 중이에요</Text>
-            </View>
-            <Text variant="title1" style={{ textAlign: 'center' }}>{'두피를 살펴보고\n있어요'}</Text>
-            <Text style={{ textAlign: 'center' }}>기름기·붉은기·각질·비듬·뾰루지를 보고 있어요.</Text>
-          </>
+    <Stage scroll={false} top={failed ? <TopBar onBack={goHome} /> : <View style={{ height: 48 }} />}
+      background={<><Gradient colors={soft.stage} /><View style={s.floor} /></>}
+      footer={failed && copy ? (
+        <>
+          {copy.action === 'retry' ? <Button label="다시 시도" onPress={() => retry()} /> : <Button label="다시 찍기" onPress={reshoot} />}
+          {copy.action === 'reshootOrKeep' && <TextButton label="이 사진으로 보기" onPress={() => retry({ keepAnyway: true })} />}
+        </>
+      ) : undefined}>
+      {failed && copy ? <Title sub={copy.body}>{copy.title}</Title> : <Title>{'내 두피를\n살펴보는 중'}</Title>}
+      <View style={{ alignItems: 'center', gap: 22 }}>
+        <PhotoFrame uri={uri} width={barW} />
+        {!failed && (
+          <View style={[s.track, { width: barW }]} accessibilityRole="progressbar" accessibilityLabel="분석 중">
+            <Animated.View style={[s.fill, { transformOrigin: ['0%', '50%', 0], transform: [{ scaleX: bar }] }]} />
+          </View>
         )}
       </View>
-
-      {/* 큰 캐릭터 (로그인과 같은 구도). 기다리는 동안 머리카락이 한 가닥씩 채워진다: 연출이고, 실제 분석은 한 번에 끝난다 */}
-      <CharacterStage filled={finished ? HAIR : hair} total={HAIR} label={failed ? undefined : '분석 중'}>
-        {failed && copy ? (
-          <View style={st.onBody}>
-            {copy.action === 'retry'
-              ? <Button label="다시 시도" onPress={() => retry()} />
-              : <Button label="다시 찍기" icon="camera" onPress={reshoot} />}
-            {copy.action === 'reshootOrKeep' && (
-              <Button variant="secondary" label="이 사진으로 계속" onPress={() => retry({ keepAnyway: true })} style={{ marginTop: space.xs }} />
-            )}
-          </View>
-        ) : obs ? (
-          <View style={[st.onBody, { flexDirection: 'row', gap: space.xs }]}>
-            <View style={st.card}>
-              <Text variant="caption" color={color.text.secondary}>찍은 자리</Text>
-              <Text variant="bodyStrong">정수리</Text>
-            </View>
-            <View style={st.card}>
-              <Text variant="caption" color={color.text.secondary}>머리 감은 시간</Text>
-              <Text variant="bodyStrong">{washedLabel(obs.washed_hours_ago).replace('감은 지 ', '')}</Text>
-            </View>
-          </View>
-        ) : null}
-      </CharacterStage>
-    </SafeAreaView>
+      <View style={s.char}><Doppel width={Math.min(width * 0.62, 236)} blank expr={failed ? 'worry' : 'up'} shadow={0.36} /></View>
+    </Stage>
   );
 }
 
-const st = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: palette.lavender },
-  top: { padding: space.md },
-  // 위 글씨 영역 : 캐릭터 영역 = 0.9 : 1.1, 글씨는 위 영역 가운데 (닫기 버튼 높이만큼 위로 덜 쏠리게)
-  head: { flex: 0.9, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.lg },
-  onBody: { paddingHorizontal: space.lg, paddingBottom: space.lg },
-  card: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: radius.md, padding: space.md, gap: 2 },
+const s = StyleSheet.create({
+  floor: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '15%', backgroundColor: soft.stageFloor },
+  track: { height: 8, borderRadius: 4, backgroundColor: '#FFFFFF', overflow: 'hidden' },
+  fill: { ...StyleSheet.absoluteFill, borderRadius: 4, backgroundColor: soft.violet },
+  char: { flex: 1, minHeight: 100, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 24, overflow: 'hidden' },
 });

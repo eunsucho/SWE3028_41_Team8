@@ -1,188 +1,112 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Doppel, type Expression } from '@/components/Doppel';
-import { tuftsOf, useReduceMotion } from '@/components/FriendCharacter';
-import { SymptomCard } from '@/components/home/SymptomCard';
-import { Icon } from '@/components/Icon';
-import { StepDots } from '@/components/onboarding/StepDots';
-import { Button, Text } from '@/components/ui';
+import { TypeWorld } from '@/components/doppel/World';
+import { useReduceMotion } from '@/components/FriendCharacter';
+import { SymptomSummary } from '@/components/home/SymptomSummary';
+import { HairScores } from '@/components/onboarding/HairScores';
+import { PhotoFrame, TextButton, TopBar, useStageWidth } from '@/components/onboarding/kit';
+import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
-import { TYPE_BLURB, photoSentence } from '@/domain/firstTrial';
+import { TYPE_RESULT } from '@/domain/firstTrial';
 import { TYPE_NAME } from '@/domain/scalpDegree';
-import { symptomDegrees } from '@/domain/symptoms';
-import { useSession } from '@/state/session';
-import { fonts, palette, radius, space } from '@/theme/tokens';
-
-const BALD = ['#C9C4D6', '#C9C4D6', '#C9C4D6'];
-// 고민하는 동안 휙휙 바뀌는 머리카락 색 (유형 그림의 색들)
-const GUESS = [
-  ['#FDCC00', '#FDCC00', '#FDCC00'], ['#FD8EAF', '#FD8EAF', '#FD8EAF'], ['#6DBFF2', '#6DBFF2', '#6DBFF2'],
-  ['#6A4DE4', '#6A4DE4', '#6A4DE4'], ['#FDCC00', '#FE8FB1', '#FDCC00'], ['#6A4DE4', '#FECE00', '#FC8DAE'],
-];
-const CONFETTI = ['#FECE00', '#FC8DAE', '#FFFFFF', '#6DBFF2'];
-
-type Phase = 'bald' | 'think' | 'guess' | 'done';
-
-function particle(word: string, a: string, b: string) {
-  const c = word.charCodeAt(word.length - 1) - 0xac00;
-  return c >= 0 && c <= 11171 && c % 28 !== 0 ? a : b;
-}
-
-/** 색종이 몇 조각이 위에서 흩날린다 (판정 순간 한 번) */
-function Confetti({ go }: { go: boolean }) {
-  const [pieces] = useState(() => Array.from({ length: 16 }, (_, k) => ({ v: new Animated.Value(0), x: (k * 53) % 340, r: (k * 37) % 360, d: 900 + (k % 5) * 160 })));
-  useEffect(() => {
-    if (!go) return;
-    Animated.stagger(30, pieces.map((p) => Animated.timing(p.v, { toValue: 1, duration: p.d, easing: Easing.out(Easing.quad), useNativeDriver: true }))).start();
-  }, [go, pieces]);
-  if (!go) return null;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {pieces.map((p, k) => (
-        <Animated.View key={k} style={{
-          position: 'absolute', left: 10 + p.x, top: 60, width: 9, height: 9, borderRadius: 2, backgroundColor: CONFETTI[k % 4],
-          opacity: p.v.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
-          transform: [{ translateY: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, 320] }) }, { rotate: `${p.r}deg` }],
-        }} />
-      ))}
-    </View>
-  );
-}
+import { displayDegrees, isSevere } from '@/domain/symptoms';
+import { goHome } from '@/state/firstCapture';
+import { palette, soft, space } from '@/theme/tokens';
 
 /**
- * 첫 촬영 결과 = 두피 유형 판정 (12/3, 호그와트 모자처럼).
- * 머리카락 없는 회색 두플갱어 → "흐음…" 갸웃 → 몸이 진해지며 짧은 머리카락 색이 휙휙 바뀌다 느려지고 → "정했다!" 유형 색으로 쭉 자란다.
- * 그다음 고민 고르기(concern) → 샴푸 등록(shampoo)으로 이어진다.
+ * 첫 촬영 결과 = 두피 유형 (Figma 26번 11 → 12).
+ * 머리카락이 점수만큼 자란 뒤(HairScores) 유형 장면이 열리고, 아래 흰 면에서 내 사진과 증상 요약을 본다. 그다음 고민 고르기(concern)로.
  */
 export default function FirstResult() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { profile } = useSession();
   const [obs, setObs] = useState<Observation | null>(null);
-  const reduce = useReduceMotion();
-  const win = useWindowDimensions();
-  const [phase, setPhase] = useState<Phase>('bald');
-  const [guess, setGuess] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [uri, setUri] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const [hop, setHop] = useState(0);
-  const [shake, setShake] = useState(0);
-  const [bubble, setBubble] = useState<string | null>(null);
+  const reduce = useReduceMotion();
+  const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
+  const width = useStageWidth();
 
   useEffect(() => {
-    if (id) backend.getObservation(id).then(setObs).catch(() => {});
+    if (!id) return;
+    backend.getObservation(id).then((o) => {
+      setObs(o);
+      setFailed(!o?.result);
+      if (o) backend.imageUrl(o.image_path).then(setUri, () => {});
+    }, () => setFailed(true));
   }, [id]);
 
-  useFocusEffect(useCallback(() => {
-    setStatusBarStyle('light');
-    return () => setStatusBarStyle('dark');
-  }, []));
-
+  const reveal = useCallback(() => setRevealed(true), []);
   const r = obs?.result;
-  const type = r?.scalp_type ?? 'normal';
-  const deg = symptomDegrees(r);
-  const name = profile?.nickname?.trim() || '';
-  const typeName = TYPE_NAME[type];
-
-  // 판정 연출. 결과가 오면 시작, '동작 줄이기'면 바로 판정
+  const show = Boolean(r) && (revealed || reduce === true);
+  const [rise] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (!r || reduce !== false) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const at = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
-    at(1200, () => { setPhase('think'); setBubble('흐음…'); setShake((v) => v + 1); });
-    at(2400, () => { setPhase('guess'); setBubble(`기름기…? 아니, 붉은기…?`); });
-    let t = 2600;
-    let d = 110;
-    for (let k = 0; k < 12; k++) {
-      at(t, () => setGuess((g) => g + 1));
-      t += d;
-      d *= 1.12;
-    }
-    at(t + 100, () => setBubble('정했다!'));
-    at(t + 650, () => { setBubble(null); setPhase('done'); setHop((v) => v + 1); });
-    at(t + 1900, () => setHop((v) => v + 1));
-    return () => timers.forEach(clearTimeout);
-  }, [r, reduce]);
+    if (!show) return;
+    if (reduce) { rise.setValue(1); return; }
+    Animated.timing(rise, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    const t = setTimeout(() => setHop((v) => v + 1), 350);
+    return () => clearTimeout(t);
+  }, [show, reduce, rise]);
 
-  const done = Boolean(r) && (phase === 'done' || reduce === true);
-  const colors = done ? tuftsOf(type) : phase === 'guess' ? GUESS[guess % GUESS.length] : BALD;
-  const expr: Expression = done ? 'happy' : phase === 'bald' ? 'calm' : 'open';
-  const close = () => router.replace('/');
+  if (failed) {
+    return (
+      <Screen footer={<Button label="홈으로" onPress={goHome} />}>
+        <View style={{ height: space.xxxl }} />
+        <Text variant="title1">결과를 불러오지 못했어요</Text>
+        <Text>인터넷 연결을 확인해 주세요. 사진은 저장돼 있어요.</Text>
+      </Screen>
+    );
+  }
+  if (!r || reduce == null) return <View style={{ flex: 1, backgroundColor: soft.stage[0] }} />;
 
-  // 판정 문구는 살짝 올라오며 나타난다
-  const [show] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!done) return;
-    Animated.timing(show, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [done, show]);
+  const type = r.scalp_type ?? 'normal';
+  const deg = displayDegrees(r);
+  if (!show) return <HairScores deg={deg} onDone={reveal} />;
 
+  const worldH = 490 + insets.top;
+  const up = (from: number) => ({ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] });
   return (
     <View style={s.screen}>
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xl }} scrollEnabled={done}>
-        {/* 판정 전에는 보라 무대가 화면을 거의 다 채우고, 판정 뒤 아래에 오늘 두피 카드가 붙는다 */}
-        <View style={[s.hero, { minHeight: done ? 520 : win.height * 0.8 }]}>
-          <SafeAreaView edges={['top']}>
-            <View style={s.top}>
-              <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.back}>
-                <Icon name="close" color="#FFFFFF" />
-              </Pressable>
-              <StepDots step={1} onColor />
+      <ScrollView contentContainerStyle={{ paddingBottom: space.lg }} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={() => setHop((v) => v + 1)} accessibilityLabel="두플갱어">
+          <TypeWorld type={type} width={win.width} height={worldH} floor={insets.top + 382} body={Math.min(width * 0.62, 250)} hop={hop} greasy={isSevere(deg.oil)}>
+            <Animated.View style={[s.words, { top: insets.top + 56 }, up(14)]}>
+              <Text style={s.soft}>내 두피는</Text>
+              <Text style={s.big}>{type === 'normal' ? '양호한 두피예요' : `${TYPE_NAME[type]} 두피예요`}</Text>
+              <Text style={s.soft}>{TYPE_RESULT[type]}</Text>
+            </Animated.View>
+          </TypeWorld>
+        </Pressable>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top }}><TopBar onBack={null} /></View>
+        <Animated.View style={[s.sheet, up(60)]}>
+          <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+            <Text variant="headline" style={{ fontSize: 18, marginLeft: 8, marginBottom: 14 }}>내 사진에서 본 것</Text>
+            <View style={s.card}>
+              <PhotoFrame uri={uri} width={Math.min(width, 440) - 40 - 24} frame={0} radius={20} shadow={false} />
+              <View style={{ paddingHorizontal: 10, paddingTop: 16, paddingBottom: 12 }}><SymptomSummary deg={deg} /></View>
             </View>
-          </SafeAreaView>
-
-          <View style={s.titleBox}>
-            {!done ? (
-              <Text style={s.title}>
-                {name ? <><Text style={s.round}>{name}</Text>{' 님의'}</> : '내'}{' 두플갱어,\n어떤 머리카락이 날까요?'}
-              </Text>
-            ) : (
-              <Animated.View style={{ opacity: show, transform: [{ translateY: show.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
-                <Text style={s.title}>
-                  {name ? `${name} 님의 두피는\n` : '내 두피는\n'}<Text style={[s.round, { color: palette.yellow }]}>{typeName}</Text>{particle(typeName, '이에요', '예요')}
-                </Text>
-                <Text variant="body" color="#FFFFFF" style={s.body}>{`${TYPE_BLURB[type]} ${photoSentence(deg)}`}</Text>
-              </Animated.View>
-            )}
           </View>
-
-          <View style={s.stage}>
-            <Doppel size={230} colors={colors} gray={phase === 'bald' || phase === 'think' || !r} tuft={done ? 1 : phase === 'guess' ? 0.55 : 0}
-              expr={expr} hop={hop} shake={shake} />
-            {bubble && <View style={s.bubble}><Text style={s.bubbleText}>{bubble}</Text></View>}
-          </View>
-          <Confetti go={done && reduce === false} />
-        </View>
-
-        {done && r && (
-          <View style={{ paddingHorizontal: space.lg, marginTop: space.lg }}>
-            <SymptomCard deg={deg} changes={{}} onPress={() => router.push(`/report/${obs!.id}`)} />
-          </View>
-        )}
+        </Animated.View>
       </ScrollView>
-
-      <SafeAreaView edges={['bottom']} style={s.footer}>
-        <Button label="내 고민 고르기" disabled={!done}
-          onPress={() => router.push({ pathname: '/onboarding/concern', params: { type } })} />
-      </SafeAreaView>
+      <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <Button label="내 고민 고르기" onPress={() => router.push({ pathname: '/onboarding/concern', params: { type } })} />
+        <TextButton label="여기까지 보고 홈으로" onPress={goHome} />
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: palette.lavender },
-  hero: { backgroundColor: palette.violet, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, minHeight: 520, overflow: 'hidden' },
-  top: { height: 44, justifyContent: 'center', paddingHorizontal: space.md },
-  back: { position: 'absolute', left: space.md, zIndex: 1 },
-  titleBox: { paddingHorizontal: space.lg, marginTop: space.lg, minHeight: 150, alignItems: 'center' },
-  title: { fontSize: 28, lineHeight: 38, fontWeight: '800', letterSpacing: -0.6, color: '#FFFFFF', textAlign: 'center' },
-  round: { fontFamily: fonts.round, fontWeight: 'normal', fontSize: 30, color: '#FFFFFF' },
-  body: { lineHeight: 22, textAlign: 'center', marginTop: space.sm, opacity: 0.92 },
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', marginTop: space.md, marginBottom: -6 },
-  bubble: {
-    position: 'absolute', top: 6, right: space.lg, maxWidth: 170, backgroundColor: '#FFFFFF', borderRadius: 18,
-    paddingHorizontal: 14, paddingVertical: 9,
-  },
-  bubbleText: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: palette.ink },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, backgroundColor: palette.lavender },
+  screen: { flex: 1, backgroundColor: soft.page },
+  words: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  soft: { fontSize: 17, lineHeight: 25, fontWeight: '500', color: palette.ink, opacity: 0.72 },
+  big: { fontSize: 36, lineHeight: 48, fontWeight: '800', letterSpacing: -1.8, color: palette.ink },
+  sheet: { marginTop: -38, borderTopLeftRadius: 34, borderTopRightRadius: 34, backgroundColor: soft.page, paddingTop: 28, paddingHorizontal: 20 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 30, padding: 12, boxShadow: soft.shadow },
+  footer: { width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 24, paddingTop: space.sm, backgroundColor: soft.page },
 });

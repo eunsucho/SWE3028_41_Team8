@@ -1,18 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Character } from '@/components/Art';
 import { Doppel } from '@/components/Doppel';
-import { tuftsOf, useReduceMotion } from '@/components/FriendCharacter';
-import type { ScalpType } from '@/domain/scalpType';
+import { HelloCrowd, HelloLine } from '@/components/onboarding/Hello';
+import { GUTTER, Room, Stage, TextButton, Title, TopBar, useStageWidth } from '@/components/onboarding/kit';
 import { INTRO_SEEN_KEY } from '@/state/intro';
-import { Button, Screen, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { useSession } from '@/state/session';
-import { color, fonts, palette, radius, space, type } from '@/theme/tokens';
+import { color, fonts, palette, radius, soft, space, type } from '@/theme/tokens';
 
 // Supabase 인증 오류는 영어로 온다 → 자주 나오는 것만 한국어로
 function authErrorMessage(e: unknown): string {
@@ -29,19 +27,17 @@ function authErrorMessage(e: unknown): string {
 const KAKAO_ENABLED = process.env.EXPO_PUBLIC_KAKAO !== '0';
 const SHOW_INTRO = false;
 
-/** 첫 화면 한 줄 (12/3): 로고는 그대로, 이 줄만 돌아가며 바뀐다 */
-const LINES = ['내 두피를 알아가는 기록', '눈으로는 못 보던 두피의 기록', '샴푸를 바꾼 날부터의 기록'];
-/** 옹기종기 모인 두플갱어 무리: [유형, 크기, 왼쪽, 위] (가운데 기준 좌표, 240×190 상자) */
-const CROWD: [string, number, number, number][] = [
-  ['oily', 92, 6, 10], ['dandruff', 92, 142, 10], ['sensitive', 80, -22, 66], ['dry', 80, 182, 66], ['normal', 120, 60, 40],
-];
-
 /** dupilog 글씨 로고. i의 점만 보라 */
 function Logo() {
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel="dupilog">
-      <Text style={s.logo}>dup<Text style={s.logo}>ı</Text>log</Text>
-      <View pointerEvents="none" style={s.logoDot} />
+    <View accessible accessibilityRole="header" accessibilityLabel="dupilog" style={{ flexDirection: 'row' }}>
+      <Text style={s.logo}>dup</Text>
+      {/* 점을 글자 ı의 칸 안에서 가운데 맞춘다. 기기마다 글자 너비가 조금 달라도 어긋나지 않게 */}
+      <View style={{ alignItems: 'center' }}>
+        <Text style={s.logo}>ı</Text>
+        <View pointerEvents="none" style={s.logoDot} />
+      </View>
+      <Text style={s.logo}>log</Text>
     </View>
   );
 }
@@ -56,38 +52,13 @@ export default function Login() {
   const [info, setInfo] = useState<string | null>(null);
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [showEmail, setShowEmail] = useState(!KAKAO_ENABLED);
-  const reduce = useReduceMotion();
+  const width = useStageWidth();
   // 처음 켠 사람은 안내 3장부터
   useEffect(() => {
     if (session) return;
     // 안내 3장은 잠시 끔 (11/30 피드백: 다시 설계 중). 켜려면 아래 줄을 살린다
     if (SHOW_INTRO) AsyncStorage.getItem(INTRO_SEEN_KEY).then((v) => { if (!v) router.replace('/intro'); }).catch(() => {});
   }, [session]);
-  // 한 줄은 2.8초마다, 무리는 하나씩 돌아가며 찡긋
-  const [line, setLine] = useState(0);
-  const [winker, setWinker] = useState(-1);
-  const [hops, setHops] = useState(() => CROWD.map(() => 0));
-  useEffect(() => {
-    if (showEmail || reduce !== false) return;
-    let k = 0;
-    const t = setInterval(() => {
-      k += 1;
-      const w = [4, 0, 3, 1, 2][k % 5];
-      setWinker(w);
-      setHops((h) => h.map((v, i) => (i === w ? v + 1 : v)));
-      if (k % 2 === 0) setLine((l) => (l + 1) % LINES.length);
-    }, 1400);
-    return () => clearInterval(t);
-  }, [showEmail, reduce]);
-  const [fade] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (reduce !== false) return;
-    fade.setValue(0);
-    Animated.timing(fade, { toValue: 1, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [line, reduce, fade]);
-  const insets = useSafeAreaInsets();
-
-
   if (session) return <Redirect href="/" />;
 
   const valid = email.includes('@') && password.length >= 6;
@@ -124,87 +95,57 @@ export default function Login() {
     }
   }
 
-  // 첫 화면 (12/3): 흰 바탕, 두플갱어 무리 + dupilog 로고 + 바뀌는 한 줄, 아래 카카오 버튼과 이메일 글자 링크
+  // 첫 화면 (12/4): 유형마다 머리색이 다른 두플갱어 다섯 마리 + dupilog 로고 + 바뀌는 한 줄
   if (!showEmail) {
     return (
-      <View style={[s.stage, { paddingTop: insets.top, paddingBottom: insets.bottom + space.md }]}>
-        <View style={s.center}>
-          <View style={s.crowd} pointerEvents="none">
-            {CROWD.map(([t, size, x, y], i) => (
-              <View key={t} style={{ position: 'absolute', left: x, top: y }}>
-                <Doppel size={size} colors={tuftsOf(t as ScalpType)} expr={winker === i ? 'wink' : 'calm'} hop={hops[i]} blink={false} />
-              </View>
-            ))}
-          </View>
-          <Logo />
-          <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
-            <Text style={s.line}>{LINES[line]}</Text>
-          </Animated.View>
-        </View>
-        <View style={s.actions}>
+      <Stage scroll={false} footer={
+        <>
+          {error && <Text variant="caption" color={color.text.danger} style={{ textAlign: 'center' }}>{error}</Text>}
           {KAKAO_ENABLED && backend.signInWithKakao && (
             <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
               {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
             </Pressable>
           )}
-          <Pressable onPress={() => setShowEmail(true)} accessibilityRole="button" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: space.xs }}>
-            <Text variant="bodyStrong" color={palette.ink}>이메일로 시작하기</Text>
-          </Pressable>
-          {error && <Text variant="caption" color={color.text.danger} style={{ textAlign: 'center' }}>{error}</Text>}
-          <Text variant="micro" color={color.text.secondary} style={{ textAlign: 'center' }}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>
+          <Button label="이메일로 시작하기" style={{ marginTop: 6 }} onPress={() => setShowEmail(true)} />
+        </>
+      }>
+        <View style={s.center}>
+          <View style={{ marginTop: 60 }}><HelloCrowd width={width} /></View>
+          <View style={{ alignItems: 'center', marginTop: space.xl, gap: 4 }}>
+            <Logo />
+            <HelloLine />
+          </View>
         </View>
-      </View>
+      </Stage>
     );
   }
 
   return (
-    <Screen
-      footer={showEmail ? (
-        <>
-          <Button label={mode === 'signIn' ? '로그인' : '가입하기'} onPress={submit} disabled={!valid} loading={busy} />
-          <Button variant="ghost" label={mode === 'signIn' ? '이메일로 가입하기' : '이미 계정이 있어요'}
-            onPress={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')} />
-        </>
-      ) : (
-        <>
-          {KAKAO_ENABLED && backend.signInWithKakao && (
-            <Pressable onPress={kakao} disabled={kakaoBusy} accessibilityRole="button" style={s.kakao}>
-              {kakaoBusy ? <ActivityIndicator color="#191919" /> : <Text variant="bodyStrong" color="#191919" style={{ fontWeight: '700' }}>카카오로 시작하기</Text>}
-            </Pressable>
-          )}
-          <Button variant="secondary" label="이메일로 시작하기" onPress={() => setShowEmail(true)} />
-        </>
-      )}>
-      <View style={s.hero}><Character type="normal" size={showEmail ? 120 : 200} /></View>
-      <Text variant="title1">{showEmail ? (mode === 'signIn' ? '이메일로 로그인' : '이메일로 가입') : '두피를 찍고,\n달라진 걸 확인해요'}</Text>
-      <Text>
-        {showEmail ? '사진과 결과는 내 계정에만 저장돼요.' : '샴푸나 습관을 바꾼 뒤 무엇이 달라졌는지 보여드려요.'}
-      </Text>
-      {showEmail && (
-        <>
-          <TextInput style={s.input} placeholderTextColor={color.text.tertiary} placeholder="name@example.com" autoCapitalize="none" keyboardType="email-address"
-            value={email} onChangeText={setEmail} accessibilityLabel="이메일" />
-          <TextInput style={s.input} placeholderTextColor={color.text.tertiary} placeholder="비밀번호 6자 이상" secureTextEntry value={password}
-            onChangeText={setPassword} accessibilityLabel="비밀번호" />
-        </>
-      )}
-      {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
-      {info && <Text variant="caption" color={color.text.accent}>{info}</Text>}
-      {!showEmail && <Text variant="micro" color={color.text.tertiary}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>}
-    </Screen>
+    <Stage top={<TopBar onBack={KAKAO_ENABLED ? () => { setShowEmail(false); setError(null); } : null} />} footer={
+      <>
+        <Button label={mode === 'signIn' ? '로그인' : '가입하기'} onPress={submit} disabled={!valid} loading={busy} />
+        <TextButton label={mode === 'signIn' ? '이메일로 가입하기' : '이미 계정이 있어요'} onPress={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')} />
+      </>
+    }>
+      <Title sub="사진과 결과는 내 계정에만 저장돼요.">{mode === 'signIn' ? '이메일로 로그인' : '이메일로 가입'}</Title>
+      <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
+        <Room height={170} floor={44} char={<Doppel width={150} blank expr={password ? 'calm' : 'hello'} shadow={0.36} />} />
+        <TextInput style={s.input} placeholderTextColor={color.text.tertiary} placeholder="name@example.com" autoCapitalize="none" keyboardType="email-address"
+          value={email} onChangeText={setEmail} accessibilityLabel="이메일" />
+        <TextInput style={s.input} placeholderTextColor={color.text.tertiary} placeholder="비밀번호 6자 이상" secureTextEntry value={password}
+          onChangeText={setPassword} accessibilityLabel="비밀번호" />
+        {error && <Text variant="caption" color={color.text.danger}>{error}</Text>}
+        {info && <Text variant="caption" color={color.text.accent}>{info}</Text>}
+      </View>
+    </Stage>
   );
 }
 
 const s = StyleSheet.create({
-  // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
-  stage: { flex: 1, backgroundColor: color.bg.canvas },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  crowd: { width: 240, height: 160, marginBottom: space.sm },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   logo: { fontFamily: fonts.logo, fontSize: 52, lineHeight: 60, letterSpacing: -1, color: palette.ink },
-  logoDot: { position: 'absolute', width: 11, height: 11, borderRadius: 6, backgroundColor: palette.violet, top: 9, left: 99 },
-  line: { fontSize: 18, lineHeight: 26, fontWeight: '500', color: palette.ink, textAlign: 'center' },
-  actions: { paddingHorizontal: space.lg, gap: space.sm },
-  hero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
+  logoDot: { position: 'absolute', alignSelf: 'center', width: 10, height: 10, borderRadius: 5, backgroundColor: palette.violet, top: 10, transform: [{ translateX: 0.5 }] },
+  // 카카오 로그인 버튼 가이드 색 (브랜드 규정)
   kakao: { height: 54, borderRadius: radius.full, backgroundColor: '#FEE500', alignItems: 'center', justifyContent: 'center' },
-  input: { ...type.body, height: 52, borderWidth: 1, borderColor: color.border.default, borderRadius: radius.md, paddingHorizontal: space.md, color: color.text.primary },
+  input: { ...type.body, height: 52, backgroundColor: '#FFFFFF', borderRadius: radius.md, boxShadow: soft.shadow, paddingHorizontal: space.md, color: color.text.primary },
 });

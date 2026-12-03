@@ -1,33 +1,36 @@
 import { router, useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MULTI_SPOT } from '@/capture/spots';
 import { openCapture } from '@/capture/openCapture';
-import { LivelyCharacter } from '@/components/Art';
+import { Doppel } from '@/components/Doppel';
 import { ChangeCard } from '@/components/home/ChangeCard';
-import { HomeHero } from '@/components/home/HomeHero';
+import { DoppelCard } from '@/components/home/DoppelCard';
 import { MonthCard } from '@/components/home/MonthCard';
 import { MonthlyChangeCard } from '@/components/home/MonthlyChangeCard';
-import { SymptomCard } from '@/components/home/SymptomCard';
-import { Button, Screen, Text } from '@/components/ui';
+import { ReminderRow } from '@/components/home/ReminderRow';
+import { SymptomSummaryCard } from '@/components/home/SymptomSummary';
+import { Room, Stage, useStageWidth } from '@/components/onboarding/kit';
+import { Button, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { useCatalogVersion } from '@/data/catalog';
 import { chartSymptom } from '@/domain/detail';
-import { displayDegrees, symptomChanges } from '@/domain/symptoms';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { displayDegrees, isSevere, symptomChanges } from '@/domain/symptoms';
+import { useSession } from '@/state/session';
+import { palette, soft, space } from '@/theme/tokens';
 
 /**
- * 홈 = 지금 상태 + 월별 변화 (Figma 19번 H1, 2026-11-29. 측정 기준 = 한 달):
- * 보라 구간(유형·오늘 한 줄·캐릭터) → 오늘 두피(증상 막대·지난번 대비 ±) → 쓰는 제품(그림)
- * → 월별 변화(한 달 평균 꺾은선) → 한 달 달력(바꾼 기간·이번 주/달 횟수). 단계 안내는 상세 탭으로 옮김.
- * 순서는 11/29 피드백으로 시안에서 바꿈 (쓰는 제품을 위로, 달력을 맨 아래로).
+ * 홈 = 내 두플갱어 + 지금 상태 + 월별 변화 (Figma 26번 16, 12/3).
+ * 유형 장면 카드 → 증상 요약(하나 크게 + 나머지 작게, 지난번 대비 개선·악화) → 쓰는 제품 → 촬영 알림 → 월별 변화 → 한 달 달력.
  */
 export default function Home() {
   const [list, setList] = useState<Observation[] | null>(null);
   const [exps, setExps] = useState<Experiment[]>([]);
   useCatalogVersion();
+  const { profile } = useSession();
+  const insets = useSafeAreaInsets();
+  const width = useStageWidth();
 
   useFocusEffect(
     useCallback(() => {
@@ -38,28 +41,26 @@ export default function Home() {
 
   const done = (list ?? []).filter((o) => o.status === 'done' && o.result);
   const latest = done[0] ?? null;
-  const hasLatest = latest != null;
-
-  // 보라 구간 위에서는 상태 표시줄 글자를 흰색으로
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasLatest) return;
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, [hasLatest]),
-  );
+  const name = profile?.nickname?.trim();
+  const title = <Text style={s.title}>{name || '내 두플갱어'}</Text>;
 
   if (list && !latest) {
     return (
-      <Screen>
-        <View style={s.firstHero}><LivelyCharacter type="normal" size={200} /></View>
-        <Text variant="title1">{'내 두피,\n처음 찍어볼까요?'}</Text>
-        <Text>{MULTI_SPOT ? '두피 상태는 자리마다 달라요.\n정수리부터 뒤통수까지 다섯 곳을 살펴서 두피 전체를 점검해 드릴게요.' : '현미경으로 정수리 한 곳만 찍으면 돼요.\n1분이면 끝나요.'}</Text>
-        <Button label="두피 찍기" icon="camera" onPress={openCapture} />
-      </Screen>
+      <Stage top={<View style={{ paddingTop: space.lg, paddingBottom: space.sm }}>{title}</View>} footer={
+        <>
+          <Text variant="label" color={soft.sub} style={{ textAlign: 'center', marginBottom: space.sm }}>준비물  USB 두피 현미경 · 1분</Text>
+          <Button label="첫 촬영 하기" onPress={openCapture} />
+        </>
+      }>
+        <Room style={{ marginHorizontal: 32, flexGrow: 1, minHeight: 260, maxHeight: 400, boxShadow: soft.deepShadow }} floor={84} char={<Doppel width={224} blank expr="calm" shadow={0.36} />} />
+        <View style={{ alignItems: 'center', gap: 4, paddingVertical: space.xl }}>
+          <Text variant="title2" style={{ letterSpacing: -0.8 }}>아직 머리카락이 없어요</Text>
+          <Text color={soft.sub}>두피를 찍으면 유형에 맞는 색으로 나요.</Text>
+        </View>
+      </Stage>
     );
   }
-  if (!latest) return <Screen><View /></Screen>;
+  if (!latest) return <View style={{ flex: 1, backgroundColor: soft.page }} />;
 
   const type = latest.result?.scalp_type ?? 'normal';
   const deg = displayDegrees(latest.result);
@@ -69,11 +70,13 @@ export default function Home() {
   const running = exps.find((e) => e.status === 'running') ?? null;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.bg.subtle }} contentContainerStyle={{ paddingBottom: space.xl }}>
-      <HomeHero type={type} deg={deg} />
+    <ScrollView style={{ flex: 1, backgroundColor: soft.page }} contentContainerStyle={{ paddingTop: insets.top + space.lg, paddingBottom: space.xl, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+      {title}
       <View style={s.body}>
-        <SymptomCard deg={deg} changes={changes} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
+        <DoppelCard greasy={isSevere(deg.oil)} type={type} width={width - space.lg * 2} />
+        <SymptomSummaryCard deg={deg} changes={changes} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
         <ChangeCard running={running} />
+        <ReminderRow />
         <MonthlyChangeCard observations={done} symptom={chartSymptom(deg, type)} />
         <MonthCard observations={list ?? []} experiments={exps} />
       </View>
@@ -82,6 +85,6 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  firstHero: { alignItems: 'center', backgroundColor: palette.lavender, borderRadius: radius.xl, paddingTop: space.lg, marginTop: space.md, overflow: 'hidden' },
-  body: { paddingHorizontal: space.lg, paddingTop: 16, gap: 14 },
+  title: { fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.8, color: palette.ink, paddingHorizontal: 28 },
+  body: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: 16 },
 });

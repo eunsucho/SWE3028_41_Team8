@@ -17,6 +17,22 @@ export const palette = {
   skyText: '#2B7FB0',
 } as const;
 
+/** 온보딩·홈의 연한 색 (Figma 26번, 12/3). 방 = 두플갱어가 있는 라벤더 공간 */
+export const soft = {
+  page: '#F4F3F7',
+  sub: '#6E6A78',
+  hair: '#ECEAF1',
+  violet: '#6A4DE4',
+  room: ['#CFC4FA', '#DDD5FC'],
+  floor: '#BDAFF4',
+  stage: ['#D3C9FB', '#E4DDFD'],
+  stageFloor: '#C3B6F5',
+  wash: ['#F6F3FF', '#DFD7FC'],
+  washFloor: '#CFC4F8',
+  shadow: '0px 10px 26px rgba(43,32,80,0.10), 0px 1px 3px rgba(43,32,80,0.06)',
+  deepShadow: '0px 16px 36px rgba(58,42,128,0.20)',
+} as const;
+
 export const color = {
   bg: {
     canvas: '#FFFFFF',

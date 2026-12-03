@@ -1,24 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { LivelyCharacter } from '@/components/Art';
-import { Icon } from '@/components/Icon';
-import { StepDots } from '@/components/onboarding/StepDots';
+import { Doppel, type Expression } from '@/components/Doppel';
+import { HAIR_OF } from '@/components/doppel/shapes';
+import { Bubble, GUTTER, Stage, TextButton, Title, TopBar, useStageWidth } from '@/components/onboarding/kit';
+import { WASH_BG, WashGame } from '@/components/onboarding/WashGame';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
 import { allProducts, concernByKey, ingredient, STEP_KEYS, useCatalogVersion, type StepKey } from '@/data/catalog';
 import { CONCERN_VERDICT_TITLE, concernMatch, STAR_CONCERN, type ConcernVerdict } from '@/domain/firstTrial';
 import { isNoticeable, symptomDegrees } from '@/domain/symptoms';
+import { goHome } from '@/state/firstCapture';
 import { useSession } from '@/state/session';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { palette, soft, space } from '@/theme/tokens';
 
-const BG: Record<ConcernVerdict, string> = {
-  good: palette.lavender, clear: palette.lavender, missing: color.bg.subtle, irritant: palette.pinkSubtle, none: color.bg.subtle,
-};
-const INK: Record<ConcernVerdict, string> = {
-  good: palette.violet, clear: palette.violet, missing: color.text.secondary, irritant: palette.rose, none: color.text.secondary,
-};
+const FACE: Record<ConcernVerdict, Expression> = { good: 'wink', clear: 'joy', missing: 'worry', irritant: 'worry', none: 'hello' };
 
 /** 성분으로 판정하지 않는 고민(냄새·통증·가늘어짐 등)일 때 안내 */
 const FALLBACK_TEXT: Record<string, string> = {
@@ -28,31 +25,25 @@ const FALLBACK_TEXT: Record<string, string> = {
   record: '고민이 없다면 지금 샴푸로 기록부터 쌓아 봐요.',
 };
 
-function Reason({ k, kind }: { k: string; kind: 'help' | 'strong' | 'weak' }) {
-  const ing = ingredient(k);
-  const good = kind === 'help';
-  const sub = kind === 'help' ? `${ing?.short ?? ''}, 내 고민에 도움돼요` : kind === 'weak' ? `${ing?.short ?? ''}, 참고만 해 주세요` : ing?.short ?? '';
+function Row({ name, effect, tone }: { name: string; effect: string; tone?: string }) {
   return (
-    <View style={s.reason}>
-      <View style={[s.mark, { backgroundColor: good ? palette.lavender : palette.pinkSubtle }]}>
-        {good ? <Icon name="check" size={14} color={palette.violet} /> : <Text variant="label" color={palette.rose} style={{ fontWeight: '800' }}>!</Text>}
-      </View>
-      <View style={{ flex: 1, gap: 1 }}>
-        <Text variant="bodyStrong">{ing?.name ?? k}</Text>
-        <Text variant="caption">{sub}</Text>
-      </View>
+    <View style={s.row}>
+      <Text variant="bodyStrong" style={{ fontSize: 16, flexShrink: 0 }}>{name}</Text>
+      <Text variant="body" color={tone ?? soft.sub} style={{ flex: 1, textAlign: 'right' }}>{effect}</Text>
     </View>
   );
 }
 
 /**
- * 첫 체험 4단계 W4: 고른 고민 기준으로 본 지금 샴푸의 성분 궁합 (Figma 16번 첫 체험 v3, ADR 0013 개정).
+ * 머리 감기기 → 고른 고민 기준으로 본 지금 샴푸의 성분 궁합 (Figma 26번 15-1~15-3, ADR 0013 개정).
  * 판정은 concernMatch(성분 사전 v0.3): 잘 맞아요 · 맞는 성분이 없어요 · 자극이 될 수 있어요 · 걸리는 자극 성분은 없어요 · 판단하지 않아요.
  */
 export default function Match() {
   useCatalogVersion();
   const { name } = useLocalSearchParams<{ name: string }>();
   const { profile } = useSession();
+  const width = useStageWidth();
+  const [washed, setWashed] = useState(false);
   const [latest, setLatest] = useState<Observation | null | undefined>(undefined);
 
   useEffect(() => {
@@ -76,92 +67,65 @@ export default function Match() {
     if (verdict) backend.track('shampoo_match', { verdict, concern: concernKey, helpful: helpfulN, caution: cautionN });
   }, [verdict, concernKey, helpfulN, cautionN]);
 
-  if (latest === undefined || !product || !m || !concern) {
-    return <Screen><Text color={color.text.secondary}>{latest === undefined ? '살펴보는 중…' : '샴푸 정보를 찾지 못했어요.'}</Text></Screen>;
+  if (latest === undefined) return <View style={{ flex: 1, backgroundColor: soft.wash[0] }} />;
+  if (!product || !m || !concern) {
+    return <Screen footer={<Button label="다시 찾기" onPress={() => router.replace('/onboarding/shampoo')} />}><View style={{ height: space.xxxl }} /><Text variant="title2">샴푸 정보를 찾지 못했어요</Text></Screen>;
   }
 
   const startSame = () => router.replace({ pathname: '/experiments/new', params: { type: 'shampoo', title: product.name } });
-  const seeIngredients = () => router.replace('/shampoos');
-  const shortName = product.name.replace(product.brand, '').trim() || product.name;
+  const seeIngredients = () => router.push('/shampoos');
   const fallback = concern.fallback && (STEP_KEYS as string[]).includes(concern.fallback) ? (concern.fallback as StepKey) : null;
   const goodish = m.verdict === 'good' || m.verdict === 'clear';
 
-  const footer = goodish ? (
-    <>
-      <Button label="이 샴푸로 기록 시작하기" onPress={startSame} />
-      <Button variant="ghost" label="내 고민에 도움되는 성분 더 보기" onPress={seeIngredients} />
-    </>
-  ) : m.verdict === 'none' ? (
-    <>
-      <Button label="지금 샴푸로 기록 시작하기" onPress={startSame} />
-      {fallback && <Button variant="ghost" label="다른 방법 보기" onPress={() => router.push(`/step/${fallback}`)} />}
-    </>
-  ) : (
-    <>
-      <Button label="도움 성분 든 샴푸 보기" onPress={seeIngredients} />
-      <Button variant="ghost" label="지금 샴푸로 기록 시작하기" onPress={startSame} />
-    </>
-  );
+  const nameOf = (k: string) => ingredient(k)?.name ?? k;
+  const weak = m.weak.filter((k) => !m.irritants.includes(k));
+  const caution = [...new Set([...m.irritants, ...m.weak])];
+  const inBubbles = [...m.helpful, ...caution].slice(0, 4).map(nameOf);
 
+  // 성분으로 판단하지 않는 고민이면 감기기를 건너뛴다 (거품 속에서 보여 줄 성분이 없다)
+  if (!washed && m.verdict !== 'none') return <WashGame type={type} names={inBubbles} onDone={() => setWashed(true)} />;
+
+  const wanted = m.verdict === 'missing' ? concern.ingredients.filter((i) => i.role === 'help').slice(0, 3).map((i) => i.key) : [];
+  const hair = HAIR_OF[type];
+  const hero = m.helpful.slice(0, 2).map(nameOf);
   return (
-    <Screen footer={footer}>
-      <View style={[s.hero, { backgroundColor: BG[m.verdict] }]}>
-        <View style={s.top}>
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} accessibilityRole="button" accessibilityLabel="뒤로가기" style={s.back}>
-            <Icon name="chevron-left" />
-          </Pressable>
-          <StepDots step={4} tint={INK[m.verdict]} />
-        </View>
-
-        <View style={s.pair}>
-          <View style={s.tile}>
-            <Text variant="micro" color={color.text.secondary} numberOfLines={1}>{product.brand}</Text>
-            <Text variant="caption" style={{ fontWeight: '700', textAlign: 'center' }} numberOfLines={3}>{shortName}</Text>
-          </View>
-          <Text style={[s.times, { color: INK[m.verdict] }]}>×</Text>
-          <View style={[s.tile, { justifyContent: 'flex-end', paddingBottom: 0 }]}>
-            <View style={{ marginBottom: -18 }}><LivelyCharacter type={type} size={100} /></View>
-          </View>
-        </View>
-
-        <Text style={s.verdict}>{CONCERN_VERDICT_TITLE[m.verdict]}</Text>
-        <Text variant="caption" color={INK[m.verdict]} style={{ fontWeight: '600', textAlign: 'center' }}>{`내 고민 '${concern.label}'에 맞춰 성분을 봤어요`}</Text>
-        {m.verdict !== 'none' && (
-          <View style={s.counts}>
-            <View style={s.count}><Text variant="caption">도움 성분</Text><Text variant="bodyStrong" color={palette.violet}>{` ${helpfulN}`}</Text></View>
-            <View style={s.count}><Text variant="caption">주의 성분</Text><Text variant="bodyStrong" color={palette.rose}>{` ${cautionN}`}</Text></View>
-          </View>
-        )}
+    <Stage scroll={false} background={WASH_BG} top={<TopBar step={3} />}>
+      <Title size={28} sub={`고민 '${concern.label}' 기준`}>{CONCERN_VERDICT_TITLE[m.verdict]}</Title>
+      <View style={s.scene}>
+        {goodish && <View style={{ position: 'absolute', left: width * 0.04, top: 0 }}><Bubble size={hero[0] ? 98 : 56}>{hero[0] && <Text variant="caption" style={s.ing}>{hero[0]}</Text>}</Bubble></View>}
+        {goodish && <View style={{ position: 'absolute', right: width * 0.05, top: -4 }}><Bubble size={hero[1] ? 92 : 40}>{hero[1] && <Text variant="caption" style={s.ing}>{hero[1]}</Text>}</Bubble></View>}
+        <Doppel width={Math.min(width * 0.58, 220)} expr={FACE[m.verdict]} hair={goodish ? 'lean' : hair.style} colors={hair.colors} hop={1} shadow={0.28} />
       </View>
-
-      <View style={s.section}>
-        {m.helpful.map((k) => <Reason key={`h-${k}`} k={k} kind="help" />)}
-        {m.irritants.map((k) => <Reason key={`s-${k}`} k={k} kind="strong" />)}
-        {m.weak.filter((k) => !m.irritants.includes(k)).map((k) => <Reason key={`w-${k}`} k={k} kind="weak" />)}
-        {m.verdict === 'none' && (
-          <Text>{`이 고민은 샴푸 성분만으로는 알 수 없어요. ${FALLBACK_TEXT[concern.fallback ?? 'record'] ?? ''}`}</Text>
-        )}
-        {m.verdict !== 'none' && !m.helpful.length && !cautionN && (
-          <Text>이 고민에 도움 되는 성분도, 주의할 성분도 없어요.</Text>
-        )}
-        <Text variant="caption" color={color.text.tertiary} style={{ marginTop: space.xs }}>회원님의 두피 유형과 제품의 성분으로만 본 궁합이에요.</Text>
+      <View style={s.sheet}>
+        <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: space.md }} showsVerticalScrollIndicator={false}>
+          {m.verdict === 'none' && <Text style={{ lineHeight: 24 }}>{`이 고민은 샴푸 성분만으로는 알 수 없어요. ${FALLBACK_TEXT[concern.fallback ?? 'record'] ?? ''}`}</Text>}
+          {m.helpful.map((k) => <Row key={k} name={nameOf(k)} effect={ingredient(k)?.short ?? ''} />)}
+          {wanted.length > 0 && <Text variant="bodyStrong" style={{ fontSize: 16.5, marginBottom: 2 }}>이런 성분이 든 샴푸를 찾아보세요</Text>}
+          {wanted.map((k) => <Row key={k} name={nameOf(k)} effect={ingredient(k)?.short ?? ''} />)}
+          {m.irritants.map((k) => <Row key={k} name={nameOf(k)} effect={ingredient(k)?.short ?? '주의 성분'} tone={palette.rose} />)}
+          {goodish && !caution.length && <Row name="주의 성분" effect="없어요" />}
+          {m.verdict !== 'none' && (
+            <Text variant="caption" color={soft.sub}>
+              {weak.length ? `참고로 ${weak.map(nameOf).join(', ')}도 들어 있어요.
+성분으로만 본 궁합이에요.` : '성분으로만 본 궁합이에요.'}
+            </Text>
+          )}
+        </ScrollView>
+        <View style={{ paddingTop: space.xs }}>
+          <Button label={goodish ? '이 샴푸로 기록 시작하기' : '지금 샴푸로 기록 시작하기'} onPress={startSame} />
+          {goodish ? <TextButton label="기록은 나중에" onPress={goHome} />
+            : m.verdict === 'none' ? (fallback ? <TextButton label="다른 방법 보기" onPress={() => router.push(`/step/${fallback}`)} /> : <TextButton label="기록은 나중에" onPress={goHome} />)
+              : <TextButton label="도움되는 성분 더 보기" onPress={seeIngredients} />}
+        </View>
       </View>
-    </Screen>
+    </Stage>
   );
 }
 
 const s = StyleSheet.create({
-  hero: { marginHorizontal: -space.lg, paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm, alignItems: 'center',
-    borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
-  top: { alignSelf: 'stretch', height: 44, justifyContent: 'center' },
-  back: { position: 'absolute', left: 0, zIndex: 1 },
-  pair: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
-  tile: { width: 108, height: 108, borderRadius: radius.lg, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: space.xs, gap: 2, overflow: 'hidden' },
-  times: { fontSize: 28, fontWeight: '300' },
-  verdict: { fontSize: 28, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5, color: color.text.primary, textAlign: 'center', marginTop: space.xs },
-  counts: { flexDirection: 'row', gap: space.xs, alignSelf: 'stretch' },
-  count: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 40, borderRadius: radius.full, backgroundColor: '#FFFFFF' },
-  section: { gap: space.sm, marginTop: space.sm },
-  reason: { flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingVertical: space.xs },
-  mark: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  scene: { flex: 1, minHeight: 170, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 26 },
+  // 화면 아래 끝까지 흰 면으로 (Stage의 아래 여백만큼 내려 채운다)
+  sheet: { maxHeight: '56%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 34, borderTopRightRadius: 34, paddingHorizontal: GUTTER + 4, paddingTop: 28, paddingBottom: 60, marginBottom: -80 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  ing: { fontWeight: '700', textAlign: 'center', paddingHorizontal: 10, lineHeight: 18 },
 });
