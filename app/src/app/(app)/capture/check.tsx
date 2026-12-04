@@ -44,7 +44,10 @@ export default function Check() {
         if (r.scalp) onward(false);
         else setNotScalp(true);
       },
-      () => onward(false), // 판정을 못 해도 막지 않는다
+      (e) => { // 판정을 못 해도 막지 않는다. 통과와 구분되게 남긴다
+        backend.track('scalp_precheck_error', { message: String(e).slice(0, 120) });
+        onward(false);
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uri]);

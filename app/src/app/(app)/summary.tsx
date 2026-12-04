@@ -7,11 +7,12 @@ import { ScalpImage } from '@/components/ScalpImage';
 import { Button, MedicalNote, NavBar, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type ExperimentDetail, type Observation } from '@/data';
 import { formatShortDate, isOpenEnded, parseLocalDate, summarizeExperiment } from '@/domain/experiment';
+import { alignSpots } from '@/domain/spots';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { recommendFor, useCatalogVersion } from '@/data/catalog';
 import { SYMPTOM, symptomDegrees, symptomHeadline, symptomScore, todayHeadline } from '@/domain/symptoms';
 import { MEDICAL_NOTE } from '@/domain/wording';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { color, radius, space } from '@/theme/tokens';
 
 type Tried = { exp: Experiment; line: string };
 
@@ -49,7 +50,8 @@ export default function Summary() {
   const focus = recommendFor(type).focus;
   const today = todayHeadline(symptomDegrees(last.result));
   const range = `${formatShortDate(new Date(first.created_at))} ~ ${formatShortDate(new Date(last.created_at))}`;
-  const pick = done.length > 10 ? done.filter((_, i) => i % Math.ceil(done.length / 10) === 0 || i === done.length - 1) : done;
+  const line = alignSpots(done);
+  const pick = line.length > 10 ? line.filter((_, i) => i % Math.ceil(line.length / 10) === 0 || i === line.length - 1) : line;
 
   const text = [
     '두피 기록 요약 (두피로그)',
@@ -75,7 +77,7 @@ export default function Summary() {
           <View key={t.exp.id} style={{ gap: 2 }}>
             <Text variant="caption" color={color.text.secondary}>{isOpenEnded(t.exp.end_at) ? `${formatShortDate(parseLocalDate(t.exp.start_at))}부터 쓰는 중` : `${formatShortDate(parseLocalDate(t.exp.start_at))}~${formatShortDate(parseLocalDate(t.exp.end_at))}`}</Text>
             <Text variant="bodyStrong">{t.exp.product_name || t.exp.title}</Text>
-            <Text variant="caption" color={palette.rose}>{t.line}</Text>
+            <Text variant="caption">{t.line}</Text>
           </View>
         ))}
         <View style={s.hr} />

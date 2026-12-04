@@ -1,7 +1,7 @@
 import { useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Image, Linking, StyleSheet, View } from 'react-native';
+import { Animated, AppState, Image, Linking, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { useUsbDevices } from '@/capture/usbCamera';
@@ -58,8 +58,13 @@ export function ConnectStep({ step, cta, onReady, onPhoto, onBack }: {
   step?: number; cta: string; onReady: () => void; onPhoto: () => void; onBack: () => void;
 }) {
   const connected = useUsbDevices().length > 0;
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [help, setHelp] = useState(false);
+  // 설정에서 카메라를 켜고 돌아오면 바로 알아본다
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (v) => { if (v === 'active') getPermission().catch(() => {}); });
+    return () => sub.remove();
+  }, [getPermission]);
   const was = useRef(connected);
   useEffect(() => {
     if (connected && !was.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});

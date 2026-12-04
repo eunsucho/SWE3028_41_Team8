@@ -20,7 +20,7 @@ const ITEMS: { key: Key; label: string; required: boolean }[] = [
 ];
 
 export default function ConsentScreen() {
-  const { session, profile, refreshProfile } = useSession();
+  const { session, profile, profileFailed, refreshProfile } = useSession();
   // 선택 항목은 기본 해제 (미리 체크하지 않음)
   const [state, setState] = useState<Record<Key, boolean>>({ terms: false, privacy: false, sensitive_image: false, non_medical: false, push: false });
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ export default function ConsentScreen() {
   const [error, setError] = useState<string | null>(null);
   if (!session) return <Redirect href="/login" />;
   // 이미 동의한 사람이 (로그인 직후 등) 잘못 들어오면 바로 홈으로
-  if (!agreed && hasRequiredConsent(profile)) return <Redirect href="/" />;
+  if (!agreed && (hasRequiredConsent(profile) || (!profile && profileFailed))) return <Redirect href="/" />;
 
   const all = ITEMS.every((i) => state[i.key]);
   const requiredOk = ITEMS.filter((i) => i.required).every((i) => state[i.key]);

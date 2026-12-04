@@ -19,16 +19,20 @@ export type Measurement = {
   id: string;
   at: string;
   spots: Partial<Record<SpotKey, Observation>>;
+  /** 같은 촬영에서 분석이 안 끝났거나 실패한 자리의 기록 id (지울 때 함께 지운다) */
+  rest: string[];
 };
 
-const siteOf = (o: Observation): SpotKey => (SPOT_ORDER.includes(o.site as SpotKey) ? (o.site as SpotKey) : 'crown');
+export const siteOf = (o: Observation): SpotKey => (SPOT_ORDER.includes(o.site as SpotKey) ? (o.site as SpotKey) : 'crown');
+
+const analyzed = (o: Observation) => o.status === 'done' && Boolean(o.result);
 
 /**
  * 완료 기록 → 측정 (최근 순). 서로 다른 자리를 30분 안에 찍었으면 한 측정.
- * 같은 자리를 또 찍었거나 30분이 지나면 새 측정. 지금은 정수리만 저장하므로 기록 하나 = 측정 하나.
+ * 같은 자리를 또 찍었거나 30분이 지나면 새 측정. 간편 촬영은 기록 하나 = 측정 하나.
  */
-export function groupMeasurements(observations: Observation[]): Measurement[] {
-  const done = observations.filter((o) => o.status === 'done' && o.result).sort((a, b) => a.created_at.localeCompare(b.created_at));
+export function groupMeasurements(observations: Observation[], keep: (o: Observation) => boolean = analyzed): Measurement[] {
+  const done = observations.filter(keep).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const out: { start: number; spots: Partial<Record<SpotKey, Observation>> }[] = [];
   for (const o of done) {
     const t = new Date(o.created_at).getTime();
@@ -37,10 +41,11 @@ export function groupMeasurements(observations: Observation[]): Measurement[] {
     if (cur && !cur.spots[site] && t - cur.start <= MEASUREMENT_WINDOW_MIN * 60_000) cur.spots[site] = o;
     else out.push({ start: t, spots: { [site]: o } });
   }
-  return out.reverse().map(({ spots }) => {
+  const others = observations.filter((o) => !keep(o));
+  return out.reverse().map(({ start, spots }) => {
     const main = spots.crown ?? SPOT_ORDER.map((k) => spots[k]).find(Boolean)!;
     const first = SPOT_ORDER.map((k) => spots[k]).filter((o): o is Observation => Boolean(o)).sort((a, b) => a.created_at.localeCompare(b.created_at))[0];
-    return { id: main.id, at: first.created_at, spots };
+    return { id: main.id, at: first.created_at, spots, rest: others.filter((o) => !spots[siteOf(o)] && Math.abs(new Date(o.created_at).getTime() - start) <= MEASUREMENT_WINDOW_MIN * 60_000).map((o) => o.id) };
   });
 }
 
@@ -54,7 +59,7 @@ export function spotLevel(o: Observation | undefined): number | null {
   return o ? worstLevel(symptomDegrees(o.result)) : null;
 }
 
-/** 측정 전체에서 가장 높은 단계 (단계 카드 색칠) */
+/** 측정 전체에서 가장 높은 단계. 병원을 권할지 정할 때는 종합이 아니라 가장 심한 한 곳을 본다 */
 export function measurementLevel(m: Measurement): number | null {
   const lv = SPOT_ORDER.map((k) => spotLevel(m.spots[k])).filter((v): v is number => v != null);
   return lv.length ? Math.max(...lv) : null;

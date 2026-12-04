@@ -5,13 +5,14 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { loadCatalog } from '@/data/catalogLoader';
 import { openCapture } from '@/capture/openCapture';
+import { RetryScreen } from '@/components/RetryScreen';
 import { isShootReminder, syncReminders } from '@/notifications/reminders';
 import { hasRequiredConsent, useSession } from '@/state/session';
 import { color } from '@/theme/tokens';
 
 /** 로그인과 필수 동의를 마쳐야 들어올 수 있는 영역 */
 export default function AppLayout() {
-  const { loading, session, profile } = useSession();
+  const { loading, session, profile, profileFailed, refreshProfile } = useSession();
   const ready = !loading && Boolean(session) && hasRequiredConsent(profile);
 
   // 성분·제품·유형별 추천을 Supabase에서 (실패하면 앱 예비본)
@@ -43,6 +44,7 @@ export default function AppLayout() {
     );
   }
   if (!session) return <Redirect href="/login" />;
+  if (!profile && profileFailed) return <RetryScreen onRetry={refreshProfile} />;
   if (!hasRequiredConsent(profile)) return <Redirect href="/consent" />;
   return <Stack screenOptions={{ headerShown: false }} />;
 }

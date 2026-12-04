@@ -1,4 +1,5 @@
 import type { AnalysisResult, Change } from '@/domain/items';
+import type { SpotKey } from '@/capture/spots';
 import type { CatalogRows } from './catalog';
 
 export type ObservationStatus = 'uploaded' | 'processing' | 'done' | 'error';
@@ -20,8 +21,10 @@ export type Observation = {
   prev_observation_id: string | null;
   changes: Partial<Record<string, Change>>;
   condition_match: boolean | null;
-  /** 찍은 자리 (DB 기본값 'crown'). 지금은 정수리만 저장한다 (capture/spots.ts) */
+  /** 찍은 자리 (DB 기본값 'crown') */
   site?: string | null;
+  /** 정밀 촬영이면 자리별 기록. DB에는 없고 domain/spots가 묶을 때 채운다 (이때 result는 종합) */
+  spots?: Partial<Record<SpotKey, Observation>>;
 };
 
 export type Session = { userId: string; email: string | null; accessToken: string };
@@ -43,6 +46,8 @@ export type Profile = {
 
 export type NewObservation = {
   imageUri: string;
+  /** 찍은 자리. 없으면 정수리 */
+  site?: SpotKey;
   washedHoursAgo: number;
   tags: string[];
   /** 넣지 않으면 오늘이 기간 안에 드는 진행 중 해보기에 자동으로 들어간다. null이면 어디에도 안 넣는다 */
@@ -106,7 +111,10 @@ export interface Backend {
   /** 분석을 다시 한다. keepAnyway = 두피가 아니라고 나온 사진을 그대로 분석 ("이 사진으로 계속") */
   retryAnalysis(id: string, opts?: { keepAnyway?: boolean }): Promise<void>;
   getObservation(id: string): Promise<Observation | null>;
+  /** 촬영마다 하나 (정밀 촬영은 종합 결과). 최근 순 */
   listObservations(limit?: number): Promise<Observation[]>;
+  /** 자리마다 한 행 그대로 (상세·영수증·분석 화면). limit = 촬영 수 */
+  listSpotRecords(limit?: number): Promise<Observation[]>;
   subscribeObservation(id: string, cb: (o: Observation) => void): () => void;
   /** 화면에 띄울 수 있는 이미지 주소 (비공개 버킷은 서명된 URL) */
   imageUrl(path: string): Promise<string | null>;

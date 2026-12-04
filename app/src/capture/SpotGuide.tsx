@@ -29,16 +29,16 @@ function Check({ size = 20 }: { size?: number }) {
   return <View style={[st.check, { width: size, height: size, borderRadius: size / 2 }]}><Icon name="check" size={size * 0.66} color="#FFFFFF" /></View>;
 }
 
-/** 다섯 자리 줄: 찍은 자리 ✓ · 지금 찍을 자리 검은 테두리 · 남은 자리 흐리게 */
-export function SpotStrip({ current }: { current: number }) {
+/** 자리 줄: 끝난 자리 ✓ · 지금 자리 검은 테두리 · 남은 자리 흐리게. 분석 화면에서는 찍은 자리만 */
+export function SpotStrip({ current, spots = SPOTS, analyzing = false }: { current: number; spots?: typeof SPOTS; analyzing?: boolean }) {
   const size = Math.min(56, Math.floor((useStageWidth() - GUTTER * 2 - 32) / SPOTS.length));
   return (
-    <View style={st.strip}>
-      {SPOTS.map((s, i) => {
+    <View style={[st.strip, spots.length < 5 && { justifyContent: 'center', gap: 12 }]}>
+      {spots.map((s, i) => {
         const done = i < current;
         const now = i === current;
         return (
-          <View key={s.key} style={{ alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`${s.name}, ${done ? '찍었어요' : now ? '지금 찍을 자리' : '남은 자리'}`}>
+          <View key={s.key} style={{ alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`${s.name}, ${analyzing ? (done ? '분석 끝' : now ? '분석 중' : '기다리는 중') : done ? '찍었어요' : now ? '지금 찍을 자리' : '남은 자리'}`}>
             <View style={[st.ring, now && { borderColor: palette.ink }]}>
               <View style={!done && !now && { opacity: 0.45 }}><Head spot={s.key} size={size - 8} radius={15} /></View>
               {done && <View style={st.corner}><Check /></View>}

@@ -54,13 +54,13 @@ const wave = (x: Animated.Value, times: number, ms: number) => Animated.sequence
 );
 
 /** 종이 머리글: 한마디 + 점수 */
-function Head({ row, value, done, k }: { row: ReceiptRow | null; value: number; done: boolean; k: number }) {
+function Head({ row, value, done, k, title }: { row: ReceiptRow | null; value: number; done: boolean; k: number; title: string }) {
   const [pop] = useState(() => new Animated.Value(done ? 1 : 0));
   useEffect(() => {
     if (done) Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }).start();
   }, [done, pop]);
   const line = { fontSize: 20.5 * k, lineHeight: 30 * k };
-  if (!row) return <View style={[s.head, { top: 46 * k }]}><Text style={[s.line, line]}>지난번과 비교해 볼게요</Text></View>;
+  if (!row) return <View style={[s.head, { top: 46 * k }]}><Text style={[s.line, line]}>{title}</Text></View>;
   const changed = row.change !== 'same';
   return (
     <View style={[s.head, { top: 22 * k }]} accessible accessibilityLiveRegion="polite"
@@ -122,8 +122,8 @@ function Sparks({ k }: { k: number }) {
  * 육각형이 한 칸씩 돌며 지난번과 달라진 것을 하나씩 말한다. 가장 신경 쓸 증상이 마지막.
  * 저절로 넘어가고, 누르면 바로 다음. '동작 줄이기'면 다 끝난 모습만 보여 준다.
  */
-export function Receipt({ rows, type, greasy, before, today, onMore }: {
-  rows: ReceiptRow[]; type: ScalpType; greasy: boolean; before: ReceiptPhoto; today: ReceiptPhoto; onMore: () => void;
+export function Receipt({ rows, type, greasy, before, today, title = '지난번과 비교해 볼게요', onMore }: {
+  title?: string; rows: ReceiptRow[]; type: ScalpType; greasy: boolean; before: ReceiptPhoto; today: ReceiptPhoto; onMore: () => void;
 }) {
   const win = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -291,7 +291,7 @@ export function Receipt({ rows, type, greasy, before, today, onMore }: {
           <Animated.View style={{ position: 'absolute', left: left + PAPER_X * k, top: 0, width: PAPER_W * k, height: PAPER_H * k, opacity: step < 2 ? 0 : 1, transform: [{ translateY: a.paper }, { translateY: a.rise }, { translateX: a.jitter }] }}>
             <Animated.View style={[s.paperShadow, { opacity: a.show }]} />
             <Svg width={PAPER_W * k} height={PAPER_H * k} viewBox={`0 0 ${PAPER_W} ${PAPER_H}`} style={StyleSheet.absoluteFill}><Path d={PAPER} fill="#FFFFFF" /></Svg>
-            <Head key={on ?? 'start'} row={row} value={on == null ? 0 : Math.round(value(on))} done={morph >= 1} k={k} />
+            <Head key={on ?? 'start'} row={row} value={on == null ? 0 : Math.round(value(on))} done={morph >= 1} k={k} title={title} />
             <View style={{ position: 'absolute', left: 0, right: 0, top: HEX_TOP * k, height: HEX_H * k, overflow: 'hidden' }}>
               <Animated.View style={{ position: 'absolute', left: (PAPER_W / 2) * k, top: HEX_Y * k, width: 0, height: 0, transform: [{ translateY: a.hexY }, { rotate: a.spin }] }}>
                 <Animated.View style={{ position: 'absolute', left: -hex / 2, top: -hex / 2, width: hex, height: hex, transform: [{ scale: a.hexScale }] }}>

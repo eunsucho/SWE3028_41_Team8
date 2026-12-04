@@ -33,6 +33,7 @@ export default function ExperimentScreen() {
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'change' | 'photo'>('change');
   const [openInfo, setOpenInfo] = useState(false);
+  const [ending, setEnding] = useState<'no' | 'sure' | 'failed'>('no');
   const [hop, setHop] = useState(0);
   useCatalogVersion();
 
@@ -67,9 +68,14 @@ export default function ExperimentScreen() {
 
   // 그만 쓰면 오늘까지로 정리한다 (끝을 미리 정하지 않음, 11/29)
   async function end() {
-    await backend.setExperimentStatus(exp.id, 'finished', toLocalDateString(new Date()));
-    backend.track('experiment_end', { day: progress.day });
-    load();
+    if (ending !== 'sure') return setEnding('sure');
+    try {
+      await backend.setExperimentStatus(exp.id, 'finished', toLocalDateString(new Date()));
+      backend.track('experiment_end', { day: progress.day });
+      load();
+    } catch {
+      setEnding('failed');
+    }
   }
 
   const product = findProduct(exp.product_name);
@@ -89,7 +95,7 @@ export default function ExperimentScreen() {
     <Stage top={<TopBar title={CHANGE_TYPE_LABEL[exp.change_type]} />} footer={running ? (
       <>
         <Button label="오늘 기록하기" icon="camera" onPress={openCapture} />
-        <TextButton label="이제 안 써요" onPress={end} />
+        <TextButton label={ending === 'sure' ? '한 번 더 누르면 오늘까지로 정리돼요' : ending === 'failed' ? '정리하지 못했어요. 다시 눌러 주세요' : `이제 안 ${exp.change_type === 'habit' ? '해요' : '써요'}`} onPress={end} />
       </>
     ) : (
       <Button label="바꾼 것 새로 알려주기" onPress={() => router.replace('/experiments/new')} />

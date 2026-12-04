@@ -9,6 +9,8 @@ import { analyzeOnDevice, lastScalpCheck, setModelFallbackListener } from '@/ana
 import { processOnDevice, type ResultPatch } from '@/analysis/pipeline';
 import { requestAnalysis } from '@/api/modelServer';
 import { parseAuthUrl } from '@/domain/authUrl';
+import { SPOTS } from '@/capture/spots';
+import { alignSpots, captures } from '@/domain/spots';
 import { addDays, BASELINE_LOOKBACK_DAYS, parseLocalDate, pickBaseline, toLocalDateString } from '@/domain/experiment';
 import { base64ToArrayBuffer, newId, prepareForUpload } from './image';
 import type { CatalogRows } from './catalog';
@@ -92,18 +94,34 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
   const SIGNED_URL_SECONDS = 60 * 60 * 6;
   const signedUrls = new Map<string, { url: string; expires: number }>();
 
+  /** 자리마다 한 행. limit = 촬영 수 (한 번에 최대 다섯 행) */
+  async function listSpotRecords(limit = 50) {
+    const { data, error } = await sb.from('observations').select('*').order('created_at', { ascending: false }).limit(Math.min(limit * SPOTS.length, 1000));
+    if (error) throw error;
+    return (data ?? []) as Observation[];
+  }
+
+  // 정밀 촬영은 여러 장을 잇따라 저장한다. 모델은 한 장씩 차례로 돌리고, 한 장이 멈춰도 1분 뒤에는 다음 장으로 간다
+  let turn: Promise<unknown> = Promise.resolve();
+  function inTurn<T>(run: () => Promise<T>): Promise<T> {
+    const job = turn.then(run);
+    turn = Promise.race([job.catch(() => {}), new Promise((r) => setTimeout(r, 60_000))]);
+    return job;
+  }
+
   /** 폰 안 분석을 뒤에서 돌린다. 화면은 실시간 구독으로 결과를 받는다 */
-  function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago'>, imageUri: string, opts: { keepAnyway?: boolean } = {}) {
+  function runOnDevice(obs: Pick<Observation, 'id' | 'user_id' | 'created_at' | 'image_path' | 'washed_hours_ago' | 'site'>, imageUri: string, opts: { keepAnyway?: boolean } = {}) {
     processOnDevice(obs.washed_hours_ago, {
-      analyze: async () => {
+      analyze: () => inTurn(async () => {
         const result = await analyzeOnDevice(imageUri, undefined, { skipScalpCheck: opts.keepAnyway });
         // 어떤 모델이 돌았고 두피 확률이 얼마였는지 남긴다 (두피 판정이 이상할 때 events 표에서 본다)
         await sb.from('events').insert({ name: 'scalp_check', props: { observation_id: obs.id, status: result.status, keep_anyway: Boolean(opts.keepAnyway), ...lastScalpCheck() } }).then(() => {}, () => {});
         return result;
-      },
+      }),
+      // 지난 기록은 같은 자리에서 찾는다
       getPreviousDone: async () => {
         const { data, error } = await sb.from('observations').select('id, result, washed_hours_ago')
-          .eq('user_id', obs.user_id).eq('status', 'done').lt('created_at', obs.created_at)
+          .eq('user_id', obs.user_id).eq('status', 'done').eq('site', obs.site ?? 'crown').lt('created_at', obs.created_at)
           .order('created_at', { ascending: false }).limit(1).maybeSingle();
         if (error) throw error;
         return data as Pick<Observation, 'id' | 'result' | 'washed_hours_ago'> | null;
@@ -197,7 +215,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const { data: row, error } = await sb
         .from('observations')
         .insert({ id, image_path: path, washed_hours_ago: input.washedHoursAgo, tags: input.tags,
-                  experiment_id: experimentId })
+                  experiment_id: experimentId, ...(input.site ? { site: input.site } : {}) })
         .select('*')
         .single();
       if (error) throw error;
@@ -227,10 +245,10 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     getObservation,
 
     async listObservations(limit = 50) {
-      const { data, error } = await sb.from('observations').select('*').order('created_at', { ascending: false }).limit(limit);
-      if (error) throw error;
-      return (data ?? []) as Observation[];
+      return captures(await listSpotRecords(limit)).slice(0, limit);
     },
+
+    listSpotRecords,
 
     subscribeObservation(id, cb) {
       const channel = sb
@@ -338,15 +356,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       if (obs.error) throw obs.error;
       if (pre.error) throw pre.error;
       if (legacy.error) throw legacy.error;
-      const during = (obs.data ?? []) as Observation[];
+      const during = captures((obs.data ?? []) as Observation[]).reverse();
       const legacyIds = (legacy.data ?? []).map((b) => b.observation_id as string);
-      if (legacyIds.length) return { experiment, observations: during, baselineIds: legacyIds };
+      if (legacyIds.length) return { experiment, observations: alignSpots(during), baselineIds: legacyIds };
 
-      const before = ((pre.data ?? []) as Observation[]).filter((o) => o.experiment_id !== id);
+      const before = captures((pre.data ?? []) as Observation[]).filter((o) => o.experiment_id !== id);
       const base = pickBaseline(experiment.start_at, before, during);
       return {
         experiment,
-        observations: base && base.experiment_id !== id ? [base, ...during] : during,
+        observations: alignSpots(base && base.experiment_id !== id ? [base, ...during] : during),
         baselineIds: base ? [base.id] : [],
       };
     },

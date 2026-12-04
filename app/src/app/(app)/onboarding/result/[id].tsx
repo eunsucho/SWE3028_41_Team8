@@ -11,6 +11,7 @@ import { PhotoFrame, TextButton, TopBar, useStageWidth } from '@/components/onbo
 import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
 import { TYPE_RESULT } from '@/domain/firstTrial';
+import { placeLine, worstSpot } from '@/domain/spots';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { displayDegrees, isSevere } from '@/domain/symptoms';
 import { goHome } from '@/state/firstCapture';
@@ -34,10 +35,11 @@ export default function FirstResult() {
 
   useEffect(() => {
     if (!id) return;
-    backend.getObservation(id).then((o) => {
+    // 정밀로 찍었으면 종합 결과와 가장 심한 자리 사진
+    backend.listObservations(5).then((l) => l.find((o) => o.id === id && o.spots) ?? backend.getObservation(id)).then((o) => {
       setObs(o);
       setFailed(!o?.result);
-      if (o) backend.imageUrl(o.image_path).then(setUri, () => {});
+      if (o) backend.imageUrl((o.spots ? o.spots[worstSpot(o.spots)]! : o).image_path).then(setUri, () => {});
     }, () => setFailed(true));
   }, [id]);
 
@@ -85,7 +87,7 @@ export default function FirstResult() {
         <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top }}><TopBar onBack={null} /></View>
         <Animated.View style={[s.sheet, up(60)]}>
           <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
-            <Text variant="headline" style={{ fontSize: 18, marginLeft: 8, marginBottom: 14 }}>내 사진에서 본 것</Text>
+            <Text variant="headline" style={{ fontSize: 18, marginLeft: 8, marginBottom: 14 }}>{obs?.spots ? placeLine(obs.spots).replace('\n', ' ') : '내 사진에서 본 것'}</Text>
             <View style={s.card}>
               <PhotoFrame uri={uri} width={Math.min(width, 440) - 40 - 24} frame={0} radius={20} shadow={false} />
               <View style={{ paddingHorizontal: 10, paddingTop: 16, paddingBottom: 12 }}><SymptomSummary deg={deg} /></View>

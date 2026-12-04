@@ -72,7 +72,11 @@ export default function Match() {
     return <Screen footer={<Button label="다시 찾기" onPress={() => router.replace('/onboarding/shampoo')} />}><View style={{ height: space.xxxl }} /><Text variant="title2">샴푸 정보를 찾지 못했어요</Text></Screen>;
   }
 
-  const startSame = () => router.replace({ pathname: '/experiments/new', params: { type: 'shampoo', title: product.name } });
+  // 첫 체험은 여기서 끝이라 지나온 화면을 치우고, 홈 위에 기록 시작 화면을 연다 (뒤로 가면 홈)
+  const startSame = () => {
+    goHome();
+    router.push({ pathname: '/experiments/new', params: { type: 'shampoo', title: product.name } });
+  };
   const seeIngredients = () => router.push('/shampoos');
   const fallback = concern.fallback && (STEP_KEYS as string[]).includes(concern.fallback) ? (concern.fallback as StepKey) : null;
   const goodish = m.verdict === 'good' || m.verdict === 'clear';

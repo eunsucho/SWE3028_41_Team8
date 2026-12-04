@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { openCapture } from '@/capture/openCapture';
@@ -7,15 +7,17 @@ import { DetailView } from '@/components/detail/DetailView';
 import { indexOfObservation, useMeasurements } from '@/components/detail/useMeasurements';
 import { Doppel } from '@/components/Doppel';
 import { GUTTER, Stage, Title } from '@/components/onboarding/kit';
+import { RetryScreen } from '@/components/RetryScreen';
 import { Button } from '@/components/ui';
 import { soft } from '@/theme/tokens';
 
-/** 상세 탭: 가장 최근 측정부터, 날짜를 넘겨 지난 측정도 본다. ?id=기록 id면 그 측정부터 */
+/** 상세 탭: 가장 최근 측정부터, 날짜를 넘겨 지난 측정도 본다. 다른 화면에 갔다 오면 다시 최근 측정 */
 export default function DetailTab() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const { measurements, experiments, reload } = useMeasurements();
-  const [picked, setPicked] = useState<number | null>(null);
+  const { measurements, failed, experiments, reload } = useMeasurements();
+  const [picked, setPicked] = useState<string | undefined>();
+  useFocusEffect(useCallback(() => () => setPicked(undefined), []));
 
+  if (failed) return <RetryScreen onRetry={reload} />;
   if (!measurements) return <View style={{ flex: 1, backgroundColor: soft.page }} />;
   if (!measurements.length) {
     return (
@@ -28,9 +30,9 @@ export default function DetailTab() {
       </Stage>
     );
   }
-  const index = Math.min(picked ?? indexOfObservation(measurements, id), measurements.length - 1);
+  const index = indexOfObservation(measurements, picked);
   return (
-    <DetailView key={measurements[index].id} measurements={measurements} index={index} onIndex={setPicked}
-      experiments={experiments} onDeleted={() => { setPicked(null); reload(); }} />
+    <DetailView key={measurements[index].id} measurements={measurements} index={index} onIndex={(i) => setPicked(measurements[i].id)}
+      experiments={experiments} onDeleted={() => { setPicked(undefined); reload(); }} />
   );
 }

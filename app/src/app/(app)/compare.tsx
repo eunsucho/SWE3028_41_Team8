@@ -5,6 +5,7 @@ import { Image, PanResponder, ScrollView, StyleSheet, View, type LayoutChangeEve
 import { Chip, NavBar, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
 import { formatShortDate } from '@/domain/experiment';
+import { mainSpot } from '@/domain/spots';
 import { changeWord, SYMPTOMS, symptomDegrees } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
@@ -23,7 +24,7 @@ export default function Compare() {
       ? backend.getExperimentDetail(params.experimentId).then((d) => d?.observations ?? [])
       : backend.listObservations(60).then((l) => [...l].reverse());
     load.then((l) => {
-      const done = l.filter((o) => o.status === 'done');
+      const done = l.filter((o) => o.status === 'done').map(mainSpot); // 사진을 겹쳐 보는 화면이라 같은 자리(정수리) 한 장끼리
       setList(done);
       setA((x) => x ?? done[0]?.id);
       setB((x) => x ?? done[done.length - 1]?.id);

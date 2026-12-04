@@ -12,10 +12,12 @@ import { MonthlyChangeCard } from '@/components/home/MonthlyChangeCard';
 import { ReminderRow } from '@/components/home/ReminderRow';
 import { SymptomSummaryCard } from '@/components/home/SymptomSummary';
 import { Room, Stage, useStageWidth } from '@/components/onboarding/kit';
+import { RetryScreen } from '@/components/RetryScreen';
 import { Button, Text } from '@/components/ui';
 import { backend, type Experiment, type Observation } from '@/data';
 import { useCatalogVersion } from '@/data/catalog';
 import { chartSymptom } from '@/domain/detail';
+import { alignSpots, commonSpots, samePlaces, SPOT_NAME } from '@/domain/spots';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { displayDegrees, isSevere, symptomChanges } from '@/domain/symptoms';
 import { useSession } from '@/state/session';
@@ -27,18 +29,19 @@ import { palette, soft, space } from '@/theme/tokens';
  */
 export default function Home() {
   const [list, setList] = useState<Observation[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [exps, setExps] = useState<Experiment[]>([]);
   useCatalogVersion();
   const { profile } = useSession();
   const insets = useSafeAreaInsets();
   const width = useStageWidth();
 
-  useFocusEffect(
-    useCallback(() => {
-      backend.listObservations(150).then(setList).catch(() => setList([]));
-      backend.listExperiments().then(setExps).catch(() => {});
-    }, []),
-  );
+  const load = useCallback(() => {
+    backend.listExperiments().then(setExps).catch(() => {});
+    // 못 읽으면 이미 읽은 목록을 그대로 둔다 (비우면 처음 온 사람 화면이 나온다)
+    return backend.listObservations(150).then((l) => { setList(l); setFailed(false); }, () => setFailed(true));
+  }, []);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const done = (list ?? []).filter((o) => o.status === 'done' && o.result);
   const latest = done[0] ?? null;
@@ -61,12 +64,18 @@ export default function Home() {
       </Stage>
     );
   }
+  if (!list && failed) return <RetryScreen onRetry={load} />;
   if (!latest) return <View style={{ flex: 1, backgroundColor: soft.page }} />;
 
   const type = latest.result?.scalp_type ?? 'normal';
   const deg = displayDegrees(latest.result);
-  const prev = (latest.prev_observation_id ? done.find((o) => o.id === latest.prev_observation_id) : done[1]) ?? null;
-  const changes = prev ? symptomChanges(displayDegrees(prev.result), deg) : {};
+  const prev = done.find((o) => o.id === latest.prev_observation_id) ?? done[1] ?? null;
+  const same = prev ? samePlaces(prev, latest) : null;
+  const changes = same ? symptomChanges(displayDegrees(same.before), displayDegrees(same.now)) : {};
+
+  // 간편과 정밀이 섞여 있으면 월별 변화는 다 같이 찍은 자리(정수리)로 그린다
+  const common = commonSpots(done);
+  const mixed = common.length === 1 && done.some((o) => o.spots);
 
   const running = exps.find((e) => e.status === 'running') ?? null;
 
@@ -76,10 +85,10 @@ export default function Home() {
       <Text style={s.type}>{type === 'normal' ? '양호한 두피' : `${TYPE_NAME[type]} 두피`}</Text>
       <View style={s.body}>
         <DoppelCard greasy={isSevere(deg.oil)} type={type} width={width - space.lg * 2} />
-        <SymptomSummaryCard deg={deg} changes={changes} onPress={() => router.push({ pathname: '/detail', params: { id: latest.id } })} />
+        <SymptomSummaryCard deg={deg} changes={changes} onPress={() => router.navigate('/detail')} />
         <ChangeCard running={running} />
         <ReminderRow />
-        <MonthlyChangeCard observations={done} symptom={chartSymptom(deg, type)} />
+        <MonthlyChangeCard where={mixed ? SPOT_NAME[common[0]] : undefined} observations={alignSpots(done)} symptom={chartSymptom(deg, type)} />
         <MonthCard observations={list ?? []} experiments={exps} />
       </View>
     </ScrollView>

@@ -11,15 +11,14 @@ import { palette } from '@/theme/tokens';
 /**
  * 정밀 촬영(다섯 곳): 한 자리를 찍을 때마다 나오는 화면 (12/4 두플갱어 톤).
  * 위에 다섯 자리 줄(찍은 자리 ✓ · 지금 찍을 자리 · 남은 자리), 가운데 다음 자리 머리에 현미경이 닿는다.
- * 다 찍으면 다섯 자리 그림 + 분석하기. 분석·저장은 아직 정수리 사진 한 장만 (capture/spots.ts).
+ * 다 찍으면 다섯 자리 그림 + 분석하기. 찍은 자리마다 저장하고 분석한다 (capture/tags).
  */
 export default function SpotDone() {
   const params = useLocalSearchParams<{ done: string }>();
   const done = Math.max(1, Math.min(SPOTS.length, Number(params.done) || 1));
 
   const shoot = (spot: number) => router.replace({ pathname: '/capture/camera', params: { spot: String(spot), mode: 'full' } });
-  // 분석·저장은 아직 첫 자리 사진 한 장만 (spots.ts)
-  const finish = () => router.replace({ pathname: '/capture/tags', params: { uri: spotShots.list()[0] } });
+  const finish = () => router.replace({ pathname: '/capture/tags', params: { uri: spotShots.list()[0], mode: 'full' } });
 
   if (done >= SPOTS.length) {
     return (

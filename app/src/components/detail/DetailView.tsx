@@ -4,7 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
-import { SPOTS, type SpotKey } from '@/capture/spots';
+import { placesWord, type SpotKey } from '@/capture/spots';
 import { Doppel } from '@/components/Doppel';
 import { COLOR_OF, HAIR_OF } from '@/components/doppel/shapes';
 import { Icon } from '@/components/Icon';
@@ -13,13 +13,15 @@ import { hexPoint, HEX_R, Shape, TONE_TEXT } from '@/components/result/Hexagon';
 import { Button, MedicalNote, Text } from '@/components/ui';
 import { backend, type Experiment } from '@/data';
 import { recommendFor } from '@/data/catalog';
-import { measurementLevel, nextStep, SPOT_ORDER, type Measurement } from '@/domain/detail';
+import { measurementLevel, nextStep, type Measurement } from '@/domain/detail';
 import { experimentProgress, formatShortDate } from '@/domain/experiment';
 import { detailRows } from '@/domain/receipt';
-import { displayDegrees, isSevere, SCORE_MAX, SCORE_MIN, symptomScore, type DisplayKey } from '@/domain/symptoms';
+import { combineSpots, placeLine, shotSpots, SPOT_NAME, spotSummary, spotTrend } from '@/domain/spots';
+import { displayDegrees, isSevere, SCORE_MAX, SCORE_MIN, type DisplayKey } from '@/domain/symptoms';
 import { palette, soft, space } from '@/theme/tokens';
 
-const SPOT_NAME = Object.fromEntries(SPOTS.map((x) => [x.key, x.name])) as Record<SpotKey, string>;
+import { SpotMap } from './SpotMap';
+
 const STEP = {
   habit: { title: '저녁에 감고 바로 말리기', go: () => router.push({ pathname: '/experiments/new', params: { type: 'habit' } }) },
   ingredient: { title: '맞는 성분의 샴푸로 바꾸기', go: () => router.push({ pathname: '/experiments/new', params: { type: 'shampoo' } }) },
@@ -45,13 +47,14 @@ type Props = {
 /**
  * 상세 (Figma 27번을 줄인 것, 12/4). 영수증 '자세히 보기' 다음, 상세 탭, 지난 기록에서 같은 화면.
  * 사진(지난번/이번) → 달라진 것 한 줄 → 육각형(클수록 좋음)과 고른 증상의 흐름 → 지금 해볼 것 하나.
+ * 정밀 촬영(두 곳 이상)은 '전체'부터: 사진 대신 위에서 본 머리에 자리별 상태, 어디가 어떤지 한 줄, 종합 육각형(domain/spots).
  */
 export function DetailView({ measurements, index, onIndex, experiments, onDeleted, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, 440);
   const m = measurements[index];
-  const shot = SPOT_ORDER.filter((k) => m?.spots[k]);
-  const [spot, setSpot] = useState<SpotKey>(shot[0] ?? 'crown');
+  const shot = m ? shotSpots(m.spots) : [];
+  const [place, setPlace] = useState<SpotKey | 'all'>(shot.length > 1 ? 'all' : shot[0] ?? 'crown');
   const [old, setOld] = useState(false);
   const [picked, setPicked] = useState<DisplayKey | null>(null);
   const [menu, setMenu] = useState<'closed' | 'open' | 'sure'>('closed');
@@ -59,19 +62,21 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
   const [hop, setHop] = useState(0);
   if (!m) return null;
 
-  const cur = m.spots[spot] ?? m.spots[shot[0]]!;
-  const prev = measurements.slice(index + 1).find((x) => x.spots[spot])?.spots[spot] ?? null;
-  const type = (m.spots.crown ?? cur).result?.scalp_type ?? 'normal';
-  const deg = displayDegrees(cur.result);
-  const rows = detailRows(prev ? displayDegrees(prev.result) : null, deg);
+  const all = place === 'all';
+  const keys = all ? shot : [place];
+  const cur = m.spots[all ? shot[0] : place]!;
+  // 한 자리는 그 자리를 찍은 지난 기록과, 전체는 바로 앞 촬영이 같은 자리를 다 찍었을 때만 비교한다 (domain/spots)
+  const older = measurements.slice(index + 1);
+  const prevM = (all ? older.slice(0, 1) : older).find((x) => keys.every((k) => x.spots[k])) ?? null;
+  const prev = all ? null : prevM?.spots[place] ?? null;
+  const type = combineSpots(m.spots)?.scalp_type ?? 'normal';
+  const deg = displayDegrees(combineSpots(m.spots, keys));
+  const rows = detailRows(prevM ? displayDegrees(combineSpots(prevM.spots, keys)) : null, deg);
   const main = rows[0];
   const sel = Math.max(0, rows.findIndex((r) => r.key === picked));
   const changed = Boolean(main && main.change !== 'same');
-  const trend = measurements.slice(index).flatMap((x) => {
-    const o = x.spots[spot];
-    const v = o && rows[sel] ? displayDegrees(o.result)[rows[sel].key] : null;
-    return o && v != null ? [{ id: o.id, date: new Date(o.created_at), score: symptomScore(v) }] : [];
-  }).slice(0, TREND).reverse();
+  const trend = rows[sel] ? spotTrend(measurements.slice(index), keys, rows[sel].key, TREND) : [];
+  const pick = (k: SpotKey | 'all') => { setPlace(k); setPicked(null); setOld(false); };
 
   const running = experiments.find((e) => e.status === 'running') ?? null;
   const step = nextStep(measurementLevel(m), experiments, recommendFor(type).startStep);
@@ -80,7 +85,7 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
     if (menu !== 'sure') { setMenu('sure'); return; }
     setBusy(true);
     try {
-      for (const o of Object.values(m.spots)) if (o) await backend.deleteObservation(o.id);
+      for (const id of [...Object.values(m.spots).map((o) => o!.id), ...m.rest]) await backend.deleteObservation(id);
       backend.track('record_delete');
       onDeleted();
     } catch {
@@ -115,9 +120,9 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
 
         {shot.length > 1 && (
           <View style={s.spots}>
-            {shot.map((k) => (
-              <Pressable key={k} onPress={() => { setSpot(k); setPicked(null); setOld(false); }} accessibilityRole="button" accessibilityState={{ selected: k === spot }} style={[s.spot, k === spot && { backgroundColor: palette.ink }]}>
-                <Text variant="label" color={k === spot ? '#FFFFFF' : palette.ink} style={{ fontWeight: k === spot ? '700' : '500' }}>{SPOT_NAME[k]}</Text>
+            {(['all', ...shot] as const).map((k) => (
+              <Pressable key={k} onPress={() => pick(k)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityState={{ selected: k === place }} style={[s.spot, k === place && { backgroundColor: palette.ink }]}>
+                <Text variant="label" color={k === place ? '#FFFFFF' : palette.ink} style={{ fontWeight: k === place ? '700' : '500' }} numberOfLines={1}>{k === 'all' ? '전체' : SPOT_NAME[k]}</Text>
               </Pressable>
             ))}
           </View>
@@ -128,7 +133,7 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
             hop={hop} snow={type === 'dandruff'} blush={type === 'sensitive' || type === 'seborrheic'} shadow={0} />
         </Pressable>
         <View style={[s.photo, { width: photoW }]}>
-          <SpotPhoto key={old && prev ? prev.id : cur.id} path={old && prev ? prev.image_path : cur.image_path} width={photoW} />
+          {all ? <View style={{ padding: 8 }}><SpotMap spots={spotSummary(m.spots)} width={photoW - 16} onPick={pick} /></View> : <SpotPhoto key={old && prev ? prev.id : cur.id} path={old && prev ? prev.image_path : cur.image_path} width={photoW} />}
           {prev && (
             <View style={s.toggle}>
               {([['지난번', prev, true], ['이번', cur, false]] as const).map(([label, o, isOld]) => (
@@ -142,8 +147,8 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
 
         {main && (
           <View style={s.words}>
-            <Text accessibilityRole="header" style={s.line}>{main.line}</Text>
-            {changed && (
+            <Text accessibilityRole="header" style={s.line}>{all ? placeLine(m.spots) : main.line}</Text>
+            {changed && !all && (
               <View style={s.change} accessible accessibilityLabel={`${main.before}점에서 ${main.now}점`}>
                 <Text style={s.before}>{main.before}</Text>
                 <Svg width={18} height={12} viewBox="0 0 18 12"><Path d="M1 6 H16 M11 1 L16 6 L11 11" stroke={palette.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
@@ -155,9 +160,10 @@ export function DetailView({ measurements, index, onIndex, experiments, onDelete
 
         {rows.length >= 3 && (
           <View style={s.card}>
+            {all && <Text variant="headline" style={s.total}>{`${placesWord(shot.length)} 종합`}</Text>}
             <View style={s.hex}>
               <View style={{ position: 'absolute', left: HEX / -2 + 150, top: HEX / -2 + 144 }} pointerEvents="none">
-                <Shape rows={rows} values={rows.map((r) => r.now)} on={sel} told={() => true} compare={Boolean(prev)} size={HEX} />
+                <Shape rows={rows} values={rows.map((r) => r.now)} on={sel} told={() => true} compare={Boolean(prevM)} size={HEX} />
               </View>
               {rows.map((r, i) => {
                 const p = hexPoint(i, rows.length, (HEX_R + 35) * K);
@@ -240,8 +246,9 @@ const s = StyleSheet.create({
   more: { position: 'absolute', right: 22 },
   off: { opacity: 0.22 },
   menu: { position: 'absolute', right: 16, top: 48, zIndex: 2, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, backgroundColor: '#FFFFFF', boxShadow: soft.shadow },
-  spots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 4, marginBottom: 10 },
-  spot: { height: 34, paddingHorizontal: 13, borderRadius: 17, justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  spots: { flexDirection: 'row', justifyContent: 'center', gap: 3, marginTop: 4, marginBottom: 10 },
+  total: { paddingHorizontal: 22, paddingTop: 20 },
+  spot: { height: 34, paddingHorizontal: 9, borderRadius: 17, justifyContent: 'center', backgroundColor: '#FFFFFF' },
   doppel: { alignSelf: 'flex-end', marginRight: 40, marginTop: 26, marginBottom: -12 },
   photo: { alignSelf: 'center', borderRadius: 30, backgroundColor: '#FFFFFF', boxShadow: soft.deepShadow },
   toggle: { flexDirection: 'row', margin: 8, marginTop: 0, padding: 3, borderRadius: 20, backgroundColor: '#F1EFF5' },

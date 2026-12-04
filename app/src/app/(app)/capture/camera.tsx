@@ -16,7 +16,7 @@ import { soft } from '@/theme/tokens';
 // 촬영은 USB 현미경으로만 한다 (폰 카메라 촬영은 2026-11-22에 뺐다). 현미경 화면은 src/capture/UsbCapture.tsx.
 // USB 기능은 안드로이드 개발·APK 빌드에만 있다. Expo Go·iOS·웹에서는 찍어 둔 사진 올리기만 된다.
 // 카메라 권한: 안드로이드는 USB 카메라를 열 때도 카메라 권한이 있어야 한다.
-// 처음 들어오면 간편(정수리 1곳)·정밀(다섯 곳)을 고른다. 저장은 둘 다 정수리 한 장.
+// 처음 들어오면 간편(정수리 1곳)·정밀(다섯 곳)을 고른다. 정밀은 자리마다 저장한다.
 export default function Camera() {
   const { spot: spotParam, mode: modeParam } = useLocalSearchParams<{ spot?: string; mode?: string }>();
   // 여러 자리 촬영: 지금 찍는 자리 순서 (0 = 정수리). 처음 들어오면 이전 촬영 사진을 비운다

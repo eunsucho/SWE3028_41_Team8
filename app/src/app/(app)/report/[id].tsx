@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { DetailView } from '@/components/detail/DetailView';
 import { indexOfObservation, useMeasurements } from '@/components/detail/useMeasurements';
 import { Stage, Title, TopBar } from '@/components/onboarding/kit';
+import { RetryScreen } from '@/components/RetryScreen';
 import { soft } from '@/theme/tokens';
 
 /**
@@ -13,15 +14,16 @@ import { soft } from '@/theme/tokens';
  */
 export default function Report() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { measurements, experiments } = useMeasurements();
-  const [picked, setPicked] = useState<number | null>(null);
+  const { measurements, failed, experiments, reload } = useMeasurements();
+  const [picked, setPicked] = useState(id);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
+  if (failed) return <RetryScreen onRetry={reload} />;
   if (!measurements) return <View style={{ flex: 1, backgroundColor: soft.page }} />;
   if (!measurements.length) return <Stage top={<TopBar onBack={close} />}><Title>기록을 찾지 못했어요</Title></Stage>;
-  const index = Math.min(picked ?? indexOfObservation(measurements, id), measurements.length - 1);
+  const index = indexOfObservation(measurements, picked);
   return (
-    <DetailView key={measurements[index].id} measurements={measurements} index={index} onIndex={setPicked}
+    <DetailView key={measurements[index].id} measurements={measurements} index={index} onIndex={(i) => setPicked(measurements[i].id)}
       experiments={experiments} onDeleted={close} onClose={close} />
   );
 }

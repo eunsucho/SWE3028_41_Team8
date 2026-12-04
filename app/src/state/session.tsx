@@ -6,6 +6,8 @@ type SessionState = {
   loading: boolean;
   session: Session | null;
   profile: Profile | null;
+  /** 프로필을 한 번도 못 읽었다 (인터넷 등). '동의 안 함'과 구분한다 */
+  profileFailed: boolean;
   refreshProfile: () => Promise<void>;
 };
 
@@ -16,8 +18,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
 
+  const [profileFailed, setProfileFailed] = useState(false);
+
+  // 읽지 못하면 이미 읽어 둔 프로필을 그대로 둔다 (비우면 동의 화면으로 잘못 보내진다)
   const refreshProfile = useCallback(async () => {
-    setProfile(await backend.getProfile().catch(() => null));
+    try {
+      setProfile(await backend.getProfile());
+      setProfileFailed(false);
+    } catch {
+      setProfileFailed(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -36,9 +46,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setTimeout(async () => {
         if (!alive) return;
         if (s) {
-          const p = await backend.getProfile().catch(() => null);
+          await refreshProfile();
           if (!alive) return;
-          setProfile(p);
           setSession(s);
         } else {
           setSession(null);
@@ -52,7 +61,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [refreshProfile]);
 
-  return <Ctx.Provider value={{ loading, session, profile, refreshProfile }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ loading, session, profile, profileFailed, refreshProfile }}>{children}</Ctx.Provider>;
 }
 
 export function useSession(): SessionState {
