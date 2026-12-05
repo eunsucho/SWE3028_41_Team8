@@ -17,6 +17,22 @@ export const palette = {
   skyText: '#2B7FB0',
 } as const;
 
+/** 온보딩·홈의 연한 색 (Figma 26번, 12/3). 방 = 두플갱어가 있는 라벤더 공간 */
+export const soft = {
+  page: '#F4F3F7',
+  sub: '#6E6A78',
+  hair: '#ECEAF1',
+  violet: '#6A4DE4',
+  room: ['#CFC4FA', '#DDD5FC'],
+  floor: '#BDAFF4',
+  stage: ['#D3C9FB', '#E4DDFD'],
+  stageFloor: '#C3B6F5',
+  wash: ['#F6F3FF', '#DFD7FC'],
+  washFloor: '#CFC4F8',
+  shadow: '0px 10px 26px rgba(43,32,80,0.10), 0px 1px 3px rgba(43,32,80,0.06)',
+  deepShadow: '0px 16px 36px rgba(58,42,128,0.20)',
+} as const;
+
 export const color = {
   bg: {
     canvas: '#FFFFFF',
@@ -42,7 +58,10 @@ export const color = {
 export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 48 } as const;
 export const radius = { sm: 8, md: 16, lg: 24, xl: 32, full: 999 } as const;
 
-// 폰트는 아직 시스템 글꼴. Noto Sans KR 번들은 발표 전 디자인 다듬기 단계에서 추가
+/** 포인트 글꼴 (12/3): 둥근 글씨는 닉네임 같은 몇 글자에만, 영문 로고는 dupilog에만. 앱 시작 때 _layout에서 불러온다 */
+export const fonts = { round: 'BagelFatOne_400Regular', logo: 'Outfit_600SemiBold' } as const;
+
+// 본문 폰트는 아직 시스템 글꼴. Noto Sans KR 번들은 발표 전 디자인 다듬기 단계에서 추가
 export const type = {
   display: { fontSize: 44, lineHeight: 52, fontWeight: '700' },
   title1: { fontSize: 26, lineHeight: 34, fontWeight: '700' },

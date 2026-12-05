@@ -6,6 +6,7 @@ import { CHANGE_THRESHOLD, judgeChange } from './judge';
 import { buildHeadline } from './report';
 import { COMPARE_TYPES, DEGREE_LABEL, degreeLevel, TYPE_NAME, typeDegrees, type TypeScores } from './scalpDegree';
 import type { ScalpType } from './scalpType';
+import { MEDICAL_NOTE } from './wording';
 
 /** 기본 흔들림 기준. 기준 기록이 한 장이면 이 값 (비전팀 재현성 수치가 오면 바꾼다, ADR 0011) */
 export const DEFAULT_THRESHOLD = CHANGE_THRESHOLD;
@@ -294,6 +295,6 @@ export function experimentShareText(title: string, days: number, s: ExperimentSu
     if (!ch || ch === 'same') continue;
     lines.push(`- ${TYPE_NAME[key]}: ${DEGREE_LABEL[levelOf(s.baseline[key]!)]} → ${DEGREE_LABEL[levelOf(s.current[key]!)]}`);
   }
-  lines.push(`기록 ${s.comparable.length}번으로 비교했어요. 의료 진단이 아니에요.`);
+  lines.push(`기록 ${s.comparable.length}번으로 비교했어요.`, MEDICAL_NOTE);
   return lines.join('\n');
 }

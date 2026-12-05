@@ -1,96 +1,114 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FriendCharacter, tuftsOf } from '@/components/FriendCharacter';
-import { SymptomCard } from '@/components/home/SymptomCard';
-import { Icon } from '@/components/Icon';
-import { StepDots } from '@/components/onboarding/StepDots';
-import { Button, Text } from '@/components/ui';
+import { TypeWorld } from '@/components/doppel/World';
+import { useReduceMotion } from '@/components/FriendCharacter';
+import { SymptomSummary } from '@/components/home/SymptomSummary';
+import { HairScores } from '@/components/onboarding/HairScores';
+import { PhotoFrame, TextButton, TopBar, useStageWidth } from '@/components/onboarding/kit';
+import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
-import { typeReveal } from '@/domain/firstTrial';
-import { symptomDegrees } from '@/domain/symptoms';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { TYPE_RESULT } from '@/domain/firstTrial';
+import { placeLine, worstSpot } from '@/domain/spots';
+import { TYPE_NAME } from '@/domain/scalpDegree';
+import { displayDegrees, isSevere } from '@/domain/symptoms';
+import { goHome } from '@/state/firstCapture';
+import { palette, soft, space } from '@/theme/tokens';
 
 /**
- * 첫 체험 1단계 W1: 첫 촬영 결과 = 내 두피 유형 공개 (Figma 16번 첫 체험 v3).
- * 결과를 먼저 보여 주고, 다음 화면에서 이 유형에서 흔한 고민을 묻는다.
+ * 첫 촬영 결과 = 두피 유형 (Figma 26번 11 → 12).
+ * 머리카락이 점수만큼 자란 뒤(HairScores) 유형 장면이 열리고, 아래 흰 면에서 내 사진과 증상 요약을 본다. 그다음 고민 고르기(concern)로.
  */
 export default function FirstResult() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [obs, setObs] = useState<Observation | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [uri, setUri] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [hop, setHop] = useState(0);
+  const reduce = useReduceMotion();
+  const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
+  const width = useStageWidth();
 
   useEffect(() => {
-    if (id) backend.getObservation(id).then(setObs).catch(() => {});
+    if (!id) return;
+    // 정밀로 찍었으면 종합 결과와 가장 심한 자리 사진
+    backend.listObservations(5).then((l) => l.find((o) => o.id === id && o.spots) ?? backend.getObservation(id)).then((o) => {
+      setObs(o);
+      setFailed(!o?.result);
+      if (o) backend.imageUrl((o.spots ? o.spots[worstSpot(o.spots)]! : o).image_path).then(setUri, () => {});
+    }, () => setFailed(true));
   }, [id]);
 
-  useFocusEffect(useCallback(() => {
-    setStatusBarStyle('light');
-    return () => setStatusBarStyle('dark');
-  }, []));
-
+  const reveal = useCallback(() => setRevealed(true), []);
   const r = obs?.result;
-  const type = r?.scalp_type ?? 'normal';
-  const deg = symptomDegrees(r);
-  const reveal = typeReveal(type, deg);
-  const close = () => router.replace('/');
+  const show = Boolean(r) && (revealed || reduce === true);
+  const [rise] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!show) return;
+    if (reduce) { rise.setValue(1); return; }
+    Animated.timing(rise, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    const t = setTimeout(() => setHop((v) => v + 1), 350);
+    return () => clearTimeout(t);
+  }, [show, reduce, rise]);
 
+  if (failed) {
+    return (
+      <Screen footer={<Button label="홈으로" onPress={goHome} />}>
+        <View style={{ height: space.xxxl }} />
+        <Text variant="title1">결과를 불러오지 못했어요</Text>
+        <Text>인터넷 연결을 확인해 주세요. 사진은 저장돼 있어요.</Text>
+      </Screen>
+    );
+  }
+  if (!r || reduce == null) return <View style={{ flex: 1, backgroundColor: soft.stage[0] }} />;
+
+  const type = r.scalp_type ?? 'normal';
+  const deg = displayDegrees(r);
+  if (!show) return <HairScores deg={deg} onDone={reveal} />;
+
+  const worldH = 490 + insets.top;
+  const up = (from: number) => ({ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] });
   return (
     <View style={s.screen}>
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
-        <View style={s.hero}>
-          <SafeAreaView edges={['top']}>
-            <View style={s.top}>
-              <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="닫기" style={s.back}>
-                <Icon name="close" color="#FFFFFF" />
-              </Pressable>
-              <StepDots step={1} onColor />
+      <ScrollView contentContainerStyle={{ paddingBottom: space.lg }} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={() => setHop((v) => v + 1)} accessibilityLabel="두플갱어">
+          <TypeWorld type={type} width={win.width} height={worldH} floor={insets.top + 382} body={Math.min(width * 0.62, 250)} hop={hop} greasy={isSevere(deg.oil)}>
+            <Animated.View style={[s.words, { top: insets.top + 56 }, up(14)]}>
+              <Text style={s.soft}>내 두피는</Text>
+              <Text style={s.big}>{type === 'normal' ? '양호한 두피예요' : `${TYPE_NAME[type]} 두피예요`}</Text>
+              <Text style={s.soft}>{TYPE_RESULT[type]}</Text>
+            </Animated.View>
+          </TypeWorld>
+        </Pressable>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top }}><TopBar onBack={null} /></View>
+        <Animated.View style={[s.sheet, up(60)]}>
+          <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+            <Text variant="headline" style={{ fontSize: 18, marginLeft: 8, marginBottom: 14 }}>{obs?.spots ? placeLine(obs.spots).replace('\n', ' ') : '내 사진에서 본 것'}</Text>
+            <View style={s.card}>
+              <PhotoFrame uri={uri} width={Math.min(width, 440) - 40 - 24} frame={0} radius={20} shadow={false} />
+              <View style={{ paddingHorizontal: 10, paddingTop: 16, paddingBottom: 12 }}><SymptomSummary deg={deg} /></View>
             </View>
-          </SafeAreaView>
-          {r ? (
-            <View style={s.heroBody}>
-              <View style={s.chip}>
-                <Text variant="caption" color="#FFFFFF" style={{ fontWeight: '700' }}>두피 친구가 생겼어요</Text>
-              </View>
-              <Text style={s.title}>{reveal.title}</Text>
-              <Text variant="body" color="rgba(255,255,255,0.85)" style={s.body}>{reveal.body}</Text>
-              <Text variant="body" color="#FFFFFF" style={[s.body, { fontWeight: '700' }]}>앞으로 이 친구와 함께 기록해요.</Text>
-            </View>
-          ) : (
-            <View style={s.heroBody}><Text color="#FFFFFF">불러오는 중…</Text></View>
-          )}
-          <View style={s.char} pointerEvents="none">
-            {/* 친구가 생기는 순간: 회색 실루엣 → 몸이 진해지고 → 유형 색 머리카락이 하나씩 돋는다 */}
-            {r ? <FriendCharacter colors={tuftsOf(type)} size={230} silhouette delay={500} /> : <FriendCharacter colors={tuftsOf(type)} size={230} silhouette bald breathe={false} />}
           </View>
-        </View>
-
-        {r && (
-          <View style={{ paddingHorizontal: space.lg, marginTop: space.lg }}>
-            <SymptomCard deg={deg} changes={{}} onPress={() => router.push(`/report/${obs!.id}`)} />
-          </View>
-        )}
+        </Animated.View>
       </ScrollView>
-
-      <SafeAreaView edges={['bottom']} style={s.footer}>
-        <Button label="내 고민 고르기" disabled={!r}
-          onPress={() => router.push({ pathname: '/onboarding/concern', params: { type } })} />
-      </SafeAreaView>
+      <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <Button label="내 고민 고르기" onPress={() => router.push({ pathname: '/onboarding/concern', params: { type } })} />
+        <TextButton label="여기까지 보고 홈으로" onPress={goHome} />
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.bg.canvas },
-  hero: { backgroundColor: palette.violet, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, minHeight: 420, overflow: 'hidden' },
-  top: { height: 44, justifyContent: 'center', paddingHorizontal: space.md },
-  back: { position: 'absolute', left: space.md, zIndex: 1 },
-  heroBody: { paddingHorizontal: space.lg, marginTop: space.lg, gap: space.sm, maxWidth: 260 },
-  chip: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: radius.full, paddingHorizontal: 12, paddingVertical: 6 },
-  title: { fontSize: 34, lineHeight: 42, fontWeight: '800', letterSpacing: -1, color: '#FFFFFF' },
-  body: { lineHeight: 22 },
-  char: { position: 'absolute', right: -16, bottom: -40 },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, backgroundColor: color.bg.canvas },
+  screen: { flex: 1, backgroundColor: soft.page },
+  words: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  soft: { fontSize: 17, lineHeight: 25, fontWeight: '500', color: palette.ink, opacity: 0.72 },
+  big: { fontSize: 36, lineHeight: 48, fontWeight: '800', letterSpacing: -1.8, color: palette.ink },
+  sheet: { marginTop: -38, borderTopLeftRadius: 34, borderTopRightRadius: 34, backgroundColor: soft.page, paddingTop: 28, paddingHorizontal: 20 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 30, padding: 12, boxShadow: soft.shadow },
+  footer: { width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 24, paddingTop: space.sm, backgroundColor: soft.page },
 });

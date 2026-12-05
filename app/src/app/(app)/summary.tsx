@@ -4,13 +4,15 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { LineChart } from '@/components/LineChart';
 import { ScalpImage } from '@/components/ScalpImage';
-import { Button, NavBar, Screen, Text } from '@/components/ui';
+import { Button, MedicalNote, NavBar, Screen, Text } from '@/components/ui';
 import { backend, type Experiment, type ExperimentDetail, type Observation } from '@/data';
 import { formatShortDate, isOpenEnded, parseLocalDate, summarizeExperiment } from '@/domain/experiment';
+import { alignSpots } from '@/domain/spots';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import { recommendFor, useCatalogVersion } from '@/data/catalog';
 import { SYMPTOM, symptomDegrees, symptomHeadline, symptomScore, todayHeadline } from '@/domain/symptoms';
-import { color, palette, radius, space } from '@/theme/tokens';
+import { MEDICAL_NOTE } from '@/domain/wording';
+import { color, radius, space } from '@/theme/tokens';
 
 type Tried = { exp: Experiment; line: string };
 
@@ -48,7 +50,8 @@ export default function Summary() {
   const focus = recommendFor(type).focus;
   const today = todayHeadline(symptomDegrees(last.result));
   const range = `${formatShortDate(new Date(first.created_at))} ~ ${formatShortDate(new Date(last.created_at))}`;
-  const pick = done.length > 10 ? done.filter((_, i) => i % Math.ceil(done.length / 10) === 0 || i === done.length - 1) : done;
+  const line = alignSpots(done);
+  const pick = line.length > 10 ? line.filter((_, i) => i % Math.ceil(line.length / 10) === 0 || i === line.length - 1) : line;
 
   const text = [
     '두피 기록 요약 (두피로그)',
@@ -56,7 +59,7 @@ export default function Summary() {
     `두피 유형: ${TYPE_NAME[type]} (사진으로 본 결과)`,
     `지금 상태: ${today.title.replace('\n', ' ')}`,
     ...tried.map((t) => `써 본 것: ${t.exp.product_name || t.exp.title} (${formatShortDate(parseLocalDate(t.exp.start_at))}부터) ${t.line}`),
-    '본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.',
+    MEDICAL_NOTE,
   ].join('\n');
 
   return (
@@ -74,7 +77,7 @@ export default function Summary() {
           <View key={t.exp.id} style={{ gap: 2 }}>
             <Text variant="caption" color={color.text.secondary}>{isOpenEnded(t.exp.end_at) ? `${formatShortDate(parseLocalDate(t.exp.start_at))}부터 쓰는 중` : `${formatShortDate(parseLocalDate(t.exp.start_at))}~${formatShortDate(parseLocalDate(t.exp.end_at))}`}</Text>
             <Text variant="bodyStrong">{t.exp.product_name || t.exp.title}</Text>
-            <Text variant="caption" color={palette.rose}>{t.line}</Text>
+            <Text variant="caption">{t.line}</Text>
           </View>
         ))}
         <View style={s.hr} />
@@ -88,7 +91,7 @@ export default function Summary() {
           <View style={{ flex: 1, gap: 4 }}><ScalpImage imagePath={first.image_path} /><Text variant="caption" color={color.text.secondary}>{formatShortDate(new Date(first.created_at))}</Text></View>
           <View style={{ flex: 1, gap: 4 }}><ScalpImage imagePath={last.image_path} /><Text variant="caption" color={color.text.secondary}>{formatShortDate(new Date(last.created_at))}</Text></View>
         </View>
-        <Text variant="micro" color={color.text.tertiary}>사진으로 살펴본 참고 기록이에요. 의료 진단이 아니에요.</Text>
+        <MedicalNote />
       </View>
     </Screen>
   );

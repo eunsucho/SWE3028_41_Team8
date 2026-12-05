@@ -21,7 +21,7 @@ const yOf = (avg: number) => BASE - 10 - (avg / 3) * (BASE - 10 - TOP);
  * 홈 월별 변화 (Figma 19번 H1): 측정 기준 = 한 달. 한 증상(지금 가장 눈에 띄는 것)의 달별 평균 꺾은선,
  * 맨 처음·마지막 점에 단계 말, 제목은 기록 있는 첫 달과 마지막 달을 흔들림 기준으로 비교.
  */
-export function MonthlyChangeCard({ observations, symptom }: { observations: Observation[]; symptom: SymptomKey }) {
+export function MonthlyChangeCard({ observations, symptom, where }: { /** 한 자리로만 계산했으면 그 자리 이름 */ where?: string; observations: Observation[]; symptom: SymptomKey }) {
   const pts = monthlyAverages(observations, symptom, new Date());
   const title = monthlyHeadline(pts, symptom);
   const ink = SYMPTOM[symptom].color;
@@ -66,7 +66,7 @@ export function MonthlyChangeCard({ observations, symptom }: { observations: Obs
           </SvgText>
         ))}
       </Svg>
-      <Text variant="caption" color={color.text.secondary}>{`${SYMPTOM[symptom].label} · 한 달 동안 찍은 기록의 평균`}</Text>
+      <Text variant="caption" color={color.text.secondary}>{`${SYMPTOM[symptom].label} · 한 달 동안 찍은 ${where ? `${where} ` : ''}기록의 평균`}</Text>
     </View>
   );
 }

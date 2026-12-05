@@ -10,14 +10,16 @@ import { insightSentence, tagInsights } from '@/domain/insights';
 import { backend, type Experiment, type Observation } from '@/data';
 import { experimentProgress, isOpenEnded, toLocalDateString } from '@/domain/experiment';
 import { formatDate, washedLabel } from '@/domain/format';
+import { samePlaces } from '@/domain/spots';
 import { typeDegrees } from '@/domain/scalpDegree';
 import { symptomDegrees, symptomHeadline, todayHeadline } from '@/domain/symptoms';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 function statusLine(o: Observation, list: Observation[]): string {
   if (o.status === 'done') {
-    const prev = list.find((p) => p.id === o.prev_observation_id)?.result;
-    return prev ? symptomHeadline(typeDegrees(prev.items), typeDegrees(o.result?.items), undefined, '지난번') : todayHeadline(symptomDegrees(o.result)).title.replace('\n', ' ');
+    const prev = list.find((p) => p.id === o.prev_observation_id);
+    const same = prev?.result ? samePlaces(prev, o) : null;
+    return same ? symptomHeadline(typeDegrees(same.before?.items), typeDegrees(same.now?.items), undefined, '지난번') : todayHeadline(symptomDegrees(o.result)).title.replace('\n', ' ');
   }
   if (o.status === 'error') return o.error_code === 'server_error' ? '분석하지 못했어요' : '사진을 다시 찍어야 해요';
   return '분석 중이에요';

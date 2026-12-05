@@ -3,9 +3,9 @@ import { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { DEVICE_MODEL } from '@/analysis';
-import { Character } from '@/components/Art';
-
-import { Button, Chip, Screen, SectionGap, Text } from '@/components/ui';
+import { Doppel } from '@/components/Doppel';
+import { HAIR_OF } from '@/components/doppel/shapes';
+import { Button, Chip, MedicalNote, Screen, SectionGap, Text } from '@/components/ui';
 import { backend } from '@/data';
 import { requestReminderPermission, syncReminders } from '@/notifications/reminders';
 import { useSession } from '@/state/session';
@@ -22,6 +22,8 @@ export default function My() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  // 발표·시험용 화면은 '마이' 제목을 길게 눌러야 보인다
+  const [dev, setDev] = useState(false);
   const [scalpType, setScalpType] = useState<ScalpType | null>(null);
 
   useFocusEffect(
@@ -52,6 +54,7 @@ export default function My() {
     setBusy(true);
     try {
       await backend.deleteAllMyData();
+      setScalpType(null);
       setDone('기록과 사진을 모두 지웠어요.');
     } catch {
       setDone('지우지 못했어요. 인터넷 연결을 확인해 주세요.');
@@ -65,9 +68,9 @@ export default function My() {
   return (
     <Screen>
       <View style={{ height: space.md }} />
-      <Text variant="title1">마이</Text>
+      <Text variant="title1" onLongPress={() => setDev((v) => !v)}>마이</Text>
       <View style={st.profile}>
-        <Character type={latestType} size={64} />
+        <Doppel width={64} blank={!latestType} expr="hello" hair={latestType ? HAIR_OF[latestType].style : null} colors={latestType ? HAIR_OF[latestType].colors : undefined} shadow={0} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="headline" numberOfLines={1}>{profile?.nickname || session?.email || '두피로그 사용자'}</Text>
           <Text variant="caption" color={color.text.secondary}>
@@ -81,7 +84,7 @@ export default function My() {
       <Row label="기록 요약 만들기" value="약사·의사에게 보여주기" onPress={() => router.push('/summary')} />
       <SectionGap />
 
-      {Platform.OS !== 'web' && (
+      {dev && Platform.OS !== 'web' && (
         <>
           <Text variant="caption" color={palette.violet} style={st.group}>개발자</Text>
           <Row label="모델 성능 실험" value={DEVICE_MODEL === 'tflite' ? '분석: TFLite' : '분석: 가짜 모델'} onPress={() => router.push('/bench')} />
@@ -128,8 +131,9 @@ export default function My() {
 
       <Text variant="caption" color={palette.violet} style={st.group}>안내</Text>
       <Text variant="caption" color={color.text.secondary}>
-        두피로그는 의료기기가 아니에요. 가렵거나 아프거나, 머리카락이 갑자기 많이 빠지면 피부과에 가 보세요.
+        {'가렵거나 아프거나, 머리카락이 갑자기 많이 빠지면\n피부과에 가 보세요.'}
       </Text>
+      <MedicalNote />
       <Row label="로그아웃" onPress={() => backend.signOut()} />
       <SectionGap />
 

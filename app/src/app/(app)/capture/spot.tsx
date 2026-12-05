@@ -1,76 +1,57 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { SPOT_ART } from '@/capture/spotArt';
-import { SpotGrid, SpotStrip } from '@/capture/SpotGuide';
+import { MyDoppel } from '@/capture/MyDoppel';
+import { SpotGrid, SpotStage, SpotStrip } from '@/capture/SpotGuide';
 import { SPOTS, spotShots, withObject } from '@/capture/spots';
-import { Button, Screen, Text } from '@/components/ui';
-import { color, palette, space } from '@/theme/tokens';
+import { Stage, TextButton, Title, TopBar } from '@/components/onboarding/kit';
+import { Button, Text } from '@/components/ui';
+import { palette } from '@/theme/tokens';
 
 /**
- * 정밀 촬영(다섯 곳): 한 자리를 찍을 때마다 나오는 화면. Figma 19쪽 C1 380:138 · C2 380:186.
- * 위에 다섯 자리 줄(찍은 자리 ✓ · 지금 찍을 자리 분홍 · 남은 자리 흐리게), 가운데 다음 자리 머리 그림.
- * 다 찍으면 다섯 자리 그림 + 분석하기. 분석·저장은 아직 정수리 사진 한 장만 (capture/spots.ts).
+ * 정밀 촬영(다섯 곳): 한 자리를 찍을 때마다 나오는 화면 (12/4 두플갱어 톤).
+ * 위에 다섯 자리 줄(찍은 자리 ✓ · 지금 찍을 자리 · 남은 자리), 가운데 다음 자리 머리에 현미경이 닿는다.
+ * 다 찍으면 다섯 자리 그림 + 분석하기. 찍은 자리마다 저장하고 분석한다 (capture/tags).
  */
 export default function SpotDone() {
   const params = useLocalSearchParams<{ done: string }>();
   const done = Math.max(1, Math.min(SPOTS.length, Number(params.done) || 1));
-  const { width } = useWindowDimensions();
-  const contentW = width - space.lg * 2;
-  const finished = done >= SPOTS.length;
 
   const shoot = (spot: number) => router.replace({ pathname: '/capture/camera', params: { spot: String(spot), mode: 'full' } });
-  // 분석·저장은 아직 첫 자리 사진 한 장만 (spots.ts)
-  const finish = () => router.replace({ pathname: '/capture/tags', params: { uri: spotShots.list()[0] } });
+  const finish = () => router.replace({ pathname: '/capture/tags', params: { uri: spotShots.list()[0], mode: 'full' } });
 
-  if (finished) {
+  if (done >= SPOTS.length) {
     return (
-      <Screen footer={<Button label="분석하기" onPress={finish} />}>
-        <View style={{ height: space.xxl }} />
-        <SpotGrid width={contentW} mark="check" />
-        <View style={{ height: space.lg }} />
-        <View style={{ gap: 4 }}>
-          <Text variant="title1">다섯 곳 다 찍었어요</Text>
-          <Text>이제 자리마다 두피 상태를 살펴볼게요.</Text>
-        </View>
-      </Screen>
+      <Stage top={<TopBar onBack={null} />} footer={<Button label="분석하기" onPress={finish} />}>
+        <Title sub="이제 두피 상태를 살펴볼게요.">다섯 곳 다 찍었어요</Title>
+        <SpotGrid />
+        <View style={s.char}><MyDoppel width={170} expr="joy" /></View>
+      </Stage>
     );
   }
 
   const prev = SPOTS[done - 1];
   const next = SPOTS[done];
   return (
-    <Screen footer={
+    <Stage top={<TopBar onBack={null} />} footer={
       <>
-        <View style={{ flexDirection: 'row', gap: space.xs }}>
-          <Button variant="secondary" label={`${prev.name} 다시 찍기`} onPress={() => shoot(done - 1)} style={st.retake} />
-          <Button label={`${next.name} 찍기`} onPress={() => shoot(done)} style={{ flex: 1 }} />
+        <Button label={`${next.name} 찍기`} icon="camera" onPress={() => shoot(done)} />
+        <View style={s.more}>
+          <TextButton label={`${prev.name} 다시 찍기`} onPress={() => shoot(done - 1)} />
+          <TextButton label="여기까지만 분석하기" onPress={finish} />
         </View>
-        <Pressable onPress={finish} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: space.xxs }}>
-          <Text variant="label" color={palette.violet} style={{ fontWeight: '700' }}>여기까지만 찍고 분석하기</Text>
-        </Pressable>
       </>
     }>
-      <View style={{ height: space.sm }} />
-      <SpotStrip current={done} width={contentW} />
-      <View style={st.hero}>
-        <Image source={SPOT_ART[next.key]} style={st.heroImg} resizeMode="cover" accessibilityIgnoresInvertColors
-          accessibilityLabel={`${next.name} 자리 그림`} />
-        <View style={st.badge}>
-          <Text variant="micro" color="#FFFFFF" style={{ fontWeight: '700', fontSize: 12 }}>{`${done + 1} / ${SPOTS.length}  ${next.name}`}</Text>
-        </View>
-      </View>
-      <View style={{ gap: 4 }}>
-        <Text variant="title1">{`이번엔 ${withObject(next.name)} 찍어요`}</Text>
-        <Text>{next.guide}</Text>
-      </View>
-    </Screen>
+      <SpotStrip current={done} />
+      <Title>{`이번엔 ${withObject(next.name)} 찍어요`}</Title>
+      <Text variant="body" style={s.guide}>{next.guide}</Text>
+      <SpotStage key={next.key} spot={next.key} from={prev.key} />
+    </Stage>
   );
 }
 
-const st = StyleSheet.create({
-  hero: { width: '100%', aspectRatio: 320 / 300, borderRadius: 24, overflow: 'hidden', backgroundColor: '#FFFFFF' },
-  heroImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  badge: { position: 'absolute', left: 12, top: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.ink },
-  retake: { flex: 1, backgroundColor: color.bg.subtle, borderWidth: 0 },
+const s = StyleSheet.create({
+  guide: { marginTop: -18, marginBottom: 20, color: palette.ink, textAlign: 'center' },
+  char: { flex: 1, minHeight: 160, alignItems: 'center', justifyContent: 'flex-end' },
+  more: { flexDirection: 'row', justifyContent: 'center' },
 });

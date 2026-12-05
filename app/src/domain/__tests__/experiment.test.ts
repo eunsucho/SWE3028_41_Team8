@@ -251,7 +251,7 @@ describe('experimentShareText', () => {
     const recs = [obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 1, dandruff: 1 }), obs({ excess_sebum: 0.8, dandruff: 1 })];
     const s = summarizeExperiment([b1, b2, ...recs], [b1.id, b2.id]);
     expect(experimentShareText('새 샴푸', 28, s)).toBe(
-      "두피로그: '새 샴푸' 쓴 지 28일\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n기록 3번으로 비교했어요. 의료 진단이 아니에요.",
+      "두피로그: '새 샴푸' 쓴 지 28일\n시작할 때보다 지성은 좋아졌어요\n- 지성: 보통 → 약간\n기록 3번으로 비교했어요.\n본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.",
     );
   });
 });

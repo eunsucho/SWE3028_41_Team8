@@ -4,7 +4,7 @@ import { ActivityIndicator, Image, Linking, Platform, StyleSheet, View } from 'r
 
 import { Character } from '@/components/Art';
 import { SymptomRadar } from '@/components/report/SymptomRadar';
-import { Button, Screen, Text } from '@/components/ui';
+import { Button, MedicalNote, Screen, Text } from '@/components/ui';
 import { fetchSharedReport, type SharedReport, type SharedVisit } from '@/data/sharedReport';
 import { formatShortDate } from '@/domain/experiment';
 import { TYPE_NAME } from '@/domain/scalpDegree';
@@ -69,7 +69,7 @@ function Report({ report }: { report: SharedReport }) {
         <Character type={sm.type} size={88} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="label">{TYPE_NAME[sm.type]}</Text>
-          <Text variant="title2" style={keepAll}>{sm.title}</Text>
+          <Text variant="title2">{sm.title}</Text>
         </View>
       </View>
 
@@ -85,7 +85,7 @@ function Report({ report }: { report: SharedReport }) {
       {report.designer_note ? (
         <View style={s.note}>
           <Text variant="label" style={{ fontWeight: '700' }}>{report.designer_name ? `${report.designer_name} 디자이너` : report.salon_name}</Text>
-          <Text style={keepAll}>{report.designer_note}</Text>
+          <Text>{report.designer_note}</Text>
         </View>
       ) : null}
 
@@ -122,7 +122,7 @@ function Report({ report }: { report: SharedReport }) {
         </View>
       )}
 
-      <Text variant="micro" color={color.text.tertiary}>본 서비스에서 제공하는 정보는 일반적인 건강 정보이며, 의학적 진단이나 치료를 대체할 수 없습니다.</Text>
+      <MedicalNote />
     </>
   );
 }
@@ -137,9 +137,6 @@ function Photo({ visit, label }: { visit: SharedVisit; label: string }) {
     </View>
   );
 }
-
-// 웹에서 한국어가 글자 중간에서 줄바꿈되지 않게 (단어 단위)
-const keepAll = (Platform.OS === 'web' ? { wordBreak: 'keep-all' } : {}) as object;
 
 const s = StyleSheet.create({
   // 넓은 화면(PC)에서는 폰 폭으로 가운데

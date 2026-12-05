@@ -9,12 +9,6 @@ import { captureCounts } from '@/domain/detail';
 import { isOpenEnded, toLocalDateString } from '@/domain/experiment';
 import { color, palette, space } from '@/theme/tokens';
 
-/** "샴푸로", "토닉으로" (받침 있고 ㄹ이 아니면 '으로') */
-function ro(word: string): string {
-  const c = word.charCodeAt(word.length - 1) - 0xac00;
-  const jong = c >= 0 && c <= 11171 ? c % 28 : 0;
-  return `${word}${jong !== 0 && jong !== 8 ? '으로' : '로'}`;
-}
 const tintOf = (e: Experiment) => (e.change_type === 'habit' ? palette.yellowSubtle : palette.lavender);
 
 /**
@@ -48,7 +42,7 @@ export function MonthCard({ observations, experiments }: { observations: Observa
       {inMonth.map((e) => (
         <View key={e.id} style={s.legend}>
           <View style={[s.swatch, { backgroundColor: tintOf(e) }]} />
-          <Text variant="micro" color={color.text.secondary}>{`${e.change_type === 'habit' ? '연노랑' : '연보라'} 칸 = ${ro(e.product_name || e.title)} 바꾼 기간`}</Text>
+          <Text variant="micro" color={color.text.secondary}>{`${e.change_type === 'habit' ? '연노랑' : '연보라'} 칸: ${e.product_name || e.title}`}</Text>
         </View>
       ))}
       <View style={s.counts}>

@@ -35,6 +35,11 @@ export function verdictOf(degree: number): string {
   return VERDICT[degreeLevel(degree)];
 }
 
+/** 가장 나쁜 단계 '집중 관리' */
+export function isSevere(degree: number | null | undefined): boolean {
+  return degree != null && degreeLevel(degree) >= 3;
+}
+
 /** '양호'가 아닌 것 = 정도 ≥ 0.5. 대표 두피 타입의 '있음'(PRESENT_MIN)과 같은 경계 */
 export function isNoticeable(degree: number | null | undefined): boolean {
   return degree != null && degreeLevel(degree) >= 1;

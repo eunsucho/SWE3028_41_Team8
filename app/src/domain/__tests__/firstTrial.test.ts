@@ -1,5 +1,5 @@
 import { CONCERNS, concernsForType } from '@/data/concerns';
-import { concernMatch, itsA, photoSentence, shampooSubtitle, STAR_CONCERN, typeReveal, wheelOrder } from '../firstTrial';
+import { concernMatch, itsA, photoSentence, shampooSubtitle, scoreSteps, STAR_CONCERN, typeReveal, wheelOrder } from '../firstTrial';
 import type { ScalpType } from '../scalpType';
 
 describe('typeReveal (W1 유형 공개)', () => {
@@ -14,6 +14,25 @@ describe('typeReveal (W1 유형 공개)', () => {
     expect(photoSentence({ flake: 0.8 })).toBe('사진에서 각질이 조금 보여요.');
     expect(photoSentence({ oil: 0.6, dandruff: 2.7, bump: 1.6 })).toBe('사진에서 비듬이 많이 보이고, 뾰루지는 꽤 있어요.');
     expect(photoSentence({ oil: 0.1, redness: 0.2 })).toBe('사진에서 다섯 가지 모두 양호해요.');
+  });
+});
+
+describe('scoreSteps (첫 결과 공개)', () => {
+  const text = (d: Parameters<typeof scoreSteps>[0]) => scoreSteps(d).map((x) => x.text);
+  it('양호한 것을 묶고, 나머지는 점수가 높은 것부터', () => {
+    const steps = scoreSteps({ bump: 0.1, dandruff: 0.2, flake: 0.3, hair: 0.4, redness: 1.1, oil: 2.1 });
+    expect(steps.map((x) => x.text)).toEqual([
+      '두피 분석이 끝났어요', '뾰루지, 비듬, 각질은\n거의 없어요', '탈모 징후도 거의 없어요', '붉은기는 조금 있는 편이에요', '기름기가 가장 많이 보여요', '기름진 두피는 흔해요',
+    ]);
+    expect(steps.flatMap((x) => x.keys).sort()).toEqual(['bump', 'dandruff', 'flake', 'hair', 'oil', 'redness']);
+  });
+  it('사진 100장 이야기는 기름기가 가장 많고 중등도 이상일 때만', () => {
+    expect(text({ oil: 1.3 })).not.toContain('기름진 두피는 흔해요');
+    expect(text({ oil: 2, redness: 2.4 })).not.toContain('기름진 두피는 흔해요');
+  });
+  it('하나만 눈에 띄거나 탈모만 눈에 띌 때', () => {
+    expect(text({ dandruff: 2 })).toEqual(['두피 분석이 끝났어요', '비듬은 많은 편이에요']);
+    expect(text({ oil: 0.2, hair: 1.6 })).toEqual(['두피 분석이 끝났어요', '기름기는\n거의 없어요', '탈모 징후가 보여요']);
   });
 });
 

@@ -1,14 +1,25 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps, type ViewStyle } from 'react-native';
+import { Children, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LEVEL_LABEL } from '@/domain/items';
+import { keepWords, MEDICAL_NOTE } from '@/domain/wording';
 import { color, radius, space, type, type TypeVariant } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 
-export function Text({ variant = 'body', color: c = color.text.primary, style, ...rest }:
+// 한국어가 단어 중간에서 줄바꿈되지 않게
+const KEEP = (Platform.OS === 'web' ? { wordBreak: 'keep-all' } : null) as object | null;
+const wrap = (children: ReactNode) =>
+  Platform.OS === 'android' ? Children.map(children, (c) => (typeof c === 'string' ? keepWords(c) : c)) : children;
+
+export function Text({ variant = 'body', color: c = color.text.primary, style, children, ...rest }:
   TextProps & { variant?: TypeVariant; color?: string }) {
-  return <RNText {...rest} style={[type[variant], { color: c }, style]} />;
+  return <RNText lineBreakStrategyIOS="hangul-word" {...rest} style={[type[variant], { color: c }, KEEP, style]}>{wrap(children)}</RNText>;
+}
+
+/** 화면 맨 아래 안내: 의학적 진단이 아니다 */
+export function MedicalNote() {
+  return <Text variant="micro" color={color.text.tertiary}>{MEDICAL_NOTE.replace(', ', ',\n')}</Text>;
 }
 
 export function Screen({ children, scroll = true, footer, header }:
