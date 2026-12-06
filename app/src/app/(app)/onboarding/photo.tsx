@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { quickSpot, spotIndex } from '@/capture/spots';
 import { PhotoStep } from '@/components/onboarding/PhotoStep';
 import { goHome } from '@/state/firstCapture';
 
@@ -7,6 +8,6 @@ import { goHome } from '@/state/firstCapture';
 export default function Photo() {
   return (
     <PhotoStep step={1} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} onSkip={goHome}
-      onPicked={(uri) => router.push({ pathname: '/capture/check', params: { uri, mode: 'quick' } })} />
+      onPicked={(uri) => router.push({ pathname: '/capture/check', params: { uri, mode: 'quick', spot: String(spotIndex(quickSpot.get() ?? 'crown')) } })} />
   );
 }

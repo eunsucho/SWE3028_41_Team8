@@ -7,9 +7,8 @@ import { HAIR_OF } from '@/components/doppel/shapes';
 import { GUTTER, Stage, Title, TopBar, useStageWidth } from '@/components/onboarding/kit';
 import { Button, Text } from '@/components/ui';
 import { backend } from '@/data';
-import { concernsFor, useCatalogVersion } from '@/data/catalog';
+import { allConcerns, useCatalogVersion } from '@/data/catalog';
 import { wheelOrder } from '@/domain/firstTrial';
-import { TYPE_NAME } from '@/domain/scalpDegree';
 import type { ScalpType } from '@/domain/scalpType';
 import { useSession } from '@/state/session';
 import { color, soft } from '@/theme/tokens';
@@ -22,14 +21,14 @@ const TYPES: ScalpType[] = ['normal', 'oily', 'dry', 'sensitive', 'dandruff', 's
 
 /**
  * 첫 체험 2단계 W2: 방금 알게 된 유형에서 가장 신경 쓰이는 고민 하나 (Figma 26번 13).
- * 선택지는 그 유형의 고민만(성분 사전 v0.3 concerns). 사진 근거와 바로 이어지는 고민(★)이 가운데서 시작한다.
- * 고른 고민은 프로필 concerns에 저장하고, 샴푸 궁합(W4)이 이 고민 기준으로 판정한다.
+ * 선택지는 고민 전체(성분 사전 v0.3 concerns, 12/7 UT 뒤). 유형과 바로 이어지는 고민(★)이 가운데서 시작한다.
+ * 고른 고민은 프로필 concerns에 태그로만 저장한다. 샴푸 궁합(W4)은 두피 유형 기준 (data/catalog typeConcern).
  */
 export default function Concern() {
   useCatalogVersion();
   const params = useLocalSearchParams<{ type?: string }>();
   const type: ScalpType = TYPES.includes(params.type as ScalpType) ? (params.type as ScalpType) : 'normal';
-  const { items: CONCERNS, start: START } = useMemo(() => wheelOrder(concernsFor(type), type), [type]);
+  const { items: CONCERNS, start: START } = useMemo(() => wheelOrder(allConcerns(), type), [type]);
   const { refreshProfile } = useSession();
   const width = useStageWidth();
   const { height } = useWindowDimensions();
@@ -63,7 +62,7 @@ export default function Concern() {
   return (
     <Stage scroll={false} top={<TopBar step={2} right="건너뛰기" onRight={() => router.push('/onboarding/shampoo')} />}
       footer={<Button label="이 고민으로 정하기" onPress={next} loading={busy} />}>
-      <Title over={type === 'normal' ? '양호한 두피에서' : `${TYPE_NAME[type]} 두피에서`}>가장 신경 쓰이는 건?</Title>
+      <Title>가장 신경 쓰이는 건?</Title>
       <View style={s.wheel}>
         <View style={s.band} pointerEvents="none" />
         <Animated.ScrollView

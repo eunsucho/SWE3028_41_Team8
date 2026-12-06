@@ -16,7 +16,18 @@ export const SPOTS: { key: SpotKey; name: string; hint: string; guide: string }[
   { key: 'back', name: '뒤통수', hint: '목덜미 위, 머리가 시작하는 곳', guide: '목덜미 위, 머리카락이 시작되는 곳에\n현미경을 대 주세요.' },
 ];
 
-/** 촬영 방법 (촬영 흐름 C0, Figma 19쪽 380:73). quick = 정수리 한 곳, full = 다섯 곳 */
+/** 간편 촬영 자리 (12/7 UT 뒤): 정수리 고정 대신 고민 부위 한 곳. 처음 고른 곳을 계속 찍어야 비교된다.
+ *  이번에 고른 자리는 여기에, 다음에는 마지막 간편 촬영 기록의 자리를 쓴다 (capture/mainSpot) */
+let pickedSpot: SpotKey | null = null;
+export const quickSpot = {
+  get: () => pickedSpot,
+  set: (k: SpotKey) => {
+    pickedSpot = k;
+  },
+};
+export const spotIndex = (k: SpotKey) => Math.max(0, SPOTS.findIndex((s) => s.key === k));
+
+/** 촬영 방법 (촬영 흐름 C0, Figma 19쪽 380:73). quick = 고민 부위 한 곳, full = 다섯 곳 */
 export type CaptureMode = 'quick' | 'full';
 export const isCaptureMode = (v: unknown): v is CaptureMode => v === 'quick' || v === 'full';
 

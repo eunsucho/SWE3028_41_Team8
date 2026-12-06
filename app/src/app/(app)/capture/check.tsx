@@ -30,7 +30,7 @@ export default function Check() {
   const onward = (kept: boolean) => {
     if (!uri) return;
     if (kept) markKeptAnyway(uri);
-    if (mode !== 'full') return router.replace({ pathname: '/capture/tags', params: { uri } });
+    if (mode !== 'full') return router.replace({ pathname: '/capture/tags', params: { uri, spot: String(spot) } });
     spotShots.set(spot, uri);
     router.replace({ pathname: '/capture/spot', params: { done: String(spot + 1) } });
   };

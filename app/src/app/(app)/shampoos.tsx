@@ -4,11 +4,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Chip, NavBar, Screen, Text } from '@/components/ui';
 import { backend } from '@/data';
-import { concernByKey, findShampoos, finderIngredients, goodForMe, ingredient, isFinderIngredient, useCatalogVersion } from '@/data/catalog';
+import { findShampoos, finderIngredients, goodForMe, ingredient, isFinderIngredient, useCatalogVersion } from '@/data/catalog';
 import { TYPE_NAME } from '@/domain/scalpDegree';
 import type { ScalpType } from '@/domain/scalpType';
 import type { ShampooHit } from '@/domain/shampooFinder';
-import { useSession } from '@/state/session';
 import { color, palette, radius, space } from '@/theme/tokens';
 
 const PAGE = 30;
@@ -21,10 +20,8 @@ const nameOf = (k: string) => ingredient(k)?.name ?? k;
  */
 export default function Shampoos() {
   const { keys } = useLocalSearchParams<{ keys?: string }>();
-  const { profile } = useSession();
   const version = useCatalogVersion();
   const fromParam = useMemo(() => (keys ? keys.split(',').filter(isFinderIngredient) : []), [keys, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const concernKey = profile?.concerns?.[0] ?? null;
 
   const [type, setType] = useState<ScalpType | null>(null);
   const [selected, setSelected] = useState<string[] | null>(fromParam.length ? fromParam : null);
@@ -37,7 +34,7 @@ export default function Shampoos() {
     backend.listObservations(20)
       .then((l) => l.find((o) => o.status === 'done' && o.result?.scalp_type)?.result?.scalp_type ?? null)
       .catch(() => null)
-      .then((t) => { setType(t); setSelected(goodForMe(t, concernKey)); });
+      .then((t) => { setType(t); setSelected(goodForMe(t, null)); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const picked = selected ?? [];
@@ -52,14 +49,12 @@ export default function Shampoos() {
     setSelected(picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k]);
   };
 
-  const concern = concernByKey(concernKey);
+  // 처음 골라 두는 성분은 두피 유형 기준 (12/7 UT 뒤, 고민은 태그로만)
   const lead = fromParam.length
     ? `${fromParam.map(nameOf).join(', ')} 성분이 든 샴푸예요.`
-    : concern?.judge === 'help'
-      ? `'${concern.label}'에 도움 되는 성분으로 골랐어요.`
-      : type
+    : type
         ? `${TYPE_NAME[type]} 두피에 도움 되는 성분으로 골랐어요.`
-        : '도움 받고 싶은 성분을 골라 보세요.';
+      : '도움 받고 싶은 성분을 골라 보세요.';
 
   return (
     <Screen header={<NavBar leading="back" onLeading={() => router.back()} />}>

@@ -8,11 +8,10 @@ import { Bubble, GUTTER, Stage, TextButton, Title, TopBar, useStageWidth } from 
 import { WASH_BG, WashGame } from '@/components/onboarding/WashGame';
 import { Button, Screen, Text } from '@/components/ui';
 import { backend, type Observation } from '@/data';
-import { allProducts, concernByKey, ingredient, STEP_KEYS, useCatalogVersion, type StepKey } from '@/data/catalog';
-import { CONCERN_VERDICT_TITLE, concernMatch, STAR_CONCERN, type ConcernVerdict } from '@/domain/firstTrial';
+import { allProducts, ingredient, STEP_KEYS, typeConcern, useCatalogVersion, type StepKey } from '@/data/catalog';
+import { CONCERN_VERDICT_TITLE, concernMatch, type ConcernVerdict } from '@/domain/firstTrial';
 import { isNoticeable, symptomDegrees } from '@/domain/symptoms';
 import { goHome } from '@/state/firstCapture';
-import { useSession } from '@/state/session';
 import { palette, soft, space } from '@/theme/tokens';
 
 const FACE: Record<ConcernVerdict, Expression> = { good: 'wink', clear: 'joy', missing: 'worry', irritant: 'worry', none: 'hello' };
@@ -41,7 +40,6 @@ function Row({ name, effect, tone }: { name: string; effect: string; tone?: stri
 export default function Match() {
   useCatalogVersion();
   const { name } = useLocalSearchParams<{ name: string }>();
-  const { profile } = useSession();
   const width = useStageWidth();
   const [washed, setWashed] = useState(false);
   const [latest, setLatest] = useState<Observation | null | undefined>(undefined);
@@ -53,8 +51,8 @@ export default function Match() {
   const product = allProducts().find((p) => p.name === name) ?? null;
   const type = latest?.result?.scalp_type ?? 'normal';
   const deg = symptomDegrees(latest?.result);
-  // 예전(v2) 고민 키가 남아 있으면 이 유형의 대표 고민으로
-  const concern = concernByKey(profile?.concerns?.[0]) ?? concernByKey(STAR_CONCERN[type]) ?? null;
+  // 궁합은 두피 유형 기준 (12/7 UT 뒤). 고른 고민은 태그로만 남는다
+  const concern = typeConcern(type);
   const m = product && concern
     ? concernMatch(product, concern, { strength: (k) => ingredient(k)?.strength, hasDandruff: isNoticeable(deg.dandruff) })
     : null;
@@ -94,7 +92,7 @@ export default function Match() {
   const hero = m.helpful.slice(0, 2).map(nameOf);
   return (
     <Stage scroll={false} background={WASH_BG} top={<TopBar step={3} />}>
-      <Title size={28} sub={`고민 '${concern.label}' 기준`}>{CONCERN_VERDICT_TITLE[m.verdict]}</Title>
+      <Title size={28} sub={`'${concern.label}' 기준`}>{CONCERN_VERDICT_TITLE[m.verdict]}</Title>
       <View style={s.scene}>
         {goodish && <View style={{ position: 'absolute', left: width * 0.04, top: 0 }}><Bubble size={hero[0] ? 98 : 56}>{hero[0] && <Text variant="caption" style={s.ing}>{hero[0]}</Text>}</Bubble></View>}
         {goodish && <View style={{ position: 'absolute', right: width * 0.05, top: -4 }}><Bubble size={hero[1] ? 92 : 40}>{hero[1] && <Text variant="caption" style={s.ing}>{hero[1]}</Text>}</Bubble></View>}

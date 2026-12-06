@@ -5,10 +5,8 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { Icon } from '@/components/Icon';
 import { GUTTER, Stage, TextButton, Title, TopBar } from '@/components/onboarding/kit';
 import { Text } from '@/components/ui';
-import { allProducts, concernByKey, useCatalogVersion } from '@/data/catalog';
-import { shampooSubtitle } from '@/domain/firstTrial';
+import { allProducts, useCatalogVersion } from '@/data/catalog';
 import { goHome } from '@/state/firstCapture';
-import { useSession } from '@/state/session';
 import { color, palette, soft, space, type } from '@/theme/tokens';
 
 const compact = (s: string) => s.replace(/\s+/g, '').toLowerCase();
@@ -17,7 +15,6 @@ const BRANDS = 10;
 /** 지금 쓰는 샴푸 찾기 (Figma 26번 14). 브랜드를 눌러 고르거나 이름으로 찾는다. 목록에 없으면 이름만 적고 기록으로 */
 export default function Shampoo() {
   const version = useCatalogVersion();
-  const { profile } = useSession();
   const [q, setQ] = useState('');
   // 제품이 많은 브랜드부터
   const brands = useMemo(() => {
@@ -36,7 +33,7 @@ export default function Shampoo() {
 
   return (
     <Stage top={<TopBar step={2} />} footer={<TextButton label="나중에 할게요" onPress={goHome} />}>
-      <Title sub={shampooSubtitle(concernByKey(profile?.concerns?.[0]))}>지금 쓰는 샴푸를 알려 주세요</Title>
+      <Title sub="내 두피 유형에 맞는지 성분으로 봐 드려요">지금 쓰는 샴푸를 알려 주세요</Title>
       <View style={s.search}>
         <Icon name="search" size={21} color={soft.sub} />
         <TextInput style={s.input} value={q} onChangeText={setQ} placeholder="제품 이름이나 브랜드" placeholderTextColor={color.text.tertiary}

@@ -21,8 +21,8 @@ const WASHED = [
 
 /** 사진 확인 + 질문 (Figma 26번 9). 첫 촬영은 감은 시간만, 그다음부터는 평소 습관도 묻는다 */
 export default function Tags() {
-  const { uri, mode } = useLocalSearchParams<{ uri: string; mode?: string }>();
-  // 정밀 촬영: 찍은 자리마다 기록 하나. 앱을 껐다 켜서 사진 목록이 비었으면 이 사진(정수리)만
+  const { uri, mode, spot } = useLocalSearchParams<{ uri: string; mode?: string; spot?: string }>();
+  // 정밀 촬영: 찍은 자리마다 기록 하나. 앱을 껐다 켜서 사진 목록이 비었으면 이 사진만
   const shots = mode === 'full' && spotShots.list().length ? spotShots.list() : uri ? [uri] : [];
   // 올리다 끊겨 다시 누르면 이미 올린 자리는 건너뛴다
   const saved = useRef(new Map<string, string>());
@@ -51,7 +51,7 @@ export default function Tags() {
       for (const [i, shot] of shots.entries()) {
         const key = `${i}:${shot}`;
         if (saved.current.has(key)) continue;
-        const obs = await backend.createObservation({ imageUri: shot, washedHoursAgo: washed, tags: habitsToTags(habits), keepAnyway: wasKeptAnyway(shot), ...(shots.length > 1 ? { site: SPOTS[i].key } : {}) });
+        const obs = await backend.createObservation({ imageUri: shot, washedHoursAgo: washed, tags: habitsToTags(habits), keepAnyway: wasKeptAnyway(shot), site: shots.length > 1 ? SPOTS[i].key : (SPOTS[Number(spot) || 0] ?? SPOTS[0]).key });
         saved.current.set(key, obs.id);
         if (i === 0) backend.track('analysis_requested', { washed, habits: habitsToTags(habits).length, experiment: Boolean(obs.experiment_id), spots: shots.length });
       }
@@ -63,7 +63,7 @@ export default function Tags() {
     }
   }
 
-  const reshoot = () => router.replace({ pathname: '/capture/camera', params: { mode: mode === 'full' ? 'full' : 'quick' } });
+  const reshoot = () => router.replace({ pathname: '/capture/camera', params: mode === 'full' ? { mode: 'full' } : { mode: 'quick', spot: spot ?? '0' } });
   return (
     <Stage top={<TopBar step={first ? 1 : undefined} onBack={reshoot} right="다시 찍기" onRight={reshoot} />}
       footer={

@@ -6,11 +6,12 @@ import Svg, { Path } from 'react-native-svg';
 import { Doppel, doppelHeight } from '@/components/Doppel';
 import { GUTTER, Room, Stage, Title, TopBar } from '@/components/onboarding/kit';
 import { Button, Text } from '@/components/ui';
+import { quickSpot, SPOTS, spotIndex, withObject } from '@/capture/spots';
 import { backend } from '@/data';
 import { soft, space } from '@/theme/tokens';
 
-const STEPS = [
-  ['정수리를 찾아요', '머리 꼭대기 한가운데'],
+const steps = (spot: (typeof SPOTS)[number]) => [
+  [`${withObject(spot.name)} 찾아요`, spot.hint],
   ['가르마를 타요', '렌즈를 가리지 않게'],
   ['붙이고 배율을 돌려요', '화면이 선명해질 때까지'],
 ];
@@ -23,13 +24,15 @@ const SPARK = [[-1, 40], [-1, 64], [1, 40], [1, 64]].map(([s, a]) => {
   return `M${60 + x * 32} ${60 + y * 32} L${60 + x * 44} ${60 + y * 44}`;
 });
 
-/** 찍는 법 (Figma 26번 7). 첫 촬영 때만 나오고, 첫 촬영은 정수리 한 장 */
+/** 찍는 법 (Figma 26번 7). 첫 촬영 때만 나오고, 첫 촬영은 앞에서 고른 자리 한 장 (capture/where) */
 export default function Guide() {
   useEffect(() => { backend.track('capture_guide'); }, []);
+  const index = spotIndex(quickSpot.get() ?? 'crown');
+  const spot = SPOTS[index];
   const crown = FLOOR * 0.42 + doppelHeight(BODY); // 정수리 높이 (방 바닥에서)
   return (
-    <Stage top={<TopBar step={1} />} footer={<Button label="촬영 시작" onPress={() => router.push({ pathname: '/capture/camera', params: { mode: 'quick' } })} />}>
-      <Title>정수리 한 장만 찍으면 돼요</Title>
+    <Stage top={<TopBar step={1} />} footer={<Button label="촬영 시작" onPress={() => router.push({ pathname: '/capture/camera', params: { mode: 'quick', spot: String(index) } })} />}>
+      <Title>{`${spot.name} 한 장만 찍으면 돼요`}</Title>
       <Room height={ROOM_H} floor={FLOOR} style={{ marginHorizontal: GUTTER }} char={<Doppel width={BODY} blank expr="up" breathe={false} shadow={0.4} />}>
         <View pointerEvents="none" style={[s.over, { bottom: crown - 72 }]}>
           <Svg width={120} height={120}>{SPARK.map((d) => <Path key={d} d={d} stroke="#FFFFFF" strokeWidth={3.4} strokeLinecap="round" />)}</Svg>
@@ -39,7 +42,7 @@ export default function Guide() {
         </View>
       </Room>
       <View style={s.steps}>
-        {STEPS.map(([a, b], i) => (
+        {steps(spot).map(([a, b], i) => (
           <View key={a} style={{ flexDirection: 'row', gap: 14 }}>
             <Text variant="headline" color={soft.violet} style={{ width: 14, fontWeight: '800' }}>{i + 1}</Text>
             <View style={{ flex: 1 }}>

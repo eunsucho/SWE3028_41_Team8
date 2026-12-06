@@ -10,14 +10,15 @@ import { goHome } from '@/state/firstCapture';
 
 type Choice = 'have' | 'photo' | 'none';
 
-/** 온보딩: USB 현미경이 있나 (Figma 26번 5). 있으면 연결 → 찍는 법, 사진이 있으면 올리기, 없으면 홈 */
+/** 온보딩: USB 현미경이 있나 (Figma 26번 5). 있으면 자리 고르기 → 연결 → 찍는 법, 사진이 있으면 자리 고르기 → 올리기, 없으면 홈 */
 export default function Device() {
   const [choice, setChoice] = useState<Choice>(usbCameraSupported ? 'have' : 'photo');
 
   function next() {
     backend.track('onboarding_device', { choice });
     if (choice === 'none') return goHome();
-    router.push(choice === 'have' && usbCameraSupported ? '/onboarding/connect' : '/onboarding/photo');
+    // 먼저 찍을 자리(가장 신경 쓰이는 곳)를 고른다
+    router.push({ pathname: '/capture/where', params: { then: choice === 'have' && usbCameraSupported ? 'connect' : 'photo', step: '1' } });
   }
 
   return (

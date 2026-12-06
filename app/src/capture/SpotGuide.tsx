@@ -17,7 +17,7 @@ const TILE = '#E6E0FD';
 const SCOPE = { w: 31, h: 134 };
 
 /** 연보라 바탕 위 머리 그림 한 칸 */
-function Head({ spot, size, radius }: { spot: SpotKey; size: number; radius: number }) {
+export function Head({ spot, size, radius }: { spot: SpotKey; size: number; radius: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', backgroundColor: TILE, alignItems: 'center', justifyContent: 'center' }}>
       <Image source={SPOT_ART[spot]} style={{ width: size * 0.92, height: size * 0.92 }} accessibilityIgnoresInvertColors />
@@ -118,16 +118,19 @@ const AROUND: SpotKey[] = ['front', 'back', 'left', 'right'];
  * 오늘 어떻게 찍을지 고르기. 촬영 화면(capture/camera.tsx)에 들어오면 먼저 나온다.
  * connected: 현미경이 꽂혀 있나 (USB를 못 쓰는 웹·iOS는 undefined → 줄을 숨긴다)
  */
-export function CaptureModePicker({ connected, onStart }: { connected?: boolean; onStart: (mode: CaptureMode) => void }) {
+export function CaptureModePicker({ connected, quickSpot = 'crown', onStart, onChangeSpot }: {
+  connected?: boolean; quickSpot?: SpotKey; onStart: (mode: CaptureMode) => void; onChangeSpot?: () => void;
+}) {
   const [mode, setMode] = useState<CaptureMode>('full');
+  const quickName = SPOTS.find((s) => s.key === quickSpot)?.name ?? '정수리';
   const inner = Math.floor((useStageWidth() - 40 - 12) / 2) - 24;
   const small = Math.floor((inner - 6) / 2);
   return (
     <Stage top={<TopBar />} footer={<Button label={mode === 'full' ? '정밀 촬영 시작' : '간편 촬영 시작'} icon="camera" onPress={() => onStart(mode)} />}>
       <Title sub={connected === undefined ? undefined : connected ? '현미경이 연결됐어요' : '현미경을 폰에 꽂아 주세요'}>오늘은 어떻게 찍을까요?</Title>
       <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20 }} accessibilityRole="radiogroup">
-        <ModeCard selected={mode === 'quick'} onPress={() => setMode('quick')} title="간편 촬영" sub="정수리 한 곳" time="1분">
-          <Head spot="crown" size={inner} radius={20} />
+        <ModeCard selected={mode === 'quick'} onPress={() => setMode('quick')} title="간편 촬영" sub={`${quickName} 한 곳`} time="1분">
+          <Head spot={quickSpot} size={inner} radius={20} />
         </ModeCard>
         <ModeCard selected={mode === 'full'} onPress={() => setMode('full')} title="정밀 촬영" sub="두피 다섯 곳" time="5분">
           <View style={{ width: inner, height: inner, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -137,13 +140,18 @@ export function CaptureModePicker({ connected, onStart }: { connected?: boolean;
         </ModeCard>
       </View>
       <View style={st.lines}>
-        {MODE_LINES[mode].map((l) => (
+        {(mode === 'quick' ? [`${quickName} 두피 상태를 볼 수 있어요`, `지난 ${quickName} 사진과 비교해요`] : MODE_LINES.full).map((l) => (
           <View key={l} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
             <Icon name="check" size={18} color={soft.violet} />
             <Text variant="body" color={palette.ink}>{l}</Text>
           </View>
         ))}
       </View>
+      {mode === 'quick' && onChangeSpot && (
+        <Pressable onPress={onChangeSpot} accessibilityRole="button" style={st.change}>
+          <Text variant="bodyStrong" color={soft.violet}>찍을 자리 바꾸기</Text>
+        </Pressable>
+      )}
       <View style={st.char}><MyDoppel width={150} expr="hello" /></View>
     </Stage>
   );
@@ -177,4 +185,5 @@ const st = StyleSheet.create({
   middle: { position: 'absolute', padding: 4, borderRadius: 60, backgroundColor: '#FFFFFF' },
   char: { flex: 1, minHeight: 150, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10 },
   lines: { gap: 12, paddingTop: 28, paddingHorizontal: GUTTER + 8 },
+  change: { alignSelf: 'flex-start', paddingTop: 14, paddingBottom: 6, paddingHorizontal: GUTTER + 8 },
 });

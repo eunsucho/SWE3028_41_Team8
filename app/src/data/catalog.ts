@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { FOCUS_PRESET, SYMPTOMS, type SymptomKey } from '@/domain/symptoms';
+import { TYPE_NAME } from '@/domain/scalpDegree';
 import type { ScalpType } from '@/domain/scalpType';
 import { goodKeysFor, rankShampoos, type ShampooHit } from '@/domain/shampooFinder';
 import { CONCERNS as BUNDLED_CONCERNS, concernsForType, type Concern, type ConcernFallback, type ConcernJudge, type ConcernRole } from './concerns';
@@ -242,6 +243,25 @@ export const allConcerns = () => state.concerns;
 /** 이 유형의 고민 목록 ('딱히 없어요'는 맨 끝) */
 export function concernsFor(type: ScalpType | null | undefined): Concern[] {
   return concernsForType(state.concerns, type ?? 'normal');
+}
+
+/**
+ * 샴푸 궁합의 기준 (12/7 UT 뒤): 고른 고민이 아니라 두피 유형. 고민은 기록용 태그로만 남긴다.
+ * 도움 성분 = 유형의 추천 성분, 조심 성분 = 그 유형 고민들의 조심 성분. 둘 다 없으면 판단하지 않는다.
+ */
+export function typeConcern(type: ScalpType | null | undefined): Concern {
+  const t = type ?? 'normal';
+  const help = recommendFor(t).ingredientKeys;
+  const avoid = [...new Set(state.concerns.filter((c) => c.scalpTypes.includes(t))
+    .flatMap((c) => c.ingredients.filter((i) => i.role === 'avoid').map((i) => i.key)))].filter((k) => !help.includes(k));
+  return {
+    key: `type:${t}`,
+    label: `${TYPE_NAME[t]} 두피`,
+    scalpTypes: [t],
+    judge: help.length ? 'help' : avoid.length ? 'avoid' : 'none',
+    fallback: 'record',
+    ingredients: [...help.map((key) => ({ key, role: 'help' as const })), ...avoid.map((key) => ({ key, role: 'avoid' as const }))],
+  };
 }
 
 /** 고민 하나 */
