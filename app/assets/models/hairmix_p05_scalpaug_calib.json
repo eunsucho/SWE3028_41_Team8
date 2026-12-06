@@ -10,7 +10,7 @@
   "탈모"
  ],
  "method": "vector scaling (p = softmax(z * a + b)), E = sum k p_k, grade = searchsorted(cuts, E), score = 100 * (1 - E / 3)",
- "scalp_threshold": 0.3,
+ "scalp_threshold": 0.15,
  "per_type": {
   "미세각질": {
    "a": [

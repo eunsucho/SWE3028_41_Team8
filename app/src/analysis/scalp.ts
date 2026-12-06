@@ -2,8 +2,8 @@
 // 두피가 아니라고 나오면(초점이 안 맞거나 렌즈가 떠서 두피가 안 보이는 사진 포함) 다시 찍기를 권한다.
 // 다만 사용자가 "이 사진으로 계속"을 고르면 그대로 분석한다 (skip).
 
-/** 기준을 못 읽을 때의 기본값. 보통은 cls_mtl calib.json의 scalp_threshold(0.3)를 쓴다 */
-export const SCALP_THRESHOLD = 0.3;
+/** 기준을 못 읽을 때의 기본값. 보통은 cls_mtl calib.json의 scalp_threshold(0.15)를 쓴다 */
+export const SCALP_THRESHOLD = 0.15;
 
 export const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 

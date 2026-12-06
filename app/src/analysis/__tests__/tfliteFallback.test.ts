@@ -40,7 +40,7 @@ beforeEach(() => {
 it('앱이 쓰는 형식은 fp16 하나이고 로짓 보정이 붙어 있다', () => {
   expect(VARIANTS.map((v) => v.key)).toEqual(['fp16']);
   expect(VARIANTS[0].logitCalibration?.types).toHaveLength(6);
-  expect(VARIANTS[0].logitCalibration?.scalpThreshold).toBe(0.3);
+  expect(VARIANTS[0].logitCalibration?.scalpThreshold).toBe(0.15);
   expect(VARIANTS[0].modelVersion).toMatch(/fp16$/);
 });
 

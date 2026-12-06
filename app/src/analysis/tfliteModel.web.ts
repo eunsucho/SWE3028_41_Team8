@@ -12,7 +12,7 @@ export function setModelFallbackListener(_cb: ModelFallbackListener | null) {}
 export class TfliteScalpModel implements DeviceModel {
   readonly modelVersion = 'web-none';
   lastScalpProb: number | null = null;
-  scalpThreshold = 0.3;
+  scalpThreshold = 0.15;
   async predict(_input: ModelInput): Promise<Record<string, number[]>> {
     throw new Error('웹에서는 두피 분석을 하지 않아요');
   }
