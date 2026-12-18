@@ -93,7 +93,7 @@ afterEach(() => resetCatalog());
 test('시드 SQL이 앱 예비본과 같다 (다르면 WRITE_SEED=1로 다시 만들기)', () => {
   const sql = seedSql();
   if (process.env.WRITE_SEED === '1') fs.writeFileSync(SEED, sql);
-  expect(fs.readFileSync(SEED, 'utf8')).toBe(sql);
+  expect(fs.readFileSync(SEED, 'utf8').replace(/\r\n/g, '\n')).toBe(sql); // 윈도우에서 받으면 줄바꿈이 CRLF다
 });
 
 test('제품의 사전 성분 중 약국 성분은 없다 (찾아볼/조심할 구분을 ingredients.kind로 다시 만들 수 있어야 함)', () => {

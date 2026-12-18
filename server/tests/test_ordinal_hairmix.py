@@ -19,8 +19,8 @@ from .conftest import scalp_like_jpeg
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = json.loads((ROOT / "shared" / "test-cases" / "model_crop.json").read_text(encoding="utf-8"))
-# 앱이 쓰는 모델 설명 (지금은 INT8 양자화본. 서버는 같은 모델의 원본 .pt를 돌린다)
-APP_META = json.loads((ROOT / "app" / "assets" / "models" / "ordinal_hairmix_int8dyn.json").read_text(encoding="utf-8"))
+# 앱이 쓰는 모델 설명. 앱은 11/29부터 새 모델이고 예비 서버는 이전 모델이라, 버전은 달라도 항목 순서는 같아야 한다
+APP_META = json.loads((ROOT / "app" / "assets" / "models" / "ordinal_hairmix.json").read_text(encoding="utf-8"))
 
 
 def test_기준값이_케이스_파일과_같다():
@@ -41,9 +41,8 @@ def test_채움_비율_원과_사각형():
     assert lit_fill(Image.new("RGB", (640, 480), (150, 120, 110))) == 1.0
 
 
-def test_앱과_같은_모델_버전_출력_순서():
-    # 앱 버전 = 서버 버전 + 양자화 꼬리표 (예: -int8dyn). 같은 체크포인트에서 나왔는지 확인
-    assert APP_META["model_version"].startswith(MODEL_VERSION)
+def test_앱과_같은_출력_순서():
+    assert sorted(APP_META["output"]["item_order"]) == sorted(ITEM_KEYS)
     pytest.importorskip("torch")
     pytest.importorskip("timm")
     from vision.ordinal_hairmix_net import OUTPUT_ORDER
