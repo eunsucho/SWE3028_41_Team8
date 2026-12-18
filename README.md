@@ -44,7 +44,7 @@ The app itself is in Korean. These are the words you will see most:
 
 <img src="docs/images/architecture.png" alt="USB microscope, the app on the phone, and Supabase" width="820">
 
-1. If the photo is blurry or does not show a scalp, the app asks for another one.
+1. The model first checks whether the photo shows a scalp. If not, the app suggests taking another one. Photos that are badly out of focus are caught here too.
 2. The model grades six symptoms on four levels each. It is a PVT-v2-b0 converted to TFLite (6.9 MB), with a mean QWK of 0.704 over the six symptoms on our test set.
 3. The probabilities for the four levels become a score from 40 to 100. Higher is better.
 4. The score is compared with the last record. If the grade moved by 0.3 or less (about 6 points), the app says it is about the same, because two photos of the same place never give exactly the same number. The 0.3 is a provisional value.
@@ -57,7 +57,7 @@ The app is written in React Native with Expo. Most phones do not recognize a USB
 
 **Analysis moved from a server to the phone.** In the first design a model server analyzed the photos. One failed server or bad Wi-Fi connection would have stopped a demo, and we had nowhere to keep a server running. ([ADR 0008](docs/adr/0008-on-device-analysis.md))
 
-**We removed the automatic shutter.** It took the photo as soon as the image was in focus. With the real microscope, that was before people had found the right place. The app now only helps with focus, and the user presses the shutter.
+**We removed the automatic shutter.** It took the photo as soon as the image was in focus. With the real microscope, that was before people had found the right place. Now the user watches the live view and presses the shutter.
 
 **We dropped the baseline photos.** Starting a new shampoo used to mean taking two photos of the same place on the first day. Once we added five places, that became ten photos. The app now uses the latest record from the week before the switch. ([ADR 0011](docs/adr/0011-one-capture-experiment-as-period.md))
 
