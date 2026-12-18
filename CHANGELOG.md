@@ -11,6 +11,7 @@
 
 ### 지움 (앱 동작은 그대로)
 - 어디서도 안 쓰던 컴포넌트 `SpotCharacter`·`StepDots`·`HeadMap`, 11/29에 뺀 초점 안내(`capture/focus.ts`와 테스트), 안 쓰던 함수·상수 15개, 그림 8장
+- 앱이 더는 안 쓰는 옛 모델 `ordinal_hairmix_w8.tflite`·`ordinal_hairmix_fp32.tflite`. 지금 모델(`hairmix_p05_scalpaug_fp16`)은 그대로
 
 ## 2026-12-07 — 간편 촬영은 고민 부위 한 곳
 
