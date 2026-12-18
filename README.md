@@ -6,7 +6,7 @@
 
 When you switch shampoo, it takes weeks to find out whether it suits you. The top of your head is hard to see in a mirror, and nobody remembers what their scalp looked like a month ago.
 
-Dupilog is an Android app for that. You plug a USB microscope into your phone, take a photo of your scalp, and the app tells you what changed since last time. The photo is analyzed by an AI model on the phone, not on a server.
+Dupilog is an Android app for that. You plug a USB microscope into your phone, take a photo of your scalp, and the app tells you your scalp type, which ingredients and shampoos fit it, and what changed since last time. The photo is analyzed by an AI model on the phone, not on a server.
 
 It was built by Team 8 for SWE3028 Capstone Design Project, 2026. "Dupi" (두피) is Korean for scalp.
 
@@ -40,6 +40,83 @@ The app itself is in Korean. These are the words you will see most:
 | 뾰루지 | Pustules | | 지난번 | Last time |
 | 탈모 | Hair loss | | 오늘 | Today |
 
+## Features
+
+**Taking a photo**
+
+- The microscope picture is shown live, and you press the shutter yourself. Without a microscope you can use a photo from the album.
+- Quick mode takes one place you choose. Full mode takes five: crown, front, left, right and back.
+- You note how long ago you washed your hair. From the second time you can also mark drinking, lack of sleep, stress, exercise, hair dye or a perm.
+
+**Reading the result**
+
+- You get a [scalp type](#scalp-types) and a score for each of six symptoms.
+- From the second photo, the receipt compares every symptom with last time.
+- The detail screen has this photo and the last one, a chart of all six symptoms, the recent trend, and one thing to try next. With five places, it also shows which one needs the most care.
+- You can pick the concern closest to yours from a list of 19, such as "my hair is greasy by the afternoon".
+
+**Following the change**
+
+- Start tracking a shampoo, another product or a habit, and the app shows how each symptom has moved since that day.
+- Two photos from different dates can be laid over each other and compared with a slider.
+- Home has the monthly change and a calendar of the days you took photos.
+- The record list points out patterns, for example whether your scalp was oilier on days marked with drinking. It calls this a tendency, not a cause.
+
+**Ingredients and shampoos**
+
+- The ingredient dictionary has 25 entries. You can search by name or filter by symptom. Each entry says what the ingredient does, how strong the evidence is (A, B or C), what to be careful about, and for most of them links to a study.
+- Entries are sorted into ingredients to look for, ingredients to ask a pharmacist about, and ingredients to be careful with.
+- The app [recommends shampoos](#shampoo-recommendations) for your scalp type and checks the one you use now.
+
+**Keeping and sharing records**
+
+- A one-page summary of your scores, first and latest photos, and what you have tried can be shown to a doctor or a pharmacist.
+- Guide pages explain what to ask at a pharmacy and when to see a dermatologist.
+- Reminders come weekly, every two weeks or monthly, on the day and time you choose.
+- You can delete one record, or all records and photos.
+
+## Scalp types
+
+<img src="docs/images/types.png" alt="Result screens for the eight scalp types: normal, dry, oily, sensitive, seborrheic, dandruff, inflammatory and hair loss" width="820">
+
+The first result screen shows your type. There are eight, and each has its own scene and character.
+
+| On screen | Type | What the photo shows | Ingredients to look for | First thing to try |
+| --- | --- | --- | --- | --- |
+| 양호 | Normal | No symptom stands out | Salicylic acid, panthenol, niacinamide | Washing habit |
+| 건성 | Dry | Fine scaling | Salicylic acid, panthenol, urea | Washing habit |
+| 지성 | Oily | Oiliness | Salicylic acid, niacinamide, tea tree | Washing habit |
+| 민감성 | Sensitive | Redness | Salicylic acid, panthenol, urea | Washing habit |
+| 지루성 | Seborrheic | Oiliness and redness together | Salicylic acid, panthenol, niacinamide | Change shampoo |
+| 비듬성 | Dandruff | Dandruff | Piroctone olamine, climbazole, zinc pyrithione, panthenol, tea tree | Change shampoo |
+| 염증성 | Inflammatory | Pustules | Panthenol, tea tree | See a dermatologist |
+| 탈모성 | Hair loss | Hair loss | Salicylic acid, panthenol, niacinamide | See a dermatologist |
+
+The model does not choose the type. It grades the six symptoms, and the app applies a rule based on the guideline table of the AI Hub scalp dataset. A symptom counts when its expected grade is 0.5 or more. If the symptoms match no row exactly, the app takes the closest one.
+
+The washing habit is to wash in the evening and dry the scalp right away. If any symptom other than hair loss is at the most severe level, the app suggests a dermatologist first, whatever the type. Hair loss is only a reference, because one close-up photo cannot show how much hair has been lost.
+
+## Shampoo recommendations
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/images/ingredients.png" alt="Ingredient tab with the ingredients for an oily scalp and the dictionary"></td>
+    <td width="25%"><img src="docs/images/shampoos.png" alt="List of shampoos that contain the chosen ingredients"></td>
+    <td width="25%"><img src="docs/images/match.png" alt="Result saying the current shampoo fits an oily scalp"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Ingredients.</b> The ones that help your type come first, above the dictionary.</td>
+    <td valign="top"><b>Shampoos for you.</b> "3/3" means all three chosen ingredients are in it.</td>
+    <td valign="top"><b>The shampoo you use now.</b> Checked against your scalp type.</td>
+  </tr>
+</table>
+
+We collected the full ingredient lists of 333 shampoos.
+
+- **Finding a shampoo.** The ingredients for your type are chosen first, and you can change them. Shampoos that contain more of them come first. If two are equal, the one with fewer ingredients to be careful with comes first.
+- **Checking your shampoo.** The app says whether it has ingredients that help your type and whether it has ones that may irritate, such as strong cleansing agents.
+- **What it cannot tell.** The app only knows whether an ingredient is in the product, not how much. Products with pharmacy ingredients are left out of the list, and there are no purchase links.
+
 ## How the analysis works
 
 <img src="docs/images/architecture.png" alt="USB microscope, the app on the phone, and Supabase" width="820">
@@ -53,17 +130,7 @@ The formulas are in [screen-metrics.md](docs/screen-metrics.md) (Korean). The ap
 
 The app is written in React Native with Expo. Most phones do not recognize a USB microscope as a camera, so we wrote a separate [Kotlin module](app/modules/usb-camera) for it, using the open-source UVCAndroid library. Accounts, records and photos are stored in Supabase.
 
-## What we changed along the way
-
-**Analysis moved from a server to the phone.** In the first design a model server analyzed the photos. One failed server or bad Wi-Fi connection would have stopped a demo, and we had nowhere to keep a server running. ([ADR 0008](docs/adr/0008-on-device-analysis.md))
-
-**We removed the automatic shutter.** It took the photo as soon as the image was in focus. With the real microscope, that was before people had found the right place. Now the user watches the live view and presses the shutter.
-
-**We dropped the baseline photos.** Starting a new shampoo used to mean taking two photos of the same place on the first day. Once we added five places, that became ten photos. The app now uses the latest record from the week before the switch. ([ADR 0011](docs/adr/0011-one-capture-experiment-as-period.md))
-
-**Analysis worked in development but always failed in the APK.** On Android, the TFLite library opens a model only through a URL, and a file bundled inside an APK does not have one. We now copy the model to the cache first and pass its `file://` address.
-
-The other decisions are listed in English in the [docs guide](docs/README.md#decisions). [CHANGELOG.md](CHANGELOG.md) (Korean) has the changes by date.
+The reasons behind these choices are in the [list of decisions](docs/README.md#decisions), and [CHANGELOG.md](CHANGELOG.md) (Korean) has the changes by date.
 
 ## Running it
 
@@ -111,11 +178,7 @@ The default branch is `ui`.
 
 ## Team
 
-| Name | Role |
-| --- | --- |
-| [Cho Eunsu](https://github.com/eunsucho) | Planning, design, app, data |
-| [Oh Geunwan](https://github.com/skhdsmr) | AI model |
-| [Im Gyeongtaek](https://github.com/KTaek) | AI model |
+Team 8: [Cho Eunsu](https://github.com/eunsucho), [Oh Geunwan](https://github.com/skhdsmr), [Im Gyeongtaek](https://github.com/KTaek)
 
 ---
 
