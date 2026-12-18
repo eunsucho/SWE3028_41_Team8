@@ -84,7 +84,7 @@
    "active_ingredients": null,
    "danawa_pcode": "45283997",
    "notes": "ocr; 공식몰 상품명 '맥주효모 탈모 샴푸 1017ml', 고시표 제품명 '바이아우어 블랙 비어이스트 샴푸'로 다나와 제품과 일치. '시스테인,히스티딘' 사이 공백 없음은 원문대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -133,7 +133,7 @@
    "active_ingredients": null,
    "danawa_pcode": "8027695",
    "notes": "ocr; 수입품(제조 Innovative Salon Products, 미국 / 수입 (주)엘엔케이). 이미지 호스트 ecimg.cafe24img.com",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -199,7 +199,7 @@
    "active_ingredients": null,
    "danawa_pcode": "15929333",
    "notes": "ocr; '1000ml 전성분' 블록(500ml 블록과 글자 동일). 상세 이미지 경로가 '2026 RENEWAL'이라 리뉴얼 처방. 하이픈은 이미지에서 대시 모양이라 '-'로 적음. 기능성 여부 '-'",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -249,7 +249,7 @@
    "active_ingredients": null,
    "danawa_pcode": "106723799",
    "notes": "ocr; 고시표 '화장품법에 따른 기능성화장품 심사(또는 보고)를 필함' — 기능 유형은 표에 없어 비움(다나와 표기는 탈모증상완화). '소듐도독시놀-40설페이트'는 이미지 표기대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -309,7 +309,7 @@
    "active_ingredients": null,
    "danawa_pcode": "110483786;5085281",
    "notes": "ocr; 원문이 쉼표 뒤 공백 없이 표기됨. 'INFO' 표에 기능성 칸 없음",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -371,7 +371,7 @@
    "active_ingredients": null,
    "danawa_pcode": "93066152",
    "notes": "ocr; 리필 500ml 상품 페이지의 고시 이미지(용량 50/250/500ml 공통 표기)",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -461,7 +461,7 @@
    "active_ingredients": null,
    "danawa_pcode": "112699581",
    "notes": "ocr; 기획세트(두피렌즈) 페이지지만 '제품 상세 정보' 제품명이 센서티브 케어로 다나와와 일치. 원문이 쉼표 뒤 공백 없음, '밤부사 불가리스추출물'의 공백은 원문대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -516,7 +516,7 @@
    "active_ingredients": null,
    "danawa_pcode": "104570879",
    "notes": "ocr; 고시 용량이 본품 100ml/리필 90ml로 다나와 표기(130ml+30ml)와 다름. 이미지 호스트 cafe24.poxo.com",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -593,7 +593,7 @@
    "active_ingredients": null,
    "danawa_pcode": "123134256",
    "notes": "ocr; 이미지 호스트 cafe24.poxo.com",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -660,7 +660,7 @@
    "active_ingredients": null,
    "danawa_pcode": "96061334",
    "notes": "ocr; 어두운 배경 흰 글씨 이미지(2025-07 업로드). 이미지 호스트 cafe24.poxo.com",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -737,7 +737,7 @@
    "active_ingredients": null,
    "danawa_pcode": "123134179",
    "notes": "ocr; 같은 페이지의 28.jpg는 함께 파는 '두피치카 스케일링 브러쉬'(기구) 고시라 제외. 이미지 호스트 cafe24.poxo.com",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -784,7 +784,7 @@
    "active_ingredients": null,
    "danawa_pcode": "58875671",
    "notes": "ocr; 이미지 호스트 images002.sabangnet.co.kr(robots.txt 없음)",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -831,7 +831,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖(같은 브랜드 공식몰 샴푸). '폴리비닐알코올,알진' 공백 없음은 원문대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -879,7 +879,7 @@
    "active_ingredients": null,
    "danawa_pcode": "20073995",
    "notes": "ocr; 고시 '탈모 증상 완화 기능성(화장품법에 따른 기능성 화장품 심사 또는 보고 완료)'",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -938,7 +938,7 @@
    "active_ingredients": null,
    "danawa_pcode": "93387356",
    "notes": "ocr; 원문 쉼표 뒤 공백 없음. 책임판매업자 뉴셀렉트",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -998,7 +998,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖(같은 브랜드 공식몰 샴푸)",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1054,7 +1054,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 '트리코엑스 두피 앰플 30ml'(93066329)는 공식몰에서 같은 이름을 못 찾음. 이 앰플이 후속인지 확인 못 해 pcode 비움",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1117,7 +1117,7 @@
    "active_ingredients": null,
    "danawa_pcode": "93066875",
    "notes": "ocr; 고시표가 아니라 상세 이미지의 성분 소개 그래픽('달리프의 그린시스템', 2021.06 기준). 성분마다 색 강조가 있으나 글자만 옮김. 기능성 유형은 다나와·상품명 기준. 이미지 호스트 dashu.co.kr",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1178,7 +1178,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상품명엔 '탈모'가 있지만 고시표 기능성 칸은 '해당 사항 없음'. 다나와 댕기머리 2종(오리지널 명품·허벌 헤어케어)과 이름이 달라 pcode 비움",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1245,7 +1245,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 고시 기능성 칸 '해당 사항 없음'. 쉼표 앞 공백 2곳은 원문대로. 다나와 목록 밖",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1317,7 +1317,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1382,7 +1382,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 페이지는 2개 묶음 상품. 다나와 '댕기머리 오리지널 명품 샴푸 500ml'(100510289)와 같은 제품인지 확인 못 해 pcode 비움",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1458,7 +1458,7 @@
    "active_ingredients": null,
    "danawa_pcode": "3513667;5091287",
    "notes": "ocr; 'TS트릴리온' 공식몰(tstrillion.com, 지난번 확인한 tstrillion.co.kr은 회사 소개 사이트). 다나와 '탈모닷컴 올뉴 TS 샴푸'(5091287)도 같은 제품으로 봄",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1562,7 +1562,7 @@
    "active_ingredients": null,
    "danawa_pcode": "12026483",
    "notes": "ocr; 고시 이미지 글자가 작아 1.7배 확대해 읽음",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1657,7 +1657,7 @@
    "active_ingredients": null,
    "danawa_pcode": "5658290",
    "notes": "ocr",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1710,7 +1710,7 @@
    "active_ingredients": null,
    "danawa_pcode": "110205041",
    "notes": "ocr; 고시표에 제품명·기능성 칸이 없어 두피세럼 상품 페이지에 걸린 이미지로 판단. 제조·책임판매 (주)기린화장품",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1770,7 +1770,7 @@
    "active_ingredients": null,
    "danawa_pcode": "93067409",
    "notes": "ocr; 다나와 '카밍비어 두피스케일러 200ml'. 고시 기능성 칸 '해당사항 없음'",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1828,7 +1828,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖. 상품명엔 '탈모샴푸'지만 고시 이미지에 기능성 칸이 없어 cosmetic로 둠(확인 필요)",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1884,7 +1884,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖. 고시 성분 칸 머리글 '[애플민트 탈모샴푸(본품)]'",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1935,7 +1935,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -1965,7 +1965,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖. 이름은 스케일러지만 성분이 컨디셔너형(세트리모늄·베헨트라이모늄) — 분류 확인 필요",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -2010,7 +2010,7 @@
    "active_ingredients": null,
    "danawa_pcode": "122627962",
    "notes": "ocr; '하이드로제네이티드 캐스터오일', '1,2 -헥산다이올'의 공백은 이미지 표기대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -2079,7 +2079,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 다나와 목록 밖. 일부 쉼표 뒤 공백 없음은 원문대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -2127,7 +2127,7 @@
    "active_ingredients": null,
    "danawa_pcode": "19009250",
    "notes": "ocr; 고시표에 기능성 칸은 없고 상품명에 '[탈모기능성]' 표기. 원문 쉼표 뒤 공백 없음. 이미지 2023-07 업로드",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": true,
    "unsure": 0
   },
@@ -2190,7 +2190,7 @@
    "active_ingredients": null,
    "danawa_pcode": "101849696",
    "notes": "같은 페이지에 EX·릴리프 두 처방이 함께 있어 [EX] 부분만 씀. 책임판매업자 (주)어댑트",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2244,7 +2244,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖. EX와 같은 페이지의 [릴리프] 부분",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2292,7 +2292,7 @@
    "active_ingredients": null,
    "danawa_pcode": "6528568",
    "notes": "브랜드몰 cp-1.co.kr(에스테틱하우스). 고시 용량 210ml로 다나와 표기(250ml)와 다름. 제조 예그리나. 기능성 '해당없음'",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2335,7 +2335,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖. 고시 '용량' 칸 값이 '화이트'로 잘못 들어가 있어 용량은 상품명 230ml을 씀. 제조 지오코스메틱",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2388,7 +2388,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖. 일부 쉼표 뒤 공백 유무가 섞인 원문 그대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2456,7 +2456,7 @@
    "active_ingredients": null,
    "danawa_pcode": "115519983",
    "notes": "칸 이름 '모든 원료성분'. 원문에 줄바꿈 자리로 보이는 단어 중간 공백('1,2-헥 산다이올' 등)이 있으나 고치지 않음. 제조 (주)피엘코스메틱",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2523,7 +2523,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2614,7 +2614,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2692,7 +2692,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖. 고시에 기능성 칸 없음. 제조 (주)본코스메틱",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2749,7 +2749,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖. 제품 주요 사양 '기능성 화장품'(유형 미기재). 원문 쉼표 앞 공백 그대로",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2808,7 +2808,7 @@
    "active_ingredients": null,
    "danawa_pcode": "93066857",
    "notes": "지난번 js_only. 공식몰 '탈모증상완화' 기능성 목록(/goods/goods/list?sclass=148&extra_content=156) HTML에서 상품번호를 찾음. 전성분은 상세의 '전성분 상세보기' 팝업 영역(HTML에 텍스트로 있음). 원문 쉼표 뒤 공백 없음",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2862,7 +2862,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "다나와 목록 밖. '전성분 상세보기' 팝업 영역 텍스트",
-   "collector": "agent1",
+   "collector": "group1",
    "ocr": false,
    "unsure": 0
   },
@@ -2925,7 +2925,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지(info_*.jpg) 전성분 칸",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -2995,7 +2995,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3040,7 +3040,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3102,7 +3102,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸. 기능성 심사 '해당없음'(클림바졸·피록톤올아민 함유). '티타늄디옥사이드'와 '(CI 77891)'이 줄바꿈으로 나뉘어 붙여 적음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3146,7 +3146,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸. 기능성 '해당없음'",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3202,7 +3202,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸 (염색모발용 샴푸)",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3271,7 +3271,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3329,7 +3329,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸. 원문 이미지에 '피피지 3카프릴릴에터'(하이픈 없음), '다이-C1213알킬말레이트', '1,2헥산다이올'로 인쇄돼 있어 그대로 옮김",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3373,7 +3373,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3429,7 +3429,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸. 기능성 '해당없음'(클림바졸 함유)",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3521,7 +3521,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3567,7 +3567,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상품정보제공고시 이미지 전성분 칸. 두피용 스파클링(에어로졸) 에센스, 페이지에 '[일시 품절]' 표시",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -3646,7 +3646,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -3709,7 +3709,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -3767,7 +3767,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -3816,7 +3816,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -3891,7 +3891,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -3967,7 +3967,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4045,7 +4045,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4105,7 +4105,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4193,7 +4193,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4248,7 +4248,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4303,7 +4303,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4371,7 +4371,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 기본정보 표 전성분 텍스트; 기능성 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4465,7 +4465,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지(110030454_13) 전성분 칸. 상품명은 여행용 증정 구성(750ml+100ml)이라 본품만 기재. 기능성은 상품명 표기 기준",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -4553,7 +4553,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 세트(쿨링앤노세범 샴푸+스케일러) 상세 안의 스케일러 구간(110030451) 마지막 이미지 전성분 칸. 제품명·기능성은 같은 구간 02번 이미지('두피각질 스케일링 씨솔트 스케일러', 탈모 증상 완화 기능성) 기준",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -4623,7 +4623,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지(110030433_15) 하단 전성분 칸. 기능성은 같은 페이지 FAQ 문구('탈모 증상 완화 기능성 화장품') 기준. 판매 구성은 롤온세럼 15ml 2개+샴푸 100ml 증정",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -4691,7 +4691,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 겨울케어 선물세트(샴푸+앰플 토닉+캡슐 트리트먼트) 상세 안의 토닉 구간(110030468) 마지막 이미지 전성분 칸. 용량은 같은 구간 01번 이미지 용기 표기(TONIC SERUM 100ml). 기능성은 세트 제목 '탈모증상완화' 기준이라 확인 필요",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -4759,7 +4759,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 동국제약 공식몰 DK SHOP 상세 05 이미지 맨 아래 제품 정보 표 '전성분' 칸(동국제약 화장품책임판매업자). 표 칸 안에서 단어 중간이 자동 줄바꿈된 곳(예: 코카미도프로필하이드|록시설테인)은 붙여 적음. 효능효과 '탈모 증상의 완화에 도움을 준다'",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": true,
    "unsure": 0
   },
@@ -4803,7 +4803,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 제공고시 모든 성분 칸(페이지 내 JSON 텍스트). 칸 맨 앞의 설명 줄 \"* Jeju Herbal Complex TM / 알로에 : 알로에베라잎추출물 / 에키네시아 : 자주천인국추츨물 / 삼다차조 : 조추출물/ 백년초 : 코치닐선인장열매추출물 / 밭벼 : 쌀추출물\"은 성분 목록이 아니라 notes로 옮김(원문 오탈자 \"추츨물\" 그대로). 기능성 해당사항 없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4852,7 +4852,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 제공고시 '모든 성분' 칸(페이지 내 JSON 텍스트). 기능성 칸: 해당없음",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4890,7 +4890,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 제공고시 '모든 성분' 칸(페이지 내 JSON 텍스트). 기능성 칸: 해당없음; 두피에 뿌리는 토닉(사용방법 기준)",
-   "collector": "agent2",
+   "collector": "group2",
    "ocr": false,
    "unsure": 0
   },
@@ -4950,7 +4950,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '탈모 증상 완화 기능성 화장품'. 제조·책임판매 (주)아로마티카. 원문 끝 '*리모넨*에센셜오일에서 자연적으로 발견되는 성분'까지 한 줄로 붙어 있어 그대로 둠. 같은 제품 180ml·750ml·리필 500ml 페이지도 있음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5003,7 +5003,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '탈모기능성'. 제조·책임판매 (주)아로마티카. 원문 끝 각주 문장이 두 번 반복된 것도 그대로 둠",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5073,7 +5073,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '탈모증상완화'. 제조·책임판매 (주)아로마티카. 리필 500ml 페이지도 있음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5136,7 +5136,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '탈모 증상 완화 기능성 화장품'. 제조·책임판매 (주)아로마티카",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5207,7 +5207,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '탈모 증상 완화 기능성 화장품'. 제조·책임판매 (주)아로마티카",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5273,7 +5273,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '해당 없음'. 제조·책임판매 (주)아로마티카. 페이지 위쪽에 '일부가 리뉴얼 되었습니다' 안내 있음. 리필 500ml 페이지도 있음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5324,7 +5324,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '해당 없음'. 제조·책임판매 (주)아로마티카. 페이지 위쪽에 '일부가 리뉴얼 되었습니다' 안내 있음. 리필 500ml 페이지도 있음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5392,7 +5392,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '탈모 증상 완화 기능성 화장품'. 제조업자 '제품 내 별도 표기' / 책임판매 (주)아로마티카",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5449,7 +5449,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 고시표에 기능성 칸 없음. 제조·책임판매 (주)아로마티카",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5497,7 +5497,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '전성분' 칸. 기능성 칸 '해당 없음'. 제조·책임판매 (주)아로마티카. 고체 샴푸 바. 기존 84개의 '로즈마리 스칼프스케일링 샴푸'(액상)와 다른 제품",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5551,7 +5551,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 '전성분' 칸. 책임판매 주식회사 레이어스코스메틱, 제조업자 '본품에 기재'. 페이지에 기능성 표기 없음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5606,7 +5606,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 '전성분' 칸. 책임판매 주식회사 레이어스코스메틱, 제조업자 '본품에 기재'. 페이지에 기능성 표기 없음. 원문이 쉼표 뒤 공백 없이 붙어 있음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5674,7 +5674,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 '전성분' 칸. 책임판매 주식회사 레이어스코스메틱, 제조업자 '본품에 기재'. 페이지에 기능성 표기 없음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5730,7 +5730,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보 '전성분' 칸. 책임판매 주식회사 레이어스코스메틱, 제조업자 '본품에 기재'. 페이지에 기능성 표기 없음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5770,7 +5770,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 안내 '전성분' 칸. 원문이 '피피지-7'에서 끝나 뒤가 잘린 것으로 보임(사이트 원문 그대로 둠). 제품 정보 '용량 700ml', '기능성 해당없음'. 미쟝센 몰(아모레퍼시픽 운영 cafe24)",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5812,7 +5812,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상세 안내 '전성분' 칸. 원문이 '피피지-7'에서 끝나 뒤가 잘린 것으로 보임(사이트 원문 그대로 둠). 제품 정보 '용량 700ml', '기능성 해당없음'. 미쟝센 몰(아모레퍼시픽 운영 cafe24)",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": false,
    "unsure": 0
   },
@@ -5882,7 +5882,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지 '상품정보제공고시'의 전성분 칸. 제조·책임판매 (주)세화피앤씨. 페이지 HTML 안 숨김(주석) 고시표의 '전성분' 텍스트는 같은 성분을 반복한 자리표시용 문구라 쓰지 않음. 기능성 칸 '탈모 증상 완화 기능성 화장품'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -5941,7 +5941,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지 '상품정보제공고시'의 전성분 칸. 제조·책임판매 (주)세화피앤씨. 페이지 HTML 안 숨김(주석) 고시표의 '전성분' 텍스트는 같은 성분을 반복한 자리표시용 문구라 쓰지 않음. 기능성 칸 '탈모 증상 완화 기능성 화장품'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6025,7 +6025,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지 '상품정보제공고시'의 전성분 칸. 제조·책임판매 (주)세화피앤씨. 페이지 HTML 안 숨김(주석) 고시표의 '전성분' 텍스트는 같은 성분을 반복한 자리표시용 문구라 쓰지 않음. 기능성 칸 '해당사항 없음'. 두피 전용이 아닌 손상모발용 샴푸",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6097,7 +6097,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지 '상품정보제공고시'의 전성분 칸. 제조·책임판매 (주)세화피앤씨. 페이지 HTML 안 숨김(주석) 고시표의 '전성분' 텍스트는 같은 성분을 반복한 자리표시용 문구라 쓰지 않음. 기능성 칸 '탈모 증상 완화 기능성 화장품'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6217,7 +6217,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 기능성 칸 '탈모증상완화 기능성 화장품'. 공식몰 상품명 '마이크로바이옴 PDRN 샴푸 500ml'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6329,7 +6329,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '리엔 닥터그루트 탈모증상 집중케어 멀티퍼펙션 가려운 두피용 샴푸'. 기능성 칸 '탈모증상완화 기능성 화장품'. 같은 라인 지성 두피용(703)과 전성분 원문이 같음",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6441,7 +6441,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '리엔 닥터그루트 탈모증상 집중케어 멀티퍼펙션 지성 두피용 샴푸'. 기능성 칸 '탈모증상완화 기능성 화장품'. 가려운 두피용(700)과 전성분 원문이 같음(이미지 두 장을 각각 읽어 대조)",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6526,7 +6526,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '닥터그루트 클리니컬 릴리프 10초 워터 스케일러'. 기능성 칸 '탈모증상완화 기능성화장품'. 표에 용량 칸 없음(용량은 상품명). 목록 뒤 각주 '(*R.E.D RELIEF COMPLEX-A / PDRN : 소듐디엔에이 / AHA : 시트릭애씨드 / pHA : 글루코노락톤 / LHA : 카프릴로일살리실릭애씨드)'는 뺌",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6647,7 +6647,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '리엔 닥터그루트 마이크로바이옴 바이오엑소좀 샴푸'. 기능성 칸 '탈모증상완화 기능성화장품'. 원문 줄바꿈 자리의 띄어쓰기(예: '크로스 폴리머', '셀룰 로오스')가 이미지에 그대로 있어 옮김. 각주 '*바이오엑소좀™콤플렉스'는 뺌",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6734,7 +6734,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '닥터그루트 클리니컬 릴리프 지루성두피용 쿨링 비듬 샴푸'. 기능성 칸 '탈모증상완화 기능성화장품'. 표에 용량 칸 없음(용량은 상품명). 각주 '#COOLING RELIEF COMPLEX-B / PDRN : 소듐디엔에이'는 뺌",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6825,7 +6825,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '리엔 닥터그루트 아쿠아 볼륨 부스팅 앰플 샴푸'. 기능성 칸 '탈모증상완화 기능성 화장품'. 각주 '*PDRN S-KIN BOOSTING COMPLEX'는 뺌",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -6924,7 +6924,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명 '리엔 닥터그루트 아쿠아 PDRN 헤어라인 부스터샷'(두피 세럼). 기능성 칸 '탈모증상완화 기능성 화장품'. 공식몰 상품명 '아쿠아 스피큘 롤온 세럼 15ml'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -7043,7 +7043,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 표 하나에 쿨멘솔/가려운두피용/민감성두피용 3종 전성분이 함께 있음. 이 행은 '리엔 닥터그루트 스칼프솔루션 가려운두피용 샴푸' 칸. 기능성 칸 '탈모증상완화 기능성화장품'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -7097,7 +7097,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 표 하나에 쿨멘솔/가려운두피용/민감성두피용 3종 전성분이 함께 있음(가려운두피용 1068 페이지와 같은 상세 이미지 파일). 이 행은 '리엔 닥터그루트 스칼프솔루션 민감성두피용 샴푸' 칸. 기능성 칸 '탈모증상완화 기능성화장품'",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -7210,7 +7210,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지의 상품정보 표 '화장품법에 따라 기재 표시하여야 하는 모든 성분' 칸(65ml/275ml 공통 표). 기능성 칸 '탈모 증상 완화 기능성 화장품'. 제조 (주)유씨엘 / 책임판매 (주)달바글로벌. 달바부티크(dalba.co.kr, 고도몰). '달맞이꽃 오일' 띄어쓰기는 원문대로",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -7327,7 +7327,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 마지막 이미지의 상품정보 표 '화장품법에 따라 기재 표시하여야 하는 모든 성분' 칸. 기능성 칸 '탈모 증상 완화 기능성 화장품'. 제조 (주)유씨엘 / 책임판매 (주)달바글로벌. 달바부티크(dalba.co.kr, 고도몰)",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -7454,7 +7454,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(한 장짜리 긴 상세) 맨 아래 '상품정보 고시' 표의 「화장품법」에 따라 기재·표시하여야 하는 모든 성분 칸. 별표(*)는 원문 표기. 닥터그루트는 LG생활건강 브랜드지만 drgroot.co.kr는 금지 도메인 목록에 없는 브랜드 몰(cafe24). 고시 제품명(흐림) '리엔 닥터그루트 스칼프 솔루션 정수리 냄새 제거 샴푸'. 기능성 칸 '탈모증상완화 기능성 화장품'. 이미지가 작고 흐려 확대해 두 번 대조함",
-   "collector": "agent3",
+   "collector": "group3",
    "ocr": true,
    "unsure": 0
   },
@@ -7488,7 +7488,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7523,7 +7523,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7580,7 +7580,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. 상세 텍스트 '[기능성 화장품] … [효능·효과] 탈모 증상의 완화에 도움을 준다'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7639,7 +7639,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7723,7 +7723,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. '[기능성 화장품] [효능·효과] 탈모 증상의 완화에 도움을 준다'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7806,7 +7806,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. '[기능성 화장품] [효능·효과] 탈모 증상의 완화에 도움을 준다'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7883,7 +7883,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. 페이지 용량 표기 '500ml / 360ml'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7938,7 +7938,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -7991,7 +7991,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰 상품 상세 하단 상품정보 텍스트 '[전성분]' 칸. 두피 앰플. '[기능성 화장품] [효능·효과] 탈모 증상의 완화에 도움을 준다'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8035,7 +8035,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8091,7 +8091,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 제품명에 '탈모'가 있으나 페이지에서 기능성 심사 표기를 찾지 못해 cosmetic으로 둠",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8148,7 +8148,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 무향 제품과 끝에 '향료'만 다름. 기능성 표기 찾지 못함",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8187,7 +8187,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8228,7 +8228,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8269,7 +8269,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 고체 샴푸바",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8310,7 +8310,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8354,7 +8354,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8385,7 +8385,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 두피 앰플",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8419,7 +8419,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 원문 '소듐클로라이드 소듐메틸올레오일타우레이트' 사이 쉼표 없음(줄바꿈 자리). 그대로 둠",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8456,7 +8456,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 기능성은 상세 '탈모 증상 완화에 도움' 문구로 봄(심사 번호 미확인)",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8498,7 +8498,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 상세 '- 기능성 화장품/ 탈모 증상 완화에 도움'. 원문에 '청피엑스산'(영문란도 한글 그대로) 있음",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8537,7 +8537,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공식몰(시드물, makeshop) 상세 텍스트 '전성분' 블록(바로 뒤 영문 Ingredients는 뺌). 상세 '탈모 증상의 완화 & 비듬에 도움' 문구로 기능성 봄(심사 번호 미확인)",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8590,7 +8590,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 칸 이름이 '주요성분'(전성분 칸 없음). 목록이 길어 전성분으로 보이나 용기 대조 필요. 고시표 기능성 여부 '탈모 증상 완화'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8654,7 +8654,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 칸 이름이 '주요성분'(전성분 칸 없음). 목록이 길어 전성분으로 보이나 용기 대조 필요. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8714,7 +8714,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 칸 이름이 '주요성분'(전성분 칸 없음). 목록이 길어 전성분으로 보이나 용기 대조 필요. 기능성 여부 '해당사항없음'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8761,7 +8761,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 칸 이름이 '주요성분'(전성분 칸 없음). 목록이 길어 전성분으로 보이나 용기 대조 필요. 어린이 샴푸",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8831,7 +8831,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 칸 이름이 '주요성분'(전성분 칸 없음). 목록이 길어 전성분으로 보이나 용기 대조 필요. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8889,7 +8889,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. 기능성유무 '해당없음'",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8961,7 +8961,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -8997,7 +8997,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. 용량 표기 없음",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9079,7 +9079,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. 상품 문구 '#탈모 증상 완화'지만 고시표 기능성유무 '해당없음' → cosmetic",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9143,7 +9143,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. 고시표 기능성유무 '유'(종류 표기 없음, 상품 문구 '#새치케어 #탈모관리샴푸')",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9212,7 +9212,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. ",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9301,7 +9301,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. '샴푸&헤어팩 1000ml' 세트 페이지의 전성분(목록 하나, 세정 성분으로 보아 샴푸). 상품 문구 '탈모 증상 완화 기능성'이지만 고시표 '해당없음' → cosmetic",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9353,7 +9353,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. 샴푸&컨디셔너 세트 페이지에서 '[컨퓸 아르간 헤어 샴푸]' 부분만",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9420,7 +9420,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "웰코스 공식몰(welcosmall.com) 상품정보고시 '전성분' 칸. 샴푸&헤어팩 세트 페이지에서 샴푸 부분만",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": false,
    "unsure": 0
   },
@@ -9496,7 +9496,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 이미지 '기능성 여부: 탈모 완화 기능성 화장품(화장품법에 따른 기능성 화장품 심사(또는 보고)를 필함)', 용량 500 ml. 원문 '다이소듐코코암포다이아세테이 트', '녹차추 출물'에 줄 맞춤 공백이 있어 그대로 둠. 영문 INCI와 순서 일치. 이미지: /detail/MIR MINTY HAIR LOSS CARE SHAMPOO/mm_hlcs_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9564,7 +9564,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1000ml 옵션 중 500ml 기준. 이미지 제품명 '제이멜라 인 프랑스 퓨어 블러썸 츄 헤어 샴푸', 기능성 여부 '–'. 원문 오기 '구이하이드록시…'(구아), '시트릭에씨드', '리우릭애씨드', '스테아릭에씨드' 그대로. 이미지: /web/upload/NNEditor/20250812/…_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9634,7 +9634,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1000ml 옵션 중 500ml 기준. 기능성 여부 '–'. 원문 오기('구이하이드록시…', '리우릭애씨드' 등) 그대로. 이미지: /web/upload/NNEditor/20250812/…_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9702,7 +9702,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1000ml 옵션 중 500ml 기준. 기능성 여부 '–'. 원문 오기 그대로. 이미지: /web/upload/NNEditor/20250812/…_d_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9768,7 +9768,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1000ml 옵션 중 500ml 기준. 기능성 여부 '–'. 원문에 '글리세린'이 두 번 연달아 있고 마지막 '1,2-헥산 다이올'에 공백 있음, 그대로 둠. 이미지: /web/upload/NNEditor/20250812/…_d_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9833,7 +9833,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 2026 리뉴얼 상세. 이미지에 '500ml 전성분'과 '1000ml 전성분'이 따로 있음(1000ml는 녹차추출물 대신 알로에베라잎추출물 등 약간 다름) → 500ml 목록. 기능성 여부 '–'. 이미지: /detail/05 HAIR SHAMPOO/2026 RENEWAL/BLOOMING PEONY/hs_bp_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9899,7 +9899,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 2026 리뉴얼 상세의 '500ml 전성분'(1000ml 목록은 따로 있음). 이미지: /detail/05 HAIR SHAMPOO/2026 RENEWAL/SPARKLING ROSE/hs_sr_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -9965,7 +9965,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 2026 리뉴얼 상세의 '500ml 전성분'. 다나와 대상 '라임 앤 바질 헤어 샴푸 1000ml'(15929333)와 같은 제품명이지만 1000ml 목록은 이미지에 따로 있음(이 행은 500ml). 이미지: /detail/05 HAIR SHAMPOO/2026 RENEWAL/LIME & BASIL/hs_lb_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10035,7 +10035,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 2026 리뉴얼 상세의 '500ml 전성분'. 이미지: /detail/05 HAIR SHAMPOO/2026 RENEWAL/QUEEN 5/hs_q5_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10100,7 +10100,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 2026 리뉴얼 상세의 '500ml 전성분'. 이미지: /detail/05 HAIR SHAMPOO/2026 RENEWAL/FEMME FATALE/hs_ff_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10156,7 +10156,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 기능성 여부 '-'. 영문 INCI와 순서 일치. 이미지: /detail/pure_naroli/shampoo/Pn_shampoo_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10217,7 +10217,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 이미지 용량 '500 ml', 기능성 여부 '-'. 영문 INCI와 순서 일치. 이미지: /detail/05 HAIR SHAMPOO/11_FleurGrace/shampoo_fg_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10277,7 +10277,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 '500 ml / 1,000 ml', 기능성 여부 '-'. 원문 '구아하이드록시프로필트라이드'(트라이모늄클로라이드가 잘린 오기) 그대로. 이미지: /detail/ELEGANCE/Shampoo/Dotyque/Dotyque_HS_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10339,7 +10339,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1,000ml 중 500ml, 기능성 여부 '-'. 이미지: /detail/ELEGANCE/Shampoo/Latulipe/Latulipe_HS_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10397,7 +10397,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1,000ml 중 500ml, 기능성 여부 '-'. 이미지: /detail/ELEGANCE/Shampoo/Maisonsoir/Maisonsoir_HS_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10459,7 +10459,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500ml/1,000ml 중 500ml, 기능성 여부 '-'. 이미지: /detail/ELEGANCE/Shampoo/Purehug/Purehug_HS_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10517,7 +10517,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 마지막 '제품정보/Ingredients' 이미지 1장에서 옮겨 적음. 용량 500 ml, 기능성 여부 '–'. 영문 INCI와 순서 일치. 이미지: /detail/05 HAIR SHAMPOO/12 Apricot Bloom/hs_ab_ds.jpg",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10566,7 +10566,7 @@
    "active_ingredients": null,
    "danawa_pcode": "8027695",
    "notes": "ocr; 공식몰 상세 이미지(세로로 긴 상세 1장)의 '[전성분]' 부분을 잘라 확대해 옮겨 적음. 수입품(제조 Innovative Salon Products, U.S.A., 수입·판매 엘엔케이). 원문의 '*' 표시(유기농 원료 표시로 보임)는 그대로 둠. 다나와 8027695(너리싱 샴푸 1000ml)와 같은 제품. 이미지: 상세 두 번째 이미지(…상세페이지2.png, 800x13044).",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10615,7 +10615,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 이미지(세로로 긴 상세 1장)의 '[전성분]' 부분을 잘라 확대해 옮겨 적음. 수입품(제조 Innovative Salon Products, U.S.A., 수입·판매 엘엔케이). 원문의 '*' 표시(유기농 원료 표시로 보임)는 그대로 둠. 이미지: …데일리 1L_최종.png.",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10668,7 +10668,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 이미지(세로로 긴 상세 1장)의 '[전성분]' 부분을 잘라 확대해 옮겨 적음. 수입품(제조 Innovative Salon Products, U.S.A., 수입·판매 엘엔케이). 원문의 '*' 표시(유기농 원료 표시로 보임)는 그대로 둠. 원문 '글리세릴스테아레이트 에스이', '히드록시프로필 메틸셀룰로오스' 띄어쓰기·표기 그대로. 이미지: …모이스처 1L_최종.png.",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10720,7 +10720,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 이미지(세로로 긴 상세 1장)의 '[전성분]' 부분을 잘라 확대해 옮겨 적음. 수입품(제조 Innovative Salon Products, U.S.A., 수입·판매 엘엔케이). 원문의 '*' 표시(유기농 원료 표시로 보임)는 그대로 둠. 탈색모 노란기 보정용 보라색 샴푸(염색약 아님). 이미지: 1789013718481.jpeg.",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10783,7 +10783,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 공식몰 상세 이미지(세로로 긴 상세 1장)의 '[전성분]' 부분을 잘라 확대해 옮겨 적음. 수입품(제조 Innovative Salon Products, U.S.A., 수입·판매 엘엔케이). 원문의 '*' 표시(유기농 원료 표시로 보임)는 그대로 둠. 이미지 속 제품명 '에센셜 바이 로마 헬시 스칼프 샴푸'. 이미지 호스트 yeepss08.cafe24.com(robots 허용).",
-   "collector": "agent4",
+   "collector": "group4",
    "ocr": true,
    "unsure": 0
   },
@@ -10822,7 +10822,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "URL은 bain-riche-chroma-respect; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -10872,7 +10872,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -10921,7 +10921,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -10962,7 +10962,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 '하이드록시시트로넬알'이 두 번 연달아 있음(그대로 둠)",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11006,7 +11006,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "URL은 sulfate-free지만 원문 목록 2번째가 소듐라우레스설페이트 — 페이지 목록 확인 필요",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11047,7 +11047,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "두피 스크럽(세정형, 살롱 전용). 목록 위 '전성분' 제목 없음 — 주요 성분 설명 아래 목록",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11080,7 +11080,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "두피 스크럽(세정형, 살롱 전용). 목록 위 '전성분' 제목 없음; 원문이 소듐클로라이드로 시작",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11124,7 +11124,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "목록 위 '전성분' 제목 없음. 이 제품만 쉼표 구분",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11181,7 +11181,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "목록 위 '전성분' 제목 없음; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11231,7 +11231,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "두피 앰플. 목록 위 '전성분' 제목 없음; 공백 구분 원문; 기능성 표기 페이지에서 못 봄",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11285,7 +11285,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11329,7 +11329,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11376,7 +11376,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "URL은 bain-extensioniste-no-cut-shampoo; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11429,7 +11429,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공백 구분 원문. 목록 뒤쪽에 세틸알코올·베헨트라이모늄메토설페이트 등 컨디셔닝 성분이 있음(원문 그대로)",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11483,7 +11483,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "목록 위 '전성분' 제목 없음; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11525,7 +11525,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11568,7 +11568,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "URL은 bain-riche-dermo-calm; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11613,7 +11613,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "URL은 bain-vital-dermo-calm; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11654,7 +11654,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "두피 앰플(큐어 앙티슈뜨). 공백 구분 원문; 기능성 표기 페이지에서 못 봄",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11695,7 +11695,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "100mL도 있음. 페이지에 '성분 목록은 변경될 수 있음' 안내",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11741,7 +11741,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "페이지에 '성분 목록은 변경될 수 있음' 안내",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11784,7 +11784,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "페이지에 '성분 목록은 변경될 수 있음' 안내",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11860,7 +11860,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문 맨 앞 처방코드 '1243651 G'는 성분이 아니어서 뺌; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11905,7 +11905,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문 맨 앞 처방코드 '1243716 E'는 뺌; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11944,7 +11944,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "h1은 '히알루론산 두피 샴푸', 제목은 '히알루로닉 플럼프 에어리 샴푸'. 660ml도 있음. 원문 맨 앞 처방코드 '1243523 P'는 뺌",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -11996,7 +11996,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "620ml도 있음; 공백 구분 원문",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12051,7 +12051,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12142,7 +12142,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12222,7 +12222,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12263,7 +12263,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12313,7 +12313,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12366,7 +12366,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12418,7 +12418,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음; 원문 '메틸클로로이소치 아졸리논' 띄어쓰기 그대로",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12477,7 +12477,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음; 두피 토닉",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12553,7 +12553,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "원문에 *(천연 유래)·**(유기농 인증) 표시와 괄호 설명(유래·기능)이 성분명 뒤에 붙어 있음(그대로 둠); 상품정보고시 '전성분' 칸; 기능성 유무 해당사항 없음; 두피 세럼(가르마 따라 두피에 바름)",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12605,7 +12605,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "한국 공식몰(cafe24) 상세 '전성분' 항목",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12641,7 +12641,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "로고나코리아(수입원 남강무역) 상품정보고시 '모든 원료성분' 칸. 원문 앞 '[전성분]' 표시는 뺐고 끝의 '(* 유기농 재배 인증 원료)' 설명은 원문대로 둠",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12677,7 +12677,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "상품정보고시 '모든 원료성분' 칸. 원문 앞 '[전성분]' 표시는 뺐고 끝의 독/영문 각주 '(*aus kontrolliert ...)'는 원문대로 둠. 일부 성분명이 띄어쓰기(디소듐 코코일 글루타메이트 등)",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -12736,7 +12736,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.1 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로). 1000ml(product_no=88)도 있음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -12797,7 +12797,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.2 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로). 1000ml(product_no=88)도 있음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -12854,7 +12854,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.3 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로). 1000ml(product_no=88)도 있음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -12913,7 +12913,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 니옥신코리아 공식몰 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/shampoo/300_8.jpg)의 '성분' 표에서 샴푸 NO.4 줄을 옮김. 한 이미지에 NO.1~4 성분이 함께 있음. 줄바꿈으로 갈린 성분명은 붙여 씀(피피지-2 하이드록시… 사이 공백은 원문대로); 원문 '청색1 호' 띄어쓰기 그대로. 1000ml(product_no=88)도 있음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -12955,7 +12955,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(https://gi.esmplus.com/nioxinko/renewal/night/6.jpg) '성분' 칸. 두피 세럼(씻어내지 않음). '카페인,판테놀'·'포타슘솔베이트,소듐벤조에이트' 쉼표 뒤 공백 없음은 원문대로; 줄바꿈으로 갈린 '하이드로제네이티드/캐스터오일','제라/니올'은 붙여 씀",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13009,7 +13009,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 앤허니 코리아 공식몰 상세 이미지(…/NNEditor/20231214/…melty…샴푸_03.png) 아래쪽 '[전성분]' 단락. 공백 구분 원문. 페이지에 용량 표기 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13073,7 +13073,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 상세 이미지(…/NNEditor/20231214/…Sliky…샴푸_03.png) '[전성분]' 단락. 이미지 글자 번짐이 심해 2배 확대로 재확인함. 2행 끝 '다이에틸세바케이트' 뒤에 흐릿하게 겹친 '료' 글자가 있으나 잔상으로 보고 뺌. '잔탄검 하이드롤라이즈드꿀단백질'이 원문에 두 번 나옴(그대로). 용량 표기 없음",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13124,7 +13124,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "몰튼 브라운 한국 공식몰(moltonbrownkorea.com) 상품정보고시 칸",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13180,7 +13180,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "한국 공식몰 상품정보고시 칸",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13222,7 +13222,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "한국 공식몰 상품정보고시 칸; 식약처 심사 '해당없음'",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13267,7 +13267,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "단품 페이지를 못 찾아 '헤어 듀오 기프트 세트' 페이지 상품정보고시의 '샴푸:' 부분만 씀(' / 컨디셔너:' 앞까지)",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13319,7 +13319,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/caffeine.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠; 줄바꿈으로 갈린 '피씨에이에틸/코코일알지네이트'는 붙여 씀; '글리세라이즈' 표기 원문대로",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13358,7 +13358,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/nettle.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13404,7 +13404,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/argan_oil.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠; 줄바꿈으로 갈린 '…글리세라이즈/시트레이트'는 붙여 씀",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13449,7 +13449,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "ocr; 로고나코리아 공식몰 상세 이미지(http://imglogna.cafe24.com/renewal_2014/product/detail/seabuckthorn.jpg)의 'Ingredients 전성분' 단락. 상품정보고시 '모든 원료성분' 칸은 '상세페이지 참고'. 끝의 각주 괄호는 원문대로 둠",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": true,
    "unsure": 0
   },
@@ -13493,7 +13493,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "사봉 한국 공식몰(비엔에프통상) 상품정보고시 'All Ingredients' 칸. 스테아릴·세틸알코올이 앞에 오는 크림형 저자극(로우) 샴푸",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13535,7 +13535,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "두피 스크럽(세정형). 상품정보고시 'All Ingredients' 칸. 기존 84개의 '스칼프 스크럽 쿨링 민트'와 다른 향 제품",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13581,7 +13581,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "두피 스크럽(세정형). 상품정보고시 'All Ingredients' 칸. 원문 '씨실트' 표기 그대로. 1228번 페이지도 같은 제품명",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13624,7 +13624,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "러쉬코리아 공식몰 모바일 상세 '전 성분 표기' 줄(쉼표 뒤 공백 없음, 원문대로); 고체 샴푸 바; 한정 제품",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13668,7 +13668,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "러쉬코리아 공식몰 모바일 상세 '전 성분 표기' 줄(쉼표 뒤 공백 없음, 원문대로)",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13714,7 +13714,7 @@
    "active_ingredients": null,
    "danawa_pcode": null,
    "notes": "러쉬코리아 공식몰 모바일 상세 '전 성분 표기' 줄(쉼표 뒤 공백 없음, 원문대로); 고체 샴푸 바",
-   "collector": "agent5",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13752,8 +13752,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13788,8 +13788,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인); 두피 트리트먼트",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인); 두피 트리트먼트",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13835,8 +13835,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인); 두피 트리트먼트",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인); 두피 트리트먼트",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13867,8 +13867,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13903,8 +13903,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13939,8 +13939,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -13978,8 +13978,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14021,8 +14021,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14056,8 +14056,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14090,8 +14090,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14119,8 +14119,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14153,8 +14153,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14204,8 +14204,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인); 코-워시(컨디셔너형 세정)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인); 코-워시(컨디셔너형 세정)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14237,8 +14237,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14270,8 +14270,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14308,8 +14308,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인); 두피 트리트먼트",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인); 두피 트리트먼트",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14339,8 +14339,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14371,8 +14371,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14407,8 +14407,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14448,8 +14448,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   },
@@ -14491,8 +14491,8 @@
    "functional_types": [],
    "active_ingredients": null,
    "danawa_pcode": null,
-   "notes": "러쉬 모바일 상세 전 성분 표기(본 세션 추가 수집, 제목 905건 전체 분류 확인)",
-   "collector": "agent5",
+   "notes": "러쉬 모바일 상세 전 성분 표기(추가 수집, 제목 905건 전체 분류 확인)",
+   "collector": "group5",
    "ocr": false,
    "unsure": 0
   }

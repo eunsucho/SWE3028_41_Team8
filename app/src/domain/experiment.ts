@@ -201,11 +201,6 @@ export function experimentProgress(
   };
 }
 
-/** 같은 날 여러 번 찍어도 하루로 센다 */
-export function countShootDays(observations: Observation[]): number {
-  return new Set(observations.map((o) => toLocalDateString(new Date(o.created_at)))).size;
-}
-
 function round(v: number): number {
   return Math.round(v * 1e6) / 1e6;
 }

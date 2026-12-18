@@ -1,5 +1,5 @@
 import json, re, sys
-base = r"C:/Users/eunsu/Desktop/2026/dupilog"
+base = r"."
 prods = [json.loads(l) for l in open(base+"/tools/product-crawler/out/products.jsonl", encoding="utf-8")]
 ts = open(base+"/app/src/data/products.ts", encoding="utf-8").read()
 have = re.findall(r'"brand":\s*"([^"]*)",\s*"name":\s*"([^"]*)"', ts)

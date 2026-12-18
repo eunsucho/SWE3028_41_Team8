@@ -2,7 +2,6 @@ import { Children, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LEVEL_LABEL } from '@/domain/items';
 import { keepWords, MEDICAL_NOTE } from '@/domain/wording';
 import { color, radius, space, type, type TypeVariant } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
@@ -88,16 +87,6 @@ export function Card({ children, tone = 'outline', style }: { children: ReactNod
   return <View style={[s.card, { backgroundColor: bg }, tone === 'outline' && { borderWidth: 1, borderColor: color.border.default }, style]}>{children}</View>;
 }
 
-/** grade 0~3. label을 주면 그 글자로(두피 타입 정도: 없음·약간·보통·뚜렷), dotGrade로 점 색만 따로 정할 수 있다 */
-export function SeverityBadge({ grade, muted, label, dotGrade }: { grade: number; muted?: boolean; label?: string; dotGrade?: number }) {
-  return (
-    <View style={[s.badge, muted && { opacity: 0.5 }]}>
-      <View style={[s.dot, { backgroundColor: color.severity[dotGrade ?? grade] }]} />
-      <Text variant="micro">{label ?? LEVEL_LABEL[grade]}</Text>
-    </View>
-  );
-}
-
 /** 작은 둥근 라벨 (진행 중, 해봤어요, −11 같은 것) */
 export function Pill({ label, bg = color.bg.subtle, fg = color.text.secondary, size = 'sm' }:
   { label: string; bg?: string; fg?: string; size?: 'sm' | 'md' }) {
@@ -111,10 +100,6 @@ export function Pill({ label, bg = color.bg.subtle, fg = color.text.secondary, s
 /** 섹션 사이 굵은 회색 띠 (화면 가로 전체) */
 export function SectionGap() {
   return <View style={{ height: 8, backgroundColor: color.bg.subtle, marginHorizontal: -space.lg, marginVertical: space.xs }} />;
-}
-
-export function Divider() {
-  return <View style={{ height: 1, backgroundColor: color.border.default }} />;
 }
 
 export function Notice({ children, icon = 'info', tone = 'subtle' }: { children: ReactNode; icon?: IconName; tone?: 'subtle' | 'warn' }) {
@@ -136,8 +121,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full, borderWidth: 1, borderColor: color.bg.subtle, backgroundColor: color.bg.subtle },
   card: { borderRadius: radius.lg, padding: space.lg, gap: space.sm },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full, backgroundColor: color.bg.subtle },
-  dot: { width: 6, height: 6, borderRadius: 3 },
   pill: { alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.full },
   notice: { flexDirection: 'row', gap: space.xs, padding: space.sm, borderRadius: radius.md, alignItems: 'flex-start' },
 });

@@ -18,18 +18,6 @@ export const TYPE_BLURB: Record<ScalpType, string> = {
   normal: '눈에 띄는 고민이 적은 두피예요.',
 };
 
-/** 유형 장면 카드의 큰 글자 (홈·결과). 누구나 아는 쉬운 말로 */
-export const TYPE_LINE: Record<ScalpType, string> = {
-  oily: '기름이 빨리 차는 두피',
-  dry: '쉽게 건조해지는 두피',
-  sensitive: '쉽게 붉어지는 두피',
-  dandruff: '비듬이 잘 생기는 두피',
-  seborrheic: '기름지고 붉어지는 두피',
-  inflammatory: '뾰루지가 잘 나는 두피',
-  hair_loss: '머리카락을 지켜볼 두피',
-  normal: '고민이 적은 두피',
-};
-
 /** 결과 화면: '지성 두피예요' 아래 한 줄 */
 export const TYPE_RESULT: Record<ScalpType, string> = {
   oily: '기름이 빨리 차는 편이에요.',

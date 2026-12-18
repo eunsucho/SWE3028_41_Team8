@@ -1,5 +1,5 @@
-import type { AnalysisResult, Change } from './items';
-import { COMPARE_TYPES, TYPE_NAME, typeChanges } from './scalpDegree';
+import type { Change } from './items';
+import { COMPARE_TYPES, TYPE_NAME } from './scalpDegree';
 
 /** 마지막 글자에 받침이 있으면 '은', 없으면 '는'. 한글이 아니면 '는'. */
 export function topicParticle(word: string): '은' | '는' {
@@ -32,11 +32,6 @@ export function buildHeadline(changes: Partial<Record<string, Change>>, hasPrevi
   if (better.length) return `${subject(better, 2)} 좋아졌어요`;
   if (worse.length) return `${subject(worse, 2)} 나빠졌어요`;
   return '지난 기록과 비교해 큰 변화가 없어요';
-}
-
-/** 기록 목록·홈에 쓰는 한 줄. prev는 직전 기록의 결과 (목록에 없으면 비교 없이) */
-export function recordHeadline(o: { result: AnalysisResult | null; prev_observation_id: string | null }, prev: AnalysisResult | null | undefined): string {
-  return buildHeadline(typeChanges(o.result, prev), Boolean(o.prev_observation_id));
 }
 
 export function countChanges(changes: Record<string, Change>): Record<Change, number> {

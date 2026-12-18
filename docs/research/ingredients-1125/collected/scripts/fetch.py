@@ -3,7 +3,7 @@
 # 캐시·로그는 스크래치 폴더(SCRATCH 환경변수)에 둔다. 우회(UA 위장·쿠키·로그인)는 하지 않는다.
 import sys, os, re, time, json, hashlib, html, urllib.request, urllib.robotparser, urllib.parse, ssl
 
-SCRATCH = os.environ.get("SCRATCH") or r"C:\Users\eunsu\AppData\Local\Temp\claude\317ed082855200cd\469bbbed-a62e-4845-b5b5-4cf2073d4cb2\scratchpad\crawl"
+SCRATCH = os.environ.get("SCRATCH") or r"scratch\crawl"
 os.makedirs(os.path.join(SCRATCH, "cache"), exist_ok=True)
 os.makedirs(os.path.join(SCRATCH, "robots"), exist_ok=True)
 os.makedirs(os.path.join(SCRATCH, "last"), exist_ok=True)

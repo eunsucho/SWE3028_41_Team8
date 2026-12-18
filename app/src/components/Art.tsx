@@ -1,6 +1,4 @@
-import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Pressable, type ImageStyle, type StyleProp } from 'react-native';
+import { Image, type ImageStyle, type StyleProp } from 'react-native';
 
 import type { ChangeType } from '@/data';
 import { CHARACTER_OF } from '@/domain/symptoms';
@@ -41,59 +39,4 @@ export function Character({ type, size = 160, style }: { type: ScalpType | null 
 
 export function Illustration({ name, size = 240, style }: { name: keyof typeof ILLUS; size?: number; style?: StyleProp<ImageStyle> }) {
   return <Image source={ILLUS[name]} style={[{ width: size, height: size }, style]} resizeMode="contain" accessibilityIgnoresInvertColors />;
-}
-
-const ease = Easing.inOut(Easing.sin);
-const loopOf = (v: Animated.Value, steps: [number, number][]) =>
-  Animated.loop(Animated.sequence(steps.map(([to, ms]) => Animated.timing(v, { toValue: to, duration: ms, easing: ease, useNativeDriver: true }))));
-
-/**
- * 홈 캐릭터: 천천히 숨 쉬듯 위아래로 움직이고, 아주 살짝 좌우로 기우뚱한다. 누르면 통 튀어 오른다.
- * 그림을 나누지 않고 한 장 그대로 움직여서 머리카락 모양이 깨지지 않는다. "동작 줄이기"가 켜져 있으면 멈춘다.
- */
-export function LivelyCharacter({ type, size = 220 }: { type: ScalpType | null | undefined; size?: number }) {
-  const source = CHAR[CHARACTER_OF[type ?? 'normal'] as keyof typeof CHAR];
-  const [breath] = useState(() => new Animated.Value(0));
-  const [sway] = useState(() => new Animated.Value(0));
-  const [pop] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    let loops: Animated.CompositeAnimation[] = [];
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((reduce) => {
-      if (!alive || reduce) return;
-      loops = [loopOf(breath, [[1, 1800], [0, 1800]]), loopOf(sway, [[1, 2200], [-1, 4400], [0, 2200]])];
-      loops.forEach((l) => l.start());
-    });
-    return () => {
-      alive = false;
-      loops.forEach((l) => l.stop());
-    };
-  }, [breath, sway]);
-
-  function poke() {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    pop.setValue(0);
-    Animated.sequence([
-      Animated.timing(pop, { toValue: 1, duration: 140, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.spring(pop, { toValue: 0, friction: 3, tension: 120, useNativeDriver: true }),
-    ]).start();
-  }
-
-  const style = useMemo(() => ({
-    // 바닥(그림 아래쪽 가운데)을 축으로 움직여서 화면 아래에 붙어 있는 느낌을 유지한다
-    transformOrigin: '50% 100%',
-    transform: [
-      { translateY: Animated.add(breath.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }), pop.interpolate({ inputRange: [0, 1], outputRange: [0, -14] })) },
-      { rotate: sway.interpolate({ inputRange: [-1, 1], outputRange: ['-1.5deg', '1.5deg'] }) },
-      { scaleY: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.015] }) },
-      { scaleX: pop.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] }) },
-    ],
-  }), [breath, sway, pop]);
-
-  return (
-    <Pressable onPress={poke} accessibilityRole="image" accessibilityLabel="두피로그 캐릭터">
-      <Animated.Image source={source} style={[{ width: size, height: size }, style]} resizeMode="contain" />
-    </Pressable>
-  );
 }

@@ -1,6 +1,6 @@
 """캐릭터 그림(assets/char/normal.png)을 몸통과 머리카락 한 가닥으로 나눈다.
 
-여러 자리 촬영에서 자리를 찍을 때마다 머리카락이 한 가닥씩 채워지게 하려고 (app/src/components/SpotCharacter.tsx).
+여러 자리 촬영에서 자리를 찍을 때마다 머리카락이 한 가닥씩 채워지게 하려고 (app/src/components/FriendCharacter.tsx).
 - body.png : 몸통·눈·입만 (머리카락 지움)
 - tuft.png : 가운데 머리카락 한 가닥, 흰색 (앱에서 tintColor로 색을 입히고 회전해서 여러 가닥으로 쓴다)
 

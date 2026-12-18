@@ -218,7 +218,6 @@ export function useCatalogVersion(): number {
   );
 }
 
-export const catalogSource = () => state.source;
 export const allIngredients = () => state.ingredients;
 export const allProducts = () => state.products;
 
@@ -314,9 +313,4 @@ export function findShampoos(selected: string[]): ShampooHit<Product>[] {
     strength: (k) => ingredient(k)?.strength,
     isPharmacy: (k) => ingredient(k)?.kind === 'pharmacy',
   });
-}
-
-/** 이 성분이 든 제품 목록 */
-export function productsWith(key: string): Product[] {
-  return state.products.filter((p) => p.look.includes(key) || p.caution.includes(key));
 }

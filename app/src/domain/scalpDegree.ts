@@ -22,17 +22,6 @@ export const TYPE_NAME: Record<ScalpType, string> = {
   hair_loss: '탈모성',
 };
 
-export const TYPE_DESCRIPTION: Record<ScalpType, string> = {
-  normal: '눈에 띄는 증상이 적을수록 높아요',
-  dry: '미세각질이 일어난 정도',
-  oily: '피지가 많은 정도',
-  sensitive: '모낭 사이 두피가 붉은 정도',
-  seborrheic: '피지와 붉은 기가 함께 보이는 정도',
-  inflammatory: '모낭 주변 붉은 기와 고름(농포) 정도',
-  dandruff: '떨어지는 각질 조각(비듬) 정도',
-  hair_loss: '참고 지표예요. 모발 수는 측정하지 않아요.',
-};
-
 export const DEGREE_LABEL = ['없음', '약간', '보통', '뚜렷'] as const;
 
 /** 타입별 정도를 만드는 증상 (AI Hub 표에서 그 타입만 '+'인 항목) */

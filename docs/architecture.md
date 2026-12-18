@@ -27,7 +27,7 @@ login ─▶ consent(필수 4개) ─▶ 첫 체험 또는 (tabs)
 | 폴더 | 역할 |
 | --- | --- |
 | `app/` | 화면(Expo Router). 파일 하나 = 화면 하나 |
-| `components/` | 공통 UI(Text, Button, Card, Chip, SeverityBadge, Notice…), SVG 아이콘, 히트맵을 겹친 사진(`ScalpImage`) |
+| `components/` | 공통 UI(Text, Button, Card, Chip, Notice…), SVG 아이콘, 히트맵을 겹친 사진(`ScalpImage`) |
 | `domain/` | 화면과 무관한 규칙: 판정(`judge.ts`), 리포트 문장(`report.ts`), 날짜 문구(`format.ts`), 항목 이름(`items.ts`) |
 | `data/` | 백엔드. 화면은 `Backend` 인터페이스만 쓰고, Supabase 백엔드 하나만 있다 (데모 백엔드는 2026-11-17에 없앰) |
 | `analysis/` | **폰 안 분석**: 품질 검사(`quality.ts`), 실제 모델(`tfliteModel.ts`, Expo Go와 웹은 `model.ts`의 가짜 모델), 결과 형식(`result.ts`), 직전 비교(`compare.ts`), 처리 순서(`pipeline.ts`) |

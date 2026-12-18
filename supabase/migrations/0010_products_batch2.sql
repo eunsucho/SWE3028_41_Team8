@@ -1,5 +1,5 @@
 -- 브랜드 공식몰 전성분 249개 추가 (2026-11-26, 수집원 5명 + 러쉬 추가 수집 21개). id 85~333, 앱 예비본(app/src/data/products.ts) 순서와 같음.
--- 원본: docs/research/ingredients-1125/collected/batch2/agent1~5.csv → scripts/merge_batch.py → batch2_merged_20261126.json → scripts/to_sql.py (첫 id 85)
+-- 원본: docs/research/ingredients-1125/collected/batch2/group1~5.csv → scripts/merge_batch.py → batch2_merged_20261126.json → scripts/to_sql.py (첫 id 85)
 -- 뺀 것(중복 12, 판매처 이미지 서버에서 읽은 28)은 batch2_merged_20261126_review.md.
 
 -- 별칭 규칙을 앱 data/aliases.ts와 같게 맞춤 (메틸이소치아졸리논의 아이소·싸이아·티아 표기, 알레르기 향료의 아이소/이소·아이오논/이오논 변형)

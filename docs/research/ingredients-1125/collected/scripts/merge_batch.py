@@ -1,4 +1,4 @@
-"""batch 폴더의 agent*.csv를 합쳐 products JSON으로. 기존 제품·서로 간 중복을 지우고, 검수 표를 만든다.
+"""batch 폴더의 group*.csv를 합쳐 products JSON으로. 기존 제품·서로 간 중복을 지우고, 검수 표를 만든다.
 
 사용: py -I merge_batch.py <batch 폴더> <existing_products.txt> <out.json> <review.md>
 - 이름 비교: 브랜드·제품명에서 공백·괄호·용량 표기를 지우고 소문자로.
@@ -25,7 +25,7 @@ def key(brand: str, name: str) -> str:
 def main(folder: str, existing: str, out: str, review: str) -> None:
     seen = {key(b, n) for b, n in (l.rstrip('\n').split('\t', 1) for l in open(existing, encoding='utf-8') if '\t' in l)}
     products, rejected, dup = [], [], 0
-    for path in sorted(glob.glob(os.path.join(folder, 'agent*.csv'))):
+    for path in sorted(glob.glob(os.path.join(folder, 'group*.csv'))):
         for r in csv.DictReader(open(path, encoding='utf-8-sig')):
             brand, name, raw = (r.get('brand') or '').strip(), (r.get('name') or '').strip(), r.get('full_ingredients_raw') or ''
             if not brand or not name or not raw.strip():

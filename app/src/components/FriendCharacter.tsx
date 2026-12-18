@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, View, Platform } from 'react-native';
 
-import { CHARACTER_OF } from '@/domain/symptoms';
-import type { ScalpType } from '@/domain/scalpType';
-
-// 몸통(머리카락 없음)과 흰 머리카락 한 가닥. 가닥은 tintColor로 유형 색을 입힌다 (SpotCharacter와 같은 그림)
+// 몸통(머리카락 없음)과 흰 머리카락 한 가닥. 가닥은 tintColor로 유형 색을 입힌다
 const BODY = require('../../assets/char/body.png');
 const TUFT = require('../../assets/char/tuft.png');
 
@@ -21,10 +18,6 @@ const TUFTS_OF_CHAR: Record<string, [string, string, string]> = {
 };
 /** 로그인에서 돌아가며 보여 줄 색 묶음 (어떤 친구가 될까?) */
 export const FRIEND_CYCLE = ['normal', 'oily', 'sensitive', 'dandruff', 'dry', 'seborrheic'].map((k) => TUFTS_OF_CHAR[k]);
-
-export function tuftsOf(type: ScalpType | null | undefined): [string, string, string] {
-  return TUFTS_OF_CHAR[CHARACTER_OF[type ?? 'normal']] ?? TUFTS_OF_CHAR.normal;
-}
 
 const ANGLES = [-34, 0, 34];
 const ease = Easing.inOut(Easing.sin);
