@@ -23,9 +23,10 @@ const GROW = 650;
 const TIP = 106;
 const FAN_DEG = 20.5;
 
-const FIRST_MS = 2000;
-const LINE_MS = 2300;
-const LONG_MS = 3600;
+// 한마디가 머무는 시간. 처음 보는 사람이 가닥과 점수를 따라 읽을 수 있게 넉넉히 (12/19: 너무 빨리 넘어간다는 의견으로 늘림)
+const FIRST_MS = 2800;
+const LINE_MS = 3200;
+const LONG_MS = 4800;
 
 /** 가닥 하나. 다 자란 모양을 몸 뒤에 숨겨 두고 점수만큼 밖으로 밀어낸다 (끝의 둥근 모양이 안 찌그러진다) */
 function Strand({ index, score, fill, label, k, sprouted, shown }: {
