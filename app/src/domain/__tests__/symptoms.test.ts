@@ -1,4 +1,4 @@
-import { DISPLAY_SYMPTOMS, displayDegrees, SYMPTOMS, changeWord, deltaLabel, focusOf, scoreGap, symptomDegrees, symptomHeadline, symptomChanges, symptomScore, todayHeadline, topSymptom, verdictOf } from '../symptoms';
+import { DISPLAY_SYMPTOMS, displayDegrees, FLAKE_VS_DANDRUFF, lookAlikeNote, SYMPTOMS, changeWord, deltaLabel, focusOf, scoreGap, symptomDegrees, symptomHeadline, symptomChanges, symptomScore, todayHeadline, topSymptom, verdictOf } from '../symptoms';
 
 const item = (expected: number) => ({ grade: Math.round(expected), expected, probs: [0.25, 0.25, 0.25, 0.25] });
 
@@ -91,5 +91,16 @@ describe('화면 6가지 (증상 5가지 + 탈모)', () => {
   it('탈모도 흔들림 기준을 넘으면 개선·악화', () => {
     expect(symptomChanges({ hair: 1.0 }, { hair: 1.5 })).toEqual({ hair: 'worsened' });
     expect(symptomChanges({ hair: 1.0 }, { hair: 1.2 })).toEqual({});
+  });
+});
+
+describe('lookAlikeNote (각질·비듬 구분 한 줄)', () => {
+  it('각질이나 비듬이 양호가 아니면 구분 한 줄을 준다', () => {
+    expect(lookAlikeNote({ flake: 0.6, dandruff: 0.1 })).toBe(FLAKE_VS_DANDRUFF);
+    expect(lookAlikeNote({ flake: 0.1, dandruff: 1.2 })).toBe(FLAKE_VS_DANDRUFF);
+  });
+  it('둘 다 양호하거나 값이 없으면 null', () => {
+    expect(lookAlikeNote({ flake: 0.2, dandruff: 0.4, oil: 2 })).toBeNull();
+    expect(lookAlikeNote({})).toBeNull();
   });
 });

@@ -105,7 +105,14 @@ function Row({ h, picked, open, onPress }: { h: ShampooHit; picked: number; open
           <Text variant="bodyStrong">도움 성분</Text>
           <Text>{h.product.look.filter(isFinderIngredient).map(nameOf).join(', ') || '없어요'}</Text>
           <Text variant="bodyStrong" style={{ marginTop: space.xs }}>조심할 성분</Text>
-          <Text>{h.cautions.length ? [...h.strongCautions, ...weak].map(nameOf).join(', ') : '없어요'}</Text>
+          {h.cautions.length
+            ? [...h.strongCautions, ...weak].map((k) => (
+              <View key={k}>
+                <Text>{nameOf(k)}</Text>
+                {ingredient(k)?.short ? <Text variant="label" color={palette.rose}>{ingredient(k)?.short}</Text> : null}
+              </View>
+            ))
+            : <Text>없어요</Text>}
           {weak.length > 0 && h.strongCautions.length === 0 && <Text variant="label">약한 주의 성분이라 참고만 하면 돼요.</Text>}
         </View>
       )}

@@ -39,7 +39,8 @@ const PHOTO = 117;
 const INTRO = 4;
 const INTRO_MS = [1200, 1100, 2150, 2000];
 const TURN = { changed: 850, same: 700 };
-const DWELL = { changed: 2500, same: 850, lastChanged: 3100, lastSame: 1600 };
+// 그대로인 증상도 읽을 틈이 있게 (12/19: 850ms는 너무 빨라서 늘림)
+const DWELL = { changed: 2800, same: 1400, lastChanged: 3400, lastSame: 2000 };
 const MORPH_MS = 800;
 const PAPER = (() => {
   const z = PAPER_W / TEETH;
