@@ -81,6 +81,14 @@ export const DISPLAY_SYMPTOMS: DisplaySymptom[] = [...SYMPTOMS, HAIR_SYMPTOM];
 export const DISPLAY_SYMPTOM: Record<DisplayKey, DisplaySymptom> = Object.fromEntries(DISPLAY_SYMPTOMS.map((s) => [s.key, s])) as Record<DisplayKey, DisplaySymptom>;
 export type DisplayScores = Partial<Record<DisplayKey, number>>;
 
+/** 헷갈리기 쉬운 각질·비듬 구분 한 줄 (사용성 테스트에서 둘을 헷갈려서 12/19 추가) */
+export const FLAKE_VS_DANDRUFF = '각질은 잘고 하얀 가루, 비듬은 더 크고 누렇게 뭉친 조각이에요.';
+
+/** 각질이나 비듬이 '양호'가 아니면 구분 한 줄을 보여 준다. 둘 다 양호하거나 없으면 null */
+export function lookAlikeNote(deg: DisplayScores): string | null {
+  return isNoticeable(deg.flake) || isNoticeable(deg.dandruff) ? FLAKE_VS_DANDRUFF : null;
+}
+
 /** 분석 결과 → 화면 6가지 정도(0~3): 증상 5가지 + 탈모 */
 export function displayDegrees(result: AnalysisResult | null | undefined): DisplayScores {
   const out: DisplayScores = { ...symptomDegrees(result) };

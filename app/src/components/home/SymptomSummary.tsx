@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { degreeLevel } from '@/domain/scalpDegree';
-import { CHANGE_BADGE, DISPLAY_SYMPTOMS, HAIR_SYMPTOM, isNoticeable, topSymptom, VERDICT, type DisplayKey, type DisplayScores, type DisplaySymptom } from '@/domain/symptoms';
+import { CHANGE_BADGE, DISPLAY_SYMPTOMS, HAIR_SYMPTOM, isNoticeable, lookAlikeNote, topSymptom, VERDICT, type DisplayKey, type DisplayScores, type DisplaySymptom } from '@/domain/symptoms';
 import { color, palette, soft } from '@/theme/tokens';
 
 type Changes = Partial<Record<DisplayKey, 'improved' | 'worsened'>>;
@@ -22,6 +22,7 @@ export function SymptomSummary({ deg, changes = {}, sub }: { deg: DisplayScores;
   const top: DisplaySymptom | null = topSymptom(deg) ?? (isNoticeable(deg.hair) ? HAIR_SYMPTOM : null);
   const lv = top ? degreeLevel(deg[top.key] ?? 0) : 0;
   const rest = DISPLAY_SYMPTOMS.filter((sy) => sy.key !== top?.key && deg[sy.key] != null);
+  const note = lookAlikeNote(deg);
   return (
     <View style={{ gap: 14 }}>
       <View style={s.head}>
@@ -52,6 +53,7 @@ export function SymptomSummary({ deg, changes = {}, sub }: { deg: DisplayScores;
           );
         })}
       </View>
+      {note && <Text variant="micro" color={soft.sub} style={{ textAlign: 'center' }}>{note}</Text>}
     </View>
   );
 }
