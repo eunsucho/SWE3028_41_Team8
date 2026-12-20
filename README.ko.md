@@ -163,7 +163,7 @@ py -m venv .venv
 | [tools](tools) | 모델 변환, 제품 성분 수집, 그림 작업 스크립트 |
 | [docs](docs) | 문서. 무엇부터 읽을지는 [문서 안내](docs/README.ko.md) |
 
-기본 브랜치는 `ui`다. 각자 브랜치에서 작업하고 확인한 뒤 합친다.
+기본 브랜치는 `ui`다. 각자 브랜치에서 작업하고 확인한 뒤 합친다. 모델 학습 코드는 [model 브랜치](https://github.com/eunsucho/SWE3028_41_Team8/tree/model)에서 볼 수 있다.
 
 ## 팀
 

@@ -174,7 +174,7 @@ py -m venv .venv
 | [tools](tools) | Scripts for model conversion, product ingredient collection and artwork |
 | [docs](docs) | Documents, mostly in Korean. Start with the [docs guide](docs/README.md) |
 
-The default branch is `ui`.
+The default branch is `ui`. The code we used to train the model is in the [model branch](https://github.com/eunsucho/SWE3028_41_Team8/tree/model).
 
 ## Team
 
