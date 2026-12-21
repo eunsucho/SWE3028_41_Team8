@@ -4,11 +4,26 @@
 
 [한국어](README.ko.md)
 
+![Android](https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-Expo-000020?logo=expo&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-USB_camera_module-7F52FF?logo=kotlin&logoColor=white)
+![TensorFlow Lite](https://img.shields.io/badge/TFLite-on--device_AI-FF6F00?logo=tensorflow&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-auth_%C2%B7_storage-3FCF8E?logo=supabase&logoColor=white)
+
 When you switch shampoo, it takes weeks to find out whether it suits you. The top of your head is hard to see in a mirror, and nobody remembers what their scalp looked like a month ago.
 
 Dupilog is an Android app for that. You plug a USB microscope into your phone, take a photo of your scalp, and the app tells you your scalp type, which ingredients and shampoos fit it, and what changed since last time. The photo is analyzed by an AI model on the phone, not on a server.
 
 It was built by Team 8 for SWE3028 Capstone Design Project, 2026. "Dupi" (두피) is Korean for scalp.
+
+**At a glance**
+
+- **On-device AI.** A PVT-v2-b0 model (TFLite, 6.9 MB) grades six symptoms on the phone, not on a server. Mean QWK on our test set: 0.704.
+- **USB microscope.** Most phones do not see one as a camera, so the app has its own Kotlin module for it.
+- **From score to action.** Eight scalp types, a 25-entry ingredient dictionary and the ingredient lists of 333 shampoos.
+- **Change over time.** Every photo is compared with the last one, and you can track a shampoo or a habit from the day you start it.
+
+**Contents:** [Screens](#screens) · [Features](#features) · [Scalp types](#scalp-types) · [Shampoo recommendations](#shampoo-recommendations) · [How the analysis works](#how-the-analysis-works) · [Running it](#running-it) · [Folders](#folders) · [Team](#team)
 
 ## Screens
 
