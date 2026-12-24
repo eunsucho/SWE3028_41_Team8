@@ -4,11 +4,26 @@
 
 [English](README.md)
 
+![Android](https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-Expo-000020?logo=expo&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-USB_camera_module-7F52FF?logo=kotlin&logoColor=white)
+![TensorFlow Lite](https://img.shields.io/badge/TFLite-on--device_AI-FF6F00?logo=tensorflow&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-auth_%C2%B7_storage-3FCF8E?logo=supabase&logoColor=white)
+
 샴푸를 바꾸면 내 두피에 맞는지 몇 주는 써 봐야 안다. 그런데 정수리는 거울로 잘 보이지 않고, 한 달 전 상태는 기억나지 않는다.
 
 두피로그는 USB 현미경을 폰에 꽂아 두피를 찍는 안드로이드 앱이다. 내 두피 유형과 거기에 맞는 성분, 샴푸를 알려주고, 지난번 사진과 비교해 무엇이 달라졌는지 보여준다. 사진은 서버가 아니라 폰 안에서 AI가 분석한다.
 
 2026년 캡스톤 디자인(SWE3028) 8팀이 만들었다.
+
+**한눈에 보기**
+
+- **온디바이스 AI.** PVT-v2-b0 모델(TFLite, 6.9 MB)이 서버가 아니라 폰 안에서 여섯 증상을 판정한다. 우리 테스트셋에서 여섯 증상 평균 QWK는 0.704다.
+- **USB 현미경.** 대부분의 폰은 USB 현미경을 카메라로 인식하지 못해서, 앱에 전용 Kotlin 모듈을 넣었다.
+- **점수에서 행동까지.** 두피 유형 8가지, 성분 사전 25개, 샴푸 333개의 전성분을 쓴다.
+- **시간에 따른 변화.** 사진마다 지난번과 비교하고, 샴푸나 습관을 시작한 날부터 변화를 따라간다.
+
+**목차:** [화면](#화면) · [주요 기능](#주요-기능) · [두피 유형](#두피-유형) · [샴푸 추천](#샴푸-추천) · [분석은 어떻게 하나](#분석은-어떻게-하나) · [실행하기](#실행하기) · [폴더](#폴더) · [팀](#팀)
 
 ## 화면
 
